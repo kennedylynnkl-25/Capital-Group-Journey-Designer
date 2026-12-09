@@ -174,47 +174,121 @@ ACT.agentLevel = t => { const g = AGENTS.find(x => x.id === t.dataset.id); const
   record({screen:'AI agents', j:'All journeys', what:g.name + ' agent (' + (g.stage ? 'stage ' + g.stage : 'set-up') + ')', choice:'Level set to ' + LEVELS[l].toLowerCase() + ' (proposed: ' + LEVELS[g.level].toLowerCase() + ')', type:'AI decision'}); toast('Agent level saved as a decision'); rerender(); };
 
 /* =================== RUN AND TUNE =================== */
+/* =================== RUN AND TUNE: the Marketing Hub, to explore =================== */
+const HUB_FEATURES = [
+  {id:'command', t:'Command view', d:'Four numbers to know and the decisions this quarter, on one screen.', go:'index.html', m:/^index/},
+  {id:'ask', t:'Ask the hub', d:'Questions in plain language, answered from the same numbers as every screen.', go:'ask.html', m:/^ask/},
+  {id:'signals', t:'Signals', d:'What needs a decision, ranked by what it puts at stake.', go:'signals.html', m:/^signals/},
+  {id:'journeys', t:'Journey drill-down', d:'Where people sit in each journey, and where they get stuck.', go:'ria-growth.html', m:/^(ria-growth|journeys|micro-journeys|activation|active-etf|campaigns|sales-plays)/},
+  {id:'overlap', t:'Overlap check', d:'Who is in more than one activation, and what that does to engagement.', go:'overlap.html', m:/^overlap/},
+  {id:'calendar', t:'Calendar', d:'What goes out when, and what is not approved yet.', go:'calendar.html', m:/^calendar/},
+  {id:'content', t:'Content and reuse', d:'Which content works, for whom, and what to follow.', go:'content.html', m:/^(content|deliverable|follow|item|approve|draft)/},
+  {id:'people', t:'People ready for Sales', d:'Advisors ready for a conversation, sent to Sales once a person approves.', go:'people.html', m:/^(people|person|advisor-page|request-sales)/},
+  {id:'requests', t:'Requests into the tools', d:'Holds, contact caps and priority rules raised from the hub, approved by a person.', go:'request-hold.html', m:/^request-(hold|cap|priority)/},
+  {id:'activity', t:'Work against priorities', d:'Where effort goes, compared with the targets.', go:'activity.html', m:/^activity/},
+  {id:'guided', t:'Guided path', d:'A short tour for anyone new to the hub.', go:'index.html?tour=1&step=0', m:null},
+  {id:'settings', t:'Tools by role', d:'Each role picks the tools its numbers come from.', go:'settings.html', m:/^settings/}
+];
+const HUB_QS = [
+  {q:'Why are people stuck at Activate?', re:/stuck|activate|move on|schedule/i, a:'410 people are at Activate in Schedule a Meeting, and 12% moved on in the last 90 days. Model-fit content engages 52% of them; performance content engages 11%.', go:'ria-growth.html', see:'See Schedule a Meeting'},
+  {q:'Who should Sales call this week?', re:/sales|call|meeting|42/i, a:'42 RIAs read model-fit content twice this month and none has an open opportunity. 31 of them have been at Activate for more than 60 days. Sending them to Sales lands in Salesforce once a person approves.', go:'people.html', see:'See the 42'},
+  {q:'What is going out next week that is not approved?', re:/approv|next week|going out|calendar|hold|compliance/i, a:'The SMA email is scheduled for November 23. Its content has been in compliance review for 6 days and is not approved yet.', go:'calendar.html', see:'See it on the calendar'},
+  {q:'Are we contacting RIAs too often?', re:/often|overlap|cap|too many|contact|ria/i, a:'Activations aimed at RIAs went from 3 to 8 since January, and their engaged rate fell from 36% to 30%. 610 people sit in a journey and a campaign at once.', go:'overlap.html', see:'See who is in more than one'},
+  {q:'Where is our effort going against priorities?', re:/effort|priorit|work|spend|target/i, a:'Model portfolios with RIAs is a top-three priority and gets 12% of open work, against a 25% target. Active ETFs take the largest share, at 34%.', go:'activity.html', see:'See the work'}
+];
+const HUB_DEFAULT = {a:'Across all marketing teams this quarter: 26 live activations, 6,480 people engaged this month, 126 meetings sourced, and 5 activations that need attention. Try a suggested question, or open Ask the hub for more.', go:'index.html', see:'Back to the command view'};
+const HUBNAV = {path:'index.html', title:'Marketing Command View', seen:{}, ans:null};
+const hubMine = () => { S.hub = S.hub || {}; return S.hub[S.aud] = S.hub[S.aud] || {picks:[], note:''}; };
+
 PAGES.run = {
   w: 1440, title: 'Run and tune',
-  render(){ const tmp = FRAG.RunTune; return header('run') + `<div id="run">${tmp}</div>`; },
-  after(){
-    const root = $('#run'); const first = root.firstElementChild.firstElementChild; if (first && first.querySelector('nav')) first.remove();
-    hydrateImgs(root); const txt = e => e.textContent.replace(/\s+/g, ' ').trim();
-    S.run = S.run || {};
-    // Ask box
-    const askBox = $$('div', root).find(d => txt(d) === 'Ask about this journey' && /border: 1px solid/.test(d.getAttribute('style') || ''));
-    if (askBox) { const input = document.createElement('input'); input.className = 'in'; input.placeholder = 'Ask about this journey'; input.id = 'askIn'; input.style.cssText = 'flex:1;border-radius:4px;font-size:13px'; askBox.replaceWith(input);
-      input.addEventListener('keydown', e => { if (e.key === 'Enter') runAsk(input.value); }); }
-    $$('span', root).forEach(s => {
-      const t = txt(s); if (s.children.length) return;
-      if (t === 'Ask') { s.style.cursor = 'pointer'; s.onclick = () => runAsk($('#askIn').value); }
-      if (/\?$/.test(t) && /border-radius: 999px/.test(s.getAttribute('style') || '')) { s.style.cursor = 'pointer'; s.onclick = () => { $('#askIn').value = t; runAsk(t); }; }
-      if (t === 'Agree') { const k = runRow(s); if (!k) return; s.style.cursor = 'pointer'; const e = (S.raci[S.aud] || {})[k]; if (e && e.state === 'agreed') { s.textContent = '✓ Agreed'; s.style.background = '#1D6B4F'; s.style.color = '#fff'; }
-        s.onclick = () => { const e2 = (S.raci[S.aud] || {})[k]; if (e2 && e2.state === 'agreed') { delete S.raci[S.aud][k]; save(); toast('Agreement undone'); } else { agreeRow(k, {screen:'Run and tune', what:'Signal'}); toast('Saved to What we decided'); } rerender(); }; }
-      if (['Update the brief', 'Raise a contact cap request', 'Send to Sales', 'Raise a content request', 'Fix the feed and resend', 'Request a variant'].includes(t)) {
-        const key = t + (s.style.textAlign === 'center' ? ':sig' : ':top'); s.style.cursor = 'pointer';
-        if (key === 'Update the brief:top' || key === 'Request a variant:top') { s.onclick = () => go('brief/u2k'); return; }
-        if (S.run[key]) { s.textContent = '✓ ' + t + ' · sent'; s.style.background = '#1D6B4F'; }
-        s.onclick = () => { S.run[key] = !S.run[key]; if (S.run[key]) record({screen:'Run and tune', j:'Unknown to known', what:'Signal action', choice:t + ' (lands in its tool, a person approves)', type:'Run and tune'}); save(); toast(S.run[key] ? 'Request raised. A person approves it in the tool.' : 'Request withdrawn'); rerender(); };
-      }
-    });
-    $$('a[href="#Challenge"]', root).forEach(a => { const k = runRow(a); a.setAttribute('href', '#'); a.dataset.act = 'runChal'; a.dataset.row = k || ''; const e = (S.raci[S.aud] || {})[k]; if (e && e.state === 'challenged') a.textContent = 'Challenged → ' + e.decides; });
-    $$('div', root).forEach(d => { if (['Home', 'Signals', 'Content', 'Activity', 'Settings'].includes(txt(d)) && !d.children.length) { d.style.cursor = 'pointer'; d.onclick = () => toast('Illustrative hub: only the Journeys view is drawn.'); } });
-    if (S.lastAsk) showAnswer(S.lastAsk[0], S.lastAsk[1]);
-  }
+  render(){
+    const mine = hubMine();
+    return header('run') + `<div class="wrap" style="padding-top:24px">
+      <div class="row between" style="align-items:flex-start;gap:24px">
+        <div><div class="eyebrow">RUN AND TUNE · ILLUSTRATIVE EXAMPLE</div>
+          <h1 class="title">Explore the Marketing Hub</h1>
+          <div class="sub" style="margin-top:6px;font-size:16px;max-width:900px">Three months after go-live, this is where teams see what is working and what needs a decision. Click around freely: nothing here changes your journey. Then pick the features your table would use most.</div></div>
+        <div class="row" style="gap:10px;flex:none;padding-top:18px"><button class="btn ghost lg" data-act="hubSave">${mine.savedAt ? '✓ Saved' : 'Save'}</button><button class="btn lg" data-act="hubNext">Next: What we decided →</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:20px;align-items:start">
+        <div class="hubbrowser">
+          <div class="hb-bar"><span class="hb-dots"><i></i><i></i><i></i></span>
+            <button class="hb-btn" data-act="hubNav" data-nav="back" aria-label="Back">←</button><button class="hb-btn" data-act="hubNav" data-nav="forward" aria-label="Forward">→</button><button class="hb-btn" data-act="hubGo" data-href="index.html" aria-label="Home">⌂</button>
+            <div class="hb-addr"><span style="color:#1D6B4F">🔒</span><span>marketinghub.capitalgroup.com/<span id="hubAddr" style="color:#0B2E59">${esc(HUBNAV.path.replace(/\.html.*/, '').replace('index', ''))}</span></span><span class="hb-title" id="hubTitle">${esc(HUBNAV.title)}</span></div>
+            <span class="hb-ill">Illustrative</span></div>
+          <div class="hb-ask"><span class="hb-spark">✦</span><input class="in" id="hubAskIn" placeholder="Ask the hub a question, for example: who should Sales call this week?" style="flex:1"><button class="btn" data-act="hubAsk">Ask</button></div>
+          <div class="hb-chips">${HUB_QS.map((x, i) => `<button class="hb-chip" data-act="hubAskQ" data-i="${i}">${esc(x.q)}</button>`).join('')}</div>
+          ${region('hubans', hubAnswer)}
+          <iframe id="hubFrame" title="Marketing Hub, illustrative" src="hub/${esc(HUBNAV.path)}"></iframe>
+        </div>
+        <div style="position:sticky;top:12px">
+          <div class="card" style="padding:18px">
+            <div class="eyebrow" style="font-size:11px">YOUR TABLE · ${esc(AL(S.aud).toUpperCase())}</div>
+            <div class="h3" style="font-size:18px;margin:4px 0 2px">Which features would your team use most?</div>
+            <div class="small muted" style="font-size:13px">Pick up to three. "Show me" opens it in the hub.</div>
+            ${region('hubpicks', hubPicks)}
+            <div class="field" style="margin-top:12px"><label>Anything missing, or that you would change?</label><textarea class="ta" style="min-height:64px" data-bind="hub||note" placeholder="Optional">${esc(mine.note || '')}</textarea></div>
+          </div>
+        </div>
+      </div></div>`;
+  },
+  after(){ const f = $('#hubFrame'); if (f) f.addEventListener('load', hubFrameLoaded); const i = $('#hubAskIn'); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') hubAsk(i.value); }); },
+  live(){ refresh('hubpicks'); }
 };
-function runRow(el){ let n = el; for (let i = 0; i < 6 && n; i++) { n = n.parentElement; const m = n && n.textContent.match(/RACI (\d), ROW (\d+)/i); if (m) return 'r' + m[1] + '-' + m[2]; } return null; }
-ACT.runChal = t => { if (!t.dataset.row) return; openChallenge({row:t.dataset.row, back:'Run and tune', screen:'Run and tune', what:'Signal'}); };
-const ANSWERS = [
-  [/stuck|qualify/i, '410 people registered but have not opened two nurture emails. Most came in through paid social and read one article. Model-fit content (the outlook in five minutes) gets 2.3 times the opens of performance content for them. Suggested: swap Nurture 1 for the model-fit one-pager. A person approves the brief change.'],
-  [/next|front of them|content/i, 'For people at Qualify: the outlook performance summary, then a short model-fit one-pager. For Engage: the "book a meeting" email with the wholesaler named. Content gap: no version is written for the Institutional audience.'],
-  [/sales|meeting/i, '42 people read the outlook twice in 30 days and have no open opportunity. Sales would get them as a call list in Salesforce. A person approves before the list is sent.'],
-  [/overlap|journey|contact|cap/i, '560 people are in three or more journeys and get about 11 pieces a month. 9% of them engage. The biggest overlap is with Sales follow-up and Event follow-up.'],
-  [/./, 'From CJA and Salesforce: 3,120 people are in the journey, 1,320 became known and 42 booked meetings in the last 90 days, 18% above the holdout. Ask about a stage, a signal or the content to go deeper.']
-];
-function runAsk(q){ q = (q || '').trim(); if (!q) { toast('Type a question first'); return; } const a = ANSWERS.find(x => x[0].test(q))[1]; S.lastAsk = [q, a]; save(); showAnswer(q, a); }
-function showAnswer(q, a){ const inp = $('#askIn'); if (!inp) return; inp.value = q; const box = inp.parentElement.parentElement; let el = $('#askAns'); if (!el) { el = document.createElement('div'); el.id = 'askAns'; box.appendChild(el); }
-  el.innerHTML = `<div style="margin-top:12px;background:#E3F4EE;border-radius:6px;padding:12px 14px;font-size:13px;line-height:19px;color:#0F4A43"><b>✦ ${esc(q)}</b><div style="margin-top:4px;color:#1F2937">${esc(a)}</div><div class="small muted" style="margin-top:6px">Illustrative answer. The hub reads CJA, Workfront, AEM and Salesforce. A person approves any action.</div></div>`; fit(); }
+function hubPicks(){
+  const mine = hubMine(); const others = AUDS.filter(a => a !== S.aud);
+  return `<div class="row between" style="margin:12px 0 6px"><span class="lbl">${mine.picks.length} of 3 picked</span>${mine.savedAt ? `<span class="small" style="color:#1D6B4F;font-weight:600">Saved ${esc(mine.savedAt)}</span>` : ''}</div>
+    ${HUB_FEATURES.map(f => { const on = mine.picks.includes(f.id); const seen = HUBNAV.seen[f.id];
+      const also = others.filter(a => ((S.hub || {})[a] || {}).picks && S.hub[a].picks.includes(f.id));
+      return `<div class="hubfeat ${on ? 'on' : ''}" data-act="hubPick" data-id="${f.id}" role="checkbox" aria-checked="${on}" tabindex="0">
+        <span class="hf-box">${on ? '✓' : ''}</span>
+        <span style="flex:1;min-width:0"><span class="hf-t">${esc(f.t)}${seen ? ' <span class="hf-seen">Explored</span>' : ''}</span><span class="hf-d">${esc(f.d)}</span>
+          ${also.length ? `<span class="hf-also">Also picked by ${also.join(', ')}</span>` : ''}</span>
+        <button class="hf-show" data-act="hubGo" data-href="${esc(f.go)}">Show me</button></div>`; }).join('')}`;
+}
+function hubAnswer(){
+  const x = HUBNAV.ans; if (!x) return '';
+  return `<div class="hb-ans"><b>✦ ${esc(x.q)}</b><div style="margin-top:4px;color:#1F2937">${esc(x.a)}</div>
+    <div class="row between" style="margin-top:8px"><span class="small muted">Illustrative answer, read only. The hub reads CJA, Workfront, AEM, Seismic and Salesforce.</span>
+    <span class="row" style="gap:12px"><a class="lnk green" data-act="hubGo" data-href="${esc(x.go)}">${esc(x.see)} →</a><a class="lnk" style="color:#5B6472" data-act="hubAnsClose">Close</a></span></div></div>`;
+}
+function hubAsk(q){
+  q = (q || '').trim(); if (!q) { toast('Type a question first'); return; }
+  const m = HUB_QS.find(x => x.re.test(q)) || HUB_DEFAULT; HUBNAV.ans = Object.assign({}, m, {q});
+  const i = $('#hubAskIn'); if (i) i.value = q; refresh('hubans');
+}
+function hubFrameLoaded(){ /* same-origin fallback when the hub page cannot message (it always can when served) */ }
+window.addEventListener('message', e => {
+  const d = e.data || {}; if (d.hub !== 'page') return;
+  HUBNAV.path = d.path + (d.search || ''); HUBNAV.title = d.title || '';
+  const f = HUB_FEATURES.find(x => x.m && x.m.test(d.path)); const was = f && HUBNAV.seen[f.id];
+  if (f) HUBNAV.seen[f.id] = true; if (/tour=1/.test(d.search || '')) HUBNAV.seen.guided = true;
+  const a = $('#hubAddr'), t = $('#hubTitle'); if (a) a.textContent = d.path.replace(/\.html$/, '').replace(/^index$/, '') + (d.search || ''); if (t) t.textContent = HUBNAV.title;
+  if (R && R.name === 'run' && f && !was) refresh('hubpicks');
+});
+const hubFrame = () => $('#hubFrame');
+ACT.hubNav = t => { const f = hubFrame(); if (f && f.contentWindow) f.contentWindow.postMessage({hubNav: t.dataset.nav}, '*'); };
+ACT.hubGo = (t, e) => { if (e) e.stopPropagation(); const f = hubFrame(); if (!f) return; const href = t.dataset.href; f.src = 'hub/' + href; f.scrollIntoView({block:'nearest', behavior:'smooth'}); };
+ACT.hubAsk = () => hubAsk(($('#hubAskIn') || {}).value);
+ACT.hubAskQ = t => hubAsk(HUB_QS[+t.dataset.i].q);
+ACT.hubAnsClose = () => { HUBNAV.ans = null; refresh('hubans'); };
+ACT.hubPick = (t, e) => {
+  if (e && e.target.closest('.hf-show')) return;
+  const mine = hubMine(); const id = t.dataset.id; const i = mine.picks.indexOf(id);
+  if (i >= 0) mine.picks.splice(i, 1); else { if (mine.picks.length >= 3) { toast('Pick up to three. Unpick one first.'); return; } mine.picks.push(id); }
+  mine.savedAt = null; save(); refresh('hubpicks'); const b = $('[data-act="hubSave"]'); if (b) b.textContent = 'Save';
+};
+BIND.hub = () => hubMine();
+BIND_HOOK.hub = () => { const b = $('[data-act="hubSave"]'); if (b) b.textContent = 'Save'; hubMine().savedAt = null; };
+ACT.hubSave = () => {
+  const mine = hubMine(); if (!mine.picks.length && !(mine.note || '').trim()) { toast('Pick at least one feature first'); return; }
+  const names = mine.picks.map(id => HUB_FEATURES.find(f => f.id === id).t);
+  S.dec = S.dec.filter(d => !(d.type === 'Hub features' && d.aud === S.aud));
+  record({screen:'Run and tune', j:'Marketing Hub', what:'Marketing Hub features our team would use most', choice:(names.join(', ') || 'No features picked') + ((mine.note || '').trim() ? ' · ' + mine.note.trim() : ''), type:'Hub features'});
+  mine.savedAt = now(); save(); refresh('hubpicks'); const b = $('[data-act="hubSave"]'); if (b) b.textContent = '✓ Saved'; toast('Saved');
+};
+ACT.hubNext = () => go('decided');
 
 /* =================== CREATE YOUR OWN =================== */
 const CREATE_STEPS = [

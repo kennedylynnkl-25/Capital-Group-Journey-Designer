@@ -40,5 +40,18 @@ html = f'''<!DOCTYPE html>
 </html>
 '''
 out = root / 'dist'; out.mkdir(exist_ok=True)
+# Marketing Hub prototype, shown inside the Run and tune tab's illustrative browser
+import shutil
+hub_out = out / 'hub'
+if hub_out.exists(): shutil.rmtree(hub_out)
+hub_out.mkdir()
+for f in sorted((src / 'hub').iterdir()):
+    if f.suffix == '.html':
+        page = f.read_text()
+        page = page.replace('</body>', '<script src="hub-embed.js"></script>\n</body>', 1)
+        (hub_out / f.name).write_text(page)
+    else:
+        shutil.copyfile(f, hub_out / f.name)
+shutil.copyfile(src / 'hub-embed.js', hub_out / 'hub-embed.js')
 (out / 'index.html').write_text(html)
 print('built', out / 'index.html', len(html) // 1024, 'KB')

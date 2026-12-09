@@ -18,7 +18,7 @@ const SYNC = (() => {
   let snap = null;
 
   /* ----- paths ----- */
-  const DEPTH = {raci: 2, ov: 2, forum: 1, briefs: 1, agents: 1, custom: 1};
+  const DEPTH = {raci: 2, ov: 2, forum: 1, briefs: 1, agents: 1, custom: 1, hub: 1};
   const LISTS = ['dec', 'parking'];
   function flat(){
     const out = {};
@@ -53,7 +53,7 @@ const SYNC = (() => {
   }
   function emptyShared(){
     S.raci = {}; S.ov = {}; AUDS.forEach(a => { S.raci[a] = {}; S.ov[a] = {}; });
-    S.forum = {}; S.briefs = {}; S.agents = {}; S.custom = {}; S.dec = []; S.parking = [];
+    S.forum = {}; S.briefs = {}; S.agents = {}; S.custom = {}; S.hub = {}; S.dec = []; S.parking = [];
   }
 
   /* ----- persistence of sync bookmark ----- */
@@ -150,7 +150,7 @@ const SYNC = (() => {
   function rerenderAll(){ if (typeof rerender === 'function') rerender(); if (typeof rerenderModal === 'function' && MODAL && MODAL.name !== 'Sync') rerenderModal(); }
   function remoteRender(){
     if (typing() || (typeof CH !== 'undefined' && CH)) { st.pendingRender = true; return; }
-    st.pendingRender = false; rerenderAll();
+    st.pendingRender = false; const pg = typeof R !== 'undefined' && R && PAGES[R.name]; if (pg && pg.live) { pg.live(); if (typeof rerenderModal === 'function' && MODAL && MODAL.name !== 'Sync') rerenderModal(); } else rerenderAll();
   }
   document.addEventListener('focusout', () => setTimeout(() => { if (st.pendingRender && !typing() && !(typeof CH !== 'undefined' && CH)) remoteRender(); }, 50));
   setInterval(() => { if (st.pendingRender && !typing() && !(typeof CH !== 'undefined' && CH)) remoteRender(); }, 1500);

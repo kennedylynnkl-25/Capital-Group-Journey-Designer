@@ -233,3 +233,25 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .steptab.on::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#0B2E59}
 .stepopen{animation:stepin .25s ease-out}
 @keyframes stepin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* run and tune: Marketing Hub in an illustrative browser */
+.hubbrowser{background:#fff;border:1px solid #C9D1DC;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(11,46,89,.12)}
+.hb-bar{display:flex;align-items:center;gap:8px;background:#E9EDF2;padding:9px 12px;border-bottom:1px solid #D9DEE5}
+.hb-dots{display:flex;gap:6px;margin-right:6px}.hb-dots i{width:11px;height:11px;border-radius:50%;background:#F97066}.hb-dots i:nth-child(2){background:#F5B83D}.hb-dots i:nth-child(3){background:#3DDC97}
+.hb-btn{width:28px;height:28px;border-radius:6px;border:0;background:transparent;color:#3B4656;font-size:15px;cursor:pointer}.hb-btn:hover{background:#D9DEE5}
+.hb-addr{flex:1;display:flex;align-items:center;gap:6px;background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;color:#3B4656;white-space:nowrap;overflow:hidden}
+.hb-title{margin-left:auto;color:#8A94A6;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.hb-ill{font-size:11px;font-weight:700;letter-spacing:.06em;color:#7A4F00;background:#FDF1D8;border-radius:999px;padding:3px 9px;text-transform:uppercase}
+.hb-ask{display:flex;align-items:center;gap:10px;padding:12px 14px 6px;background:#F3FAF7}
+.hb-spark{width:30px;height:30px;border-radius:8px;background:#1D6B4F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.hb-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 12px 54px;background:#F3FAF7;border-bottom:1px solid #DDEFE7}
+.hb-chip{font:inherit;font-size:12px;color:#0F4A43;background:#fff;border:1px solid #BDE3D2;border-radius:999px;padding:4px 11px;cursor:pointer}.hb-chip:hover{border-color:#1D6B4F;background:#E3F4EE}
+.hb-ans{margin:0;padding:12px 16px 12px 54px;background:#E3F4EE;border-bottom:1px solid #CBE9DC;font-size:13px;line-height:19px;color:#0F4A43}
+#hubFrame{display:block;width:100%;height:860px;border:0;background:#fff}
+.hubfeat{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid #E5E9EF;border-radius:10px;margin-bottom:6px;cursor:pointer;transition:border-color .15s,background .15s}
+.hubfeat:hover{border-color:#0A63B0}.hubfeat.on{border-color:#0A63B0;background:#EEF5FC}
+.hf-box{width:20px;height:20px;border-radius:5px;border:1.5px solid #8A94A6;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex:none;margin-top:1px}
+.hubfeat.on .hf-box{background:#0A63B0;border-color:#0A63B0}
+.hf-t{display:block;font-size:14px;font-weight:600;color:#0B2E59}.hf-d{display:block;font-size:12px;line-height:17px;color:#5B6472;margin-top:2px}
+.hf-seen{font-size:10px;font-weight:700;color:#1D6B4F;background:#E3F4EE;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.hf-also{display:block;font-size:11px;color:#7A3FA0;margin-top:3px;font-weight:600}
+.hf-show{font:inherit;font-size:12px;font-weight:600;color:#0A63B0;background:none;border:0;cursor:pointer;white-space:nowrap;padding:2px 0}.hf-show:hover{text-decoration:underline}

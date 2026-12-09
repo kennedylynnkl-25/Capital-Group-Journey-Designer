@@ -2,7 +2,7 @@
 
 Interactive workshop app for the Capital Group Marketing Activation Program. Tables (Advisor, Institutional, SRG) set up a journey, challenge who decides each step, answer the overlap questions, write the brief and log decisions. The facilitator view compares every table's answers.
 
-The whole app is one file: `dist/index.html`. Open it in a browser, or deploy it on Netlify (below).
+The built app is in `dist/`: `dist/index.html` plus `dist/hub/`, the illustrative Marketing Hub shown on the Run and tune tab. Deploy it on Netlify (below), or open `dist/index.html` in a browser.
 
 ## Deploy on Netlify
 
@@ -51,6 +51,8 @@ src/
   core.js        state, RACI logic, routing, header, modals, challenge drawer
   pages1-3.js    screens
   sync.js        shared database
+  hub/           Marketing Hub prototype (Run and tune tab), copied to dist/hub
+  hub-embed.js   added to each hub page so the designer's browser frame can follow it
   styles.css, fragments/, images.json
 build.py         bundles everything into dist/index.html
 supabase/schema.sql

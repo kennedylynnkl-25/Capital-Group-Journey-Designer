@@ -34,7 +34,7 @@ PAGES.journey = {
       <div class="abs" style="left:56px;top:1048px;width:1240px">${region('legend', () => `<div class="row" style="gap:10px;flex-wrap:wrap;font-size:12px;color:#5B6472">${badge('agreed')} ${counts.agreed} <span>·</span> ${badge('challenged')} ${counts.challenged} <span>·</span> ${badge('changed')} ${counts.changed} <span>·</span> ${counts.notyet} not discussed yet
         <span style="flex-basis:100%;line-height:18px">Status as this table left it. Proposed owners from the SteerCo 2 RACI with the Dec 8 updates, a draft to challenge. Shield: Compliance checks here. Bolt: an overlap pops up here. See it: an example screen. Dashed: enters another journey. Green: added for this audience. Click any step to agree or challenge who decides.</span></div>`)}</div>
       <div class="abs" style="left:1328px;top:80px;width:400px">${region('jpanel', () => nodePanel(j, v))}
-        <button class="btn lg block" style="margin-top:16px" data-act="saveVersion">Save our version</button></div>
+        <button class="btn lg block" style="margin-top:16px" data-act="saveVersion">Save</button></div>
     </div>`;
   }
 };
@@ -101,7 +101,7 @@ ACT.alsoAgree = () => { const v = curV(); const m = NODE_META[v.selNode]; agreeR
 ACT.alsoChal = () => { const v = curV(); const m = NODE_META[v.selNode]; const t = nodeText(S.cur, v.selNode).t; openChallenge({row:m.also, back:t, screen:'Journey', what:'Step: ' + t}); };
 ACT.openOverlap = t => go('overlaps/' + t.dataset.ov);
 ACT.saveVersion = () => { const j = J(S.cur); const v = curV(); v.saved = now(); const c = {agreed:0, challenged:0, changed:0}; FLOW.nodes.forEach(n => { if (c[v.nodes[n.id].status] != null) c[v.nodes[n.id].status]++; });
-  record({screen:'Journey', what:j.name + ' · ' + AL(S.aud) + ' version', choice:`Saved our version · ${c.agreed} agreed, ${c.challenged} challenged, ${c.changed} changed`, type:'Journey version'}); toast('Version saved. Here is everything decided so far.'); go('decided'); };
+  record({screen:'Journey', what:j.name + ' · ' + AL(S.aud) + ' version', choice:`Saved · ${c.agreed} agreed, ${c.challenged} challenged, ${c.changed} changed`, type:'Journey version'}); toast('Version saved. Here is everything decided so far.'); go('decided'); };
 
 /* =================== OVERLAPS =================== */
 PAGES.overlaps = {
@@ -129,7 +129,7 @@ PAGES.overlaps = {
           <div class="ainote"><div class="h3" style="font-size:15px;color:#0F4A43">✦ AI question</div><div style="font-size:14px;line-height:21px;margin:6px 0 10px">${esc(o.ai)}</div><div class="chips">${['Hold on its own', 'Suggest, a person approves', 'Not at this step'].map(x => `<span class="chip sm ${ans.ai === x ? 'on' : ''}" data-act="ovPick" data-q="ai" data-v="${esc(x)}">${x}</span>`).join('')}</div></div>
         </div>
         <div class="row between" style="margin-top:22px;border-top:1px solid #D9DEE5;padding-top:18px"><span class="small muted" style="font-size:13px;max-width:520px">${esc(o.feeds)}</span>
-          <div class="row"><button class="btn ghost lg" data-act="ovForum" data-id="${o.id}">${ans.status === 'forum' ? '✓ Sent to the forum' : 'Send to the forum'}</button><button class="btn lg" data-act="ovSave" data-id="${o.id}" ${ans.q1 && ans.q2 ? '' : 'disabled title="Answer questions 1 and 2 first"'}>Save our decision and go back to the journey</button></div></div>
+          <div class="row"><button class="btn ghost lg" data-act="ovForum" data-id="${o.id}">${ans.status === 'forum' ? '✓ Sent to the forum' : 'Send to the forum'}</button><button class="btn lg" data-act="ovSave" data-id="${o.id}" ${ans.q1 && ans.q2 ? '' : 'disabled title="Answer questions 1 and 2 first"'}>Save and go back to the journey</button></div></div>
       </div></div>`;
   }
 };
