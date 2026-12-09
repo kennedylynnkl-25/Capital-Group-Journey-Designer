@@ -500,8 +500,6 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .rr-row.open .rr-edit{background:#0A63B0;border-color:#0A63B0;color:#fff}
 .rr-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .rr-chip{font-size:12px;font-weight:600;border-radius:5px;padding:2px 8px;border:1px solid #C9D1DC;color:#1F2937;background:#fff}
-.rr-chip.decides{background:#0B2E59;border-color:#0B2E59;color:#fff}
-.rr-chip.does{background:#E4EEF9;border-color:#C5D8EE;color:#0B2E59}
 .rr-chip.new{box-shadow:0 0 0 2px #F2B84B}
 .rr-was{font-size:11px;color:#7A4F00;margin-top:5px}
 .rr-pick{margin-top:10px;padding-top:10px;border-top:1px dashed #C9D1DC;display:flex;flex-wrap:wrap;gap:5px}
