@@ -497,6 +497,28 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .od-week .ow{margin-top:6px}
 .od-ft{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #E5E9EF;margin-top:16px;padding:16px 32px 20px;background:#FAFBFC}
 .od-sum{font-size:13px;line-height:19px;color:#0B2E59}
+/* Roles & Responsibilities on a step */
+.rr{display:flex;flex-direction:column;border:1px solid #E5E9EF;border-radius:10px;overflow:hidden}
+.rr-row{padding:10px 12px;border-top:1px solid #EEF1F5;background:#fff}
+.rr-row:first-child{border-top:0}
+.rr-row.changed{background:#FFFBF2}
+.rr-row.open{background:#F5F9FE}
+.rr-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.rr-hd b{font-size:13px;color:#0B2E59;margin-right:6px}.rr-hd span{font-size:12px;color:#5B6472}
+.rr-edit{font:inherit;font-size:12px;font-weight:600;color:#0A63B0;background:#fff;border:1px solid #C9D1DC;border-radius:6px;padding:3px 10px;cursor:pointer;flex:none}
+.rr-row.open .rr-edit{background:#0A63B0;border-color:#0A63B0;color:#fff}
+.rr-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.rr-chip{font-size:12px;font-weight:600;border-radius:5px;padding:2px 8px;border:1px solid #C9D1DC;color:#1F2937;background:#fff}
+.rr-chip.decides{background:#0B2E59;border-color:#0B2E59;color:#fff}
+.rr-chip.does{background:#E4EEF9;border-color:#C5D8EE;color:#0B2E59}
+.rr-chip.new{box-shadow:0 0 0 2px #F2B84B}
+.rr-was{font-size:11px;color:#7A4F00;margin-top:5px}
+.rr-pick{margin-top:10px;padding-top:10px;border-top:1px dashed #C9D1DC;display:flex;flex-wrap:wrap;gap:5px}
+.rr-pick>div{flex-basis:100%}
+.rr-opt{font:inherit;font-size:12px;font-weight:600;color:#0B2E59;background:#fff;border:1px solid #C9D1DC;border-radius:6px;padding:4px 9px;cursor:pointer}
+.rr-opt.on{background:#0B2E59;border-color:#0B2E59;color:#fff}
+.rr-st{font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:4px;padding:1px 7px;text-transform:none}
+.rr-st.ok{background:#E3F4EC;color:#1D6B4F}.rr-st.ch{background:#FFF1D6;color:#7A4F00}
 
 </style>
 </head>
@@ -1238,6 +1260,11 @@ const allRows = () => [...RACI.r1.rows.map((r, i) => 'r1-' + (i + 1)), ...RACI.r
 
 function applyChange(letters, ch){
   const L = letters.slice(); const was = {};
+  if (ch && ch.exact) {
+    TEAMS.forEach((tm, i) => { const r = (ch.does || []).includes(tm); const v = ch.decides === tm ? (r ? 'A/R' : 'A') : r ? 'R' : (ch.say || []).includes(tm) ? 'C' : (ch.inf || []).includes(tm) ? 'I' : '';
+      if ((L[i] || '') !== v) { was[i] = L[i]; L[i] = v; } });
+    return {L, was};
+  }
   if (!ch || !ch.decides) return {L, was};
   const ni = TEAMS.indexOf(ch.decides); const oi = L.findIndex((x, i) => i < TEAMS.length && /A/.test(x));
   if (ni < 0 || ni === oi) return {L, was};
@@ -1951,17 +1978,12 @@ function nodePanel(j, v){
     ${S.showAI ? aiPanel(j, id) : ''}
 
     <div class="hr"></div>
-    <div class="lbl" style="margin-bottom:12px">Roles &amp; Responsibilities${e && e.state === 'challenged' ? ` · <b style="color:#7A4F00;text-transform:none;letter-spacing:0">your table: ${esc(e.decides)}</b>` : ''}</div>
-    ${whoHTML(w, {inf:true})}
-    <div class="row" style="gap:10px;margin-top:16px"><button class="btn lg agree ${e && e.state === 'agreed' ? 'on' : ''}" style="flex:1;${e && e.state === 'agreed' ? '' : 'background:#0B2E59;color:#fff;border-color:#0B2E59'}" data-act="nodeAgree">${e && e.state === 'agreed' ? '✓ Agreed and saved' : 'Agree and save'}</button><button class="btn lg ghost" style="flex:1" data-act="nodeChal">Challenge</button></div>
-    <div class="small" style="margin-top:8px;color:#1D6B4F;font-weight:600;min-height:18px">${e ? (e.state === 'agreed' ? 'Saved to What we decided' : 'Challenge saved · ' + esc(e.reason || 'no reason given')) : ''}</div>
-    <div class="note" style="margin-top:10px">Also runs on <b>${rowLabel(m.also)}</b>, ${esc(rowDef(m.also).t.toLowerCase())}. Proposed: <b>${esc(w2.decides)}</b> decides${w2.does.length ? ', ' + esc(w2.does.slice(0, 2).join(' and ')) + ' do it' : ''}.
-      ${e2 ? `<b style="color:${e2.state === 'agreed' ? '#1D6B4F' : '#7A4F00'}">${e2.state === 'agreed' ? '✓ Agreed' : 'Challenged → ' + esc(e2.decides)}</b>` : `<a data-act="alsoAgree">Agree</a> · <a data-act="alsoChal">Challenge</a>`}</div>
+    ${raciPanel(m.raci, e)}
     <div class="row between" style="margin-top:auto;padding-top:20px"><button class="lnk" data-act="stepNode" data-d="-1" ${idx > 0 ? '' : 'disabled style="opacity:.4"'}>Previous step</button><span class="small muted">${idx + 1} of ${FLOW.order.length}</span><button class="lnk" data-act="stepNode" data-d="1" ${idx < FLOW.order.length - 1 ? '' : 'disabled style="opacity:.4"'}>Next step</button></div></div>`;
 }
 const jRefresh = () => { rerender(); };
-ACT.selNode = t => { const v = curV(); v.selNode = t.dataset.n; v.editNode = null; save(); jRefresh(); };
-ACT.stepNode = t => { const v = curV(); const i = FLOW.order.indexOf(v.selNode) + +t.dataset.d; if (i < 0 || i >= FLOW.order.length) return; v.selNode = FLOW.order[i]; v.editNode = null; save(); jRefresh(); };
+ACT.selNode = t => { RX = null; const v = curV(); v.selNode = t.dataset.n; v.editNode = null; save(); jRefresh(); };
+ACT.stepNode = t => { RX = null; const v = curV(); const i = FLOW.order.indexOf(v.selNode) + +t.dataset.d; if (i < 0 || i >= FLOW.order.length) return; v.selNode = FLOW.order[i]; v.editNode = null; save(); jRefresh(); };
 ACT.editNode = () => { const v = curV(); v.editNode = v.editNode ? null : v.selNode; save(); jRefresh(); };
 ACT.nodeText = t => { const v = curV(); const n = v.nodes[v.selNode]; n[t.dataset.f] = t.value; if (n.status !== 'challenged') n.status = 'changed';
   record({screen:'Journey', what:'Step: ' + nodeText(S.cur, v.selNode).t, choice:'Edited for ' + AL(S.aud) + (t.dataset.f === 't' ? ': renamed' : ': description changed'), type:'Audience version'}); save(); };
@@ -2282,6 +2304,58 @@ function aiPanel(j, nid){
     <div class="small muted" style="margin-top:8px">Governed: registered before use, an owning team, every action logged. <a href="#/ai" style="font-weight:600">How agents are governed</a></div></div>`;
 }
 ACT.aiToggle = () => { S.showAI = !S.showAI; save(); rerender(); toast(S.showAI ? 'Showing where AI assists on each step' : 'AI assists hidden'); };
+
+/* ---------- Roles & Responsibilities on a step: agree, or change any of the four roles ---------- */
+const RROLES = [
+  ['decides', 'Accountable', 'The owner', 1],
+  ['does', 'Responsible', 'Does the work', 0],
+  ['say', 'Consulted', 'Subject matter experts', 0],
+  ['inf', 'Informed', 'Kept in the loop', 0]
+];
+let RX = null;
+function raciFromL(L){ const d = {decides:'', does:[], say:[], inf:[]}; TEAMS.forEach((t, i) => { const x = L[i] || ''; if (/A/.test(x)) d.decides = t; if (/R/.test(x)) d.does.push(t); if (x === 'C') d.say.push(t); if (x === 'I') d.inf.push(t); }); return d; }
+function raciNow(row){ return raciFromL(letters(row, S.aud).L); }
+function raciOrig(row){ return raciFromL(letters(row, null).L); }
+function raciPanel(row, e){
+  const edit = RX && RX.row === row; const d = edit ? RX.d : raciNow(row); const o = raciOrig(row);
+  const list = k => k === 'decides' ? [d.decides].filter(Boolean) : d[k];
+  const olist = k => k === 'decides' ? [o.decides].filter(Boolean) : o[k];
+  const diff = k => { const a = list(k).slice().sort().join('|'), b = olist(k).slice().sort().join('|'); return a !== b; };
+  const anyDiff = RROLES.some(r => diff(r[0]));
+  const rowsHTML = RROLES.map(([k, lab, sub, single]) => {
+    const open = edit && RX.role === k; const ch = diff(k);
+    const chips = list(k).length ? list(k).map(t => `<span class="rr-chip ${k} ${olist(k).includes(t) ? '' : 'new'}">${esc(t)}</span>`).join('') : '<span class="small muted">No team</span>';
+    const was = ch ? `<div class="rr-was">Proposed: ${esc(olist(k).join(', ') || 'no team')}</div>` : '';
+    return `<div class="rr-row ${open ? 'open' : ''} ${ch ? 'changed' : ''}">
+      <div class="rr-hd"><div><b>${lab}</b><span>${sub}</span></div>${edit ? `<button class="rr-edit" data-act="rxRole" data-k="${k}">${open ? 'Done' : 'Change'}</button>` : ''}</div>
+      <div class="rr-chips">${chips}</div>${was}
+      ${open ? `<div class="rr-pick"><div class="small muted" style="margin-bottom:6px">${single ? 'Pick one team' : 'Pick any teams'}</div>${TEAMS.map(t => `<button class="rr-opt ${list(k).includes(t) ? 'on' : ''}" data-act="rxPick" data-k="${k}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+    </div>`; }).join('');
+  const st = e ? (e.state === 'agreed' ? '<span class="rr-st ok">✓ Agreed</span>' : '<span class="rr-st ch">Challenged</span>') : '';
+  return `<div class="lbl row between" style="margin-bottom:10px"><span>Roles &amp; Responsibilities</span>${edit ? '<span class="rr-st ch">Challenging</span>' : st}</div>
+    ${edit ? '<div class="small muted" style="margin:-4px 0 10px">Pick the role to change, choose the team, then save.</div>' : ''}
+    <div class="rr">${rowsHTML}</div>
+    ${edit ? `<div class="row" style="gap:10px;margin-top:14px"><button class="btn lg" style="flex:1" data-act="rxSave" ${anyDiff ? '' : 'disabled title="Change at least one role first"'}>Save changes</button><button class="btn lg ghost" style="flex:1" data-act="rxCancel">Cancel</button></div>`
+      : `<div class="row" style="gap:10px;margin-top:14px"><button class="btn lg agree ${e && e.state === 'agreed' ? 'on' : ''}" style="flex:1;${e && e.state === 'agreed' ? '' : 'background:#0B2E59;color:#fff;border-color:#0B2E59'}" data-act="nodeAgree">${e && e.state === 'agreed' ? '✓ Agreed and saved' : 'Agree and save'}</button><button class="btn lg ghost" style="flex:1" data-act="rxStart">${e && e.state === 'challenged' ? 'Edit challenge' : 'Challenge'}</button></div>
+        ${e && e.state === 'challenged' ? `<div class="small" style="margin-top:8px"><a data-act="rxReset">Go back to the proposed roles</a></div>` : ''}`}`;
+}
+ACT.rxStart = () => { const v = curV(); const row = NODE_META[v.selNode].raci; RX = {row, role:null, d: raciNow(row)}; jRefresh(); };
+ACT.rxCancel = () => { RX = null; jRefresh(); };
+ACT.rxRole = t => { RX.role = RX.role === t.dataset.k ? null : t.dataset.k; jRefresh(); };
+ACT.rxPick = t => { const k = t.dataset.k, tm = t.dataset.t, d = RX.d;
+  if (k === 'decides') { d.decides = d.decides === tm ? '' : tm; }
+  else { const on = d[k].includes(tm); d[k] = on ? d[k].filter(x => x !== tm) : [...d[k], tm]; }
+  const picked = k === 'decides' ? d.decides === tm : d[k].includes(tm);
+  if (picked) ['decides', 'does', 'say', 'inf'].filter(x => x !== k && !(k === 'decides' && x === 'does') && !(k === 'does' && x === 'decides')).forEach(x => { if (x === 'decides') { if (d.decides === tm) d.decides = ''; } else d[x] = d[x].filter(y => y !== tm); });
+  jRefresh(); };
+ACT.rxSave = () => { const v = curV(); const id = v.selNode; const row = RX.row; const d = RX.d; const o = raciOrig(row);
+  if (!d.decides) { toast('Pick an Accountable team first'); return; }
+  S.raci[S.aud][row] = {state:'challenged', exact:true, decides:d.decides, does:d.does.slice(), say:d.say.slice(), inf:d.inf.slice()};
+  const ch = RROLES.filter(([k]) => { const a = (k === 'decides' ? [d.decides] : d[k]).slice().sort().join('|'), b = (k === 'decides' ? [o.decides] : o[k]).slice().sort().join('|'); return a !== b; })
+    .map(([k, lab]) => `${lab}: ${(k === 'decides' ? [d.decides] : d[k]).join(', ') || 'no team'}`);
+  record({screen:'Journey', what:'Step: ' + nodeText(S.cur, id).t + ' · ' + rowLabel(row) + ' · ' + rowDef(row).t, choice:'Challenge · ' + ch.join(' · '), type:'RACI challenge', row});
+  v.nodes[id].status = 'challenged'; RX = null; save(); toast('Saved to What we decided'); jRefresh(); };
+ACT.rxReset = () => { const v = curV(); const row = NODE_META[v.selNode].raci; delete S.raci[S.aud][row]; v.nodes[v.selNode].status = 'notyet'; save(); toast('Back to the proposed roles'); jRefresh(); };
 
 /* MAP Journey Designer · What we decided, Readout, AI, Run and tune, Create, modals */
 'use strict';

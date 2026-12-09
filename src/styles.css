@@ -488,3 +488,25 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .od-week .ow{margin-top:6px}
 .od-ft{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #E5E9EF;margin-top:16px;padding:16px 32px 20px;background:#FAFBFC}
 .od-sum{font-size:13px;line-height:19px;color:#0B2E59}
+/* Roles & Responsibilities on a step */
+.rr{display:flex;flex-direction:column;border:1px solid #E5E9EF;border-radius:10px;overflow:hidden}
+.rr-row{padding:10px 12px;border-top:1px solid #EEF1F5;background:#fff}
+.rr-row:first-child{border-top:0}
+.rr-row.changed{background:#FFFBF2}
+.rr-row.open{background:#F5F9FE}
+.rr-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.rr-hd b{font-size:13px;color:#0B2E59;margin-right:6px}.rr-hd span{font-size:12px;color:#5B6472}
+.rr-edit{font:inherit;font-size:12px;font-weight:600;color:#0A63B0;background:#fff;border:1px solid #C9D1DC;border-radius:6px;padding:3px 10px;cursor:pointer;flex:none}
+.rr-row.open .rr-edit{background:#0A63B0;border-color:#0A63B0;color:#fff}
+.rr-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.rr-chip{font-size:12px;font-weight:600;border-radius:5px;padding:2px 8px;border:1px solid #C9D1DC;color:#1F2937;background:#fff}
+.rr-chip.decides{background:#0B2E59;border-color:#0B2E59;color:#fff}
+.rr-chip.does{background:#E4EEF9;border-color:#C5D8EE;color:#0B2E59}
+.rr-chip.new{box-shadow:0 0 0 2px #F2B84B}
+.rr-was{font-size:11px;color:#7A4F00;margin-top:5px}
+.rr-pick{margin-top:10px;padding-top:10px;border-top:1px dashed #C9D1DC;display:flex;flex-wrap:wrap;gap:5px}
+.rr-pick>div{flex-basis:100%}
+.rr-opt{font:inherit;font-size:12px;font-weight:600;color:#0B2E59;background:#fff;border:1px solid #C9D1DC;border-radius:6px;padding:4px 9px;cursor:pointer}
+.rr-opt.on{background:#0B2E59;border-color:#0B2E59;color:#fff}
+.rr-st{font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:4px;padding:1px 7px;text-transform:none}
+.rr-st.ok{background:#E3F4EC;color:#1D6B4F}.rr-st.ch{background:#FFF1D6;color:#7A4F00}

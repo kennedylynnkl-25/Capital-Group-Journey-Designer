@@ -112,6 +112,11 @@ const allRows = () => [...RACI.r1.rows.map((r, i) => 'r1-' + (i + 1)), ...RACI.r
 
 function applyChange(letters, ch){
   const L = letters.slice(); const was = {};
+  if (ch && ch.exact) {
+    TEAMS.forEach((tm, i) => { const r = (ch.does || []).includes(tm); const v = ch.decides === tm ? (r ? 'A/R' : 'A') : r ? 'R' : (ch.say || []).includes(tm) ? 'C' : (ch.inf || []).includes(tm) ? 'I' : '';
+      if ((L[i] || '') !== v) { was[i] = L[i]; L[i] = v; } });
+    return {L, was};
+  }
   if (!ch || !ch.decides) return {L, was};
   const ni = TEAMS.indexOf(ch.decides); const oi = L.findIndex((x, i) => i < TEAMS.length && /A/.test(x));
   if (ni < 0 || ni === oi) return {L, was};
