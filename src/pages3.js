@@ -204,7 +204,7 @@ PAGES.ai = {
     return header('ai') + `<div class="wrap">
       <div style="background:linear-gradient(120deg,#0B2E59,#0F4A43);border-radius:18px;padding:34px 36px;color:#fff;display:flex;gap:30px;align-items:center">
         <div style="flex:1"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#7BD0E2">✦ AI IN THE JOURNEYS</div><div style="font-size:32px;line-height:40px;font-weight:700;margin:10px 0">AI Agents</div><div style="font-size:16px;color:#DCE6F2">Each agent is owned and governed. Agents draft, check and recommend. People decide, and a person approves before anything reaches a client.</div></div>
-        <div style="text-align:right"><span style="border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">Illustrative · none is built or approved yet</span><div class="small" style="color:#BFD3EA;margin-top:12px">Source: SteerCo 2, slides 17 to 19 and 23</div></div></div>
+        <div style="text-align:right"><span style="border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">Illustrative · none is built or approved yet</span></div></div>
       <div class="row between" style="margin-top:28px"><div class="row" style="gap:12px"><span style="font-size:22px;font-weight:700;color:#0B2E59">Use Cases by Stage</span><span class="muted">Click a level to raise or lower an agent. The change is saved as a decision for the ${esc(AL(S.aud))} table.</span></div>
         <span class="row">${LEVELS.map((l, i) => `<span class="agent l${i}" style="cursor:default">${l}</span>`).join('')}</span></div>
       <div class="card" style="margin-top:14px"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px">${STAGES.map(s => `<div><div class="stagehd" style="background:${s.color};height:32px;font-size:13px">${s.n ? s.n + ' ' + s.name : 'Set it up'}</div>
@@ -303,7 +303,7 @@ function hubPicks(){
 function hubAnswer(){
   const x = HUBNAV.ans; if (!x) return '';
   return `<div class="hb-ans"><b>✦ ${esc(x.q)}</b><div style="margin-top:4px;color:#1F2937">${esc(x.a)}</div>
-    <div class="row between" style="margin-top:8px"><span class="small muted">Illustrative answer, read only. The hub reads CJA, Workfront, AEM, Seismic and Salesforce.</span>
+    <div class="row between" style="margin-top:8px"><span></span>
     <span class="row" style="gap:12px"><a class="lnk green" data-act="hubGo" data-href="${esc(x.go)}">${esc(x.see)} →</a><a class="lnk" style="color:#5B6472" data-act="hubAnsClose">Close</a></span></div></div>`;
 }
 function hubAsk(q){

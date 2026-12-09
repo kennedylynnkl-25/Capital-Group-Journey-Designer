@@ -77,7 +77,7 @@ PAGES.setup = {
       ${region('stepper', () => stepper(j, v))}
       ${region('stepbody', () => stepBody(j, v))}
       <div class="row between" style="margin-top:26px;border-top:1px solid #D9DEE5;padding-top:18px">
-        <div class="small muted" style="font-size:13px;max-width:900px">Worked example with illustrative content. Proposed owners are a starting point for your table to agree or challenge.</div>
+        <span></span>
         <button class="btn lg" data-act="saveSetup">Save and go to the journey</button>
       </div></div>`;
   }
@@ -232,7 +232,7 @@ PAGES.brief = {
           ${b.tier === 3 ? `<div class="bsec" style="grid-column:1/3"><div class="row between"><span class="h3">Parent brief</span><span class="badge st-forum">Tier 3</span></div><div class="small muted" style="margin:6px 0 8px">Objective and rules are inherited from the parent. Only what changes is written here.</div><input class="in" data-bind="brief|${j.id}|parent" data-live="bmeta" placeholder="Link to the parent brief in Workfront" value="${esc(b.parent)}"></div>` : ''}
           ${BRIEF_SECTIONS.map(s => briefSection(j, b, tier, s)).join('')}
         </div></div>
-      <div class="row between" style="margin-top:22px;border-top:1px solid #D9DEE5;padding-top:16px"><span class="small muted" style="font-size:13px">Illustrative content on CG's brief template. [Bracketed] items are still to be defined with CG.</span>
+      <div class="row between" style="margin-top:22px;border-top:1px solid #D9DEE5;padding-top:16px"><span></span>
         <div class="row"><button class="btn chal lg" data-act="briefChal">Challenge who approves it</button><button class="btn lg" data-act="briefSaveBack">Save and back to Set it up</button></div></div></div>`;
   }
 };
