@@ -160,31 +160,49 @@ PAGES.overlaps = {
     OV_PENDING = o.id; setTimeout(() => location.replace('#/journey/' + jid), 0); return ''; }
 };
 function qCard(t, opts, val, q){ return `<div class="card"><div class="h3" style="font-size:15px;margin-bottom:12px">${t}</div><div class="chips">${opts.map(x => `<span class="chip ${val === x ? 'on' : ''}" data-act="ovPick" data-q="${q}" data-v="${esc(x)}">${esc(x)}</span>`).join('')}</div></div>`; }
-const JCOL = {u2k:['#DCEBFA', '#0B4F8A'], event:['#E3F2EA', '#1D6B4F'], sales:['#EEF1F5', '#4B5563']};
+const JCOL = {u2k:['#DCEBFA', '#0B4F8A', '#2F74C0'], event:['#E1F3EA', '#1D6B4F', '#2E9467'], sales:['#EFE8F7', '#5B3591', '#7C55B5']};
+const OV_ACTION = /^(Meets|Reads|Registers|Attends|Advisor attends|Wholesaler meeting|SRG lead meeting|SRG lead meets|Meeting logged|Advisor asks)/;
 function weekView(o, ans){
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter(d => d !== 'Sat' || o.week.some(w => w[0] === 'Sat'));
-  const names = Object.fromEntries(o.journeys.concat(['u2k', 'event', 'sales']).map(x => [J(x).name, x]));
-  const leadJ = names[ans.q1];
-  const merge = ans.q1 === 'Merge into one touch'; const pause = ans.q1 === 'Pause one';
-  const withRule = !!ans.q1 && S.showRule !== false;
-  const sends = o.week.filter(w => !/^(Meets|Reads|Registers|Attends|Advisor attends|Wholesaler meeting|SRG lead meeting|SRG lead meets|Meeting logged|Advisor asks)/.test(w[2]));
-  let held = new Set();
+  const lanes = [...new Set(o.journeys.concat(o.week.map(w => w[1])))].filter(x => o.week.some(w => w[1] === x));
+  const names = Object.fromEntries(['u2k', 'event', 'sales'].map(x => [J(x).name.toLowerCase(), x]));
+  const leadJ = names[(ans.q1 || '').toLowerCase()]; const merge = ans.q1 === 'Merge into one touch'; const pause = ans.q1 === 'Pause one';
+  const canRule = !!ans.q1; const withRule = canRule && S.showRule !== false;
+  const sends = o.week.filter(w => !OV_ACTION.test(w[2]));
+  const held = new Set();
   if (withRule) {
     if (leadJ) sends.forEach(w => { if (w[1] !== leadJ && !/^Welcome|Thank-you/.test(w[2])) held.add(w); });
     if (merge) { const byDay = {}; sends.forEach(w => { (byDay[w[0]] = byDay[w[0]] || []).push(w); }); Object.values(byDay).forEach(arr => arr.slice(1).forEach(w => held.add(w))); }
     if (pause) { const other = o.journeys[1] || o.journeys[0]; sends.forEach(w => { if (w[1] === other) held.add(w); }); }
   }
-  const total = sends.length - held.size; const js = new Set(sends.filter(w => !held.has(w)).map(w => w[1]));
-  return `<div class="card" style="margin-top:18px"><div class="row between"><div class="row" style="gap:8px"><span style="font-size:15px;font-weight:700;color:#0B2E59">Their week, ${withRule ? 'with your answer applied' : 'with no rule in place'}</span>
-      ${[...new Set(o.week.map(w => w[1]))].map(x => `<span class="legend" style="background:${JCOL[x][0]};color:${JCOL[x][1]}">${esc(J(x).name)}</span>`).join('')}</div>
-      <div class="row" style="gap:14px">${ans.q1 ? `<label class="check" style="margin:0"><input type="checkbox" ${withRule ? 'checked' : ''} data-act-change="toggleRule"><span>Apply our answer</span></label>` : ''}<b style="color:${withRule ? '#1D6B4F' : '#A3195B'};font-size:14px">${total} message${total === 1 ? '' : 's'} from ${js.size} journey${js.size === 1 ? '' : 's'} in ${days.length} days</b></div></div>
-    <div style="display:grid;grid-template-columns:repeat(${days.length},1fr);gap:12px;margin-top:12px">${days.map(d => `<div><div style="font-size:13px;font-weight:600;margin-bottom:6px">${d}</div>${o.week.filter(w => w[0] === d).map(w => `<div class="weekcell ${w[1]} ${held.has(w) ? 'held' : ''}" title="${held.has(w) ? 'Held by your rule' : ''}">${esc(w[2])}${held.has(w) ? ' · held' : ''}</div>`).join('')}</div>`).join('')}</div>
-    <div class="small muted" style="margin-top:8px">Illustrative. Advisors already get about 101 touches a month across asset managers (Cogent, cited in CG's Client Experiences deck, Sep 2024).</div></div>`;
+  const live = sends.filter(w => !held.has(w)); const perDay = d => live.filter(w => w[0] === d).length;
+  const clashDays = days.filter(d => new Set(live.filter(w => w[0] === d).map(w => w[1])).size > 1 || perDay(d) > 1).length;
+  const js = new Set(live.map(w => w[1]));
+  const before = {n: sends.length, j: new Set(sends.map(w => w[1])).size};
+  const chip = w => { const c = JCOL[w[1]] || JCOL.sales; const act = OV_ACTION.test(w[2]); const h = held.has(w);
+    return act ? `<div class="ow-act" style="border-color:${c[2]};color:${c[1]}">${ic('user', 12)}<span>${esc(w[2])}</span></div>`
+      : `<div class="ow-msg ${h ? 'held' : ''}" style="background:${h ? '#fff' : c[0]};border-color:${c[2]};color:${c[1]}">${ic('mail', 12)}<span>${esc(w[2])}</span>${h ? '<em>Held by your rule</em>' : ''}</div>`; };
+  return `<div class="ow">
+    <div class="ow-top">
+      <div><div class="ow-title">One person's week</div><div class="ow-sub">Each row is a journey. ${ic('user', 11)} is something the person did. ${ic('mail', 11)} is a message we send.</div></div>
+      <div class="ow-seg"><button class="${withRule ? '' : 'on'}" data-act="ruleView" data-v="0">No rule yet</button><button class="${withRule ? 'on' : ''}" data-act="ruleView" data-v="1" ${canRule ? '' : 'disabled title="Answer question 1 first"'}>With our answer</button></div></div>
+    <div class="ow-stats">
+      <div class="${withRule ? 'good' : 'bad'}"><b>${live.length}</b><span>message${live.length === 1 ? '' : 's'} in their inbox</span></div>
+      <div><b>${js.size}</b><span>journey${js.size === 1 ? '' : 's'} sending</span></div>
+      <div class="${clashDays ? 'bad' : 'good'}"><b>${clashDays}</b><span>day${clashDays === 1 ? '' : 's'} with more than one send</span></div>
+      ${withRule ? `<div class="good"><b>${before.n - live.length}</b><span>held by your rule</span></div>` : `<div><b>${canRule ? '→' : '?'}</b><span>${canRule ? 'switch to see your answer' : 'answer question 1 to apply a rule'}</span></div>`}</div>
+    <div class="ow-grid" style="grid-template-columns:150px repeat(${days.length},1fr)">
+      <div></div>${days.map(d => { const n = perDay(d); return `<div class="ow-day ${n > 1 ? 'clash' : ''}"><span>${d}</span>${n ? `<i>${n} send${n === 1 ? '' : 's'}</i>` : ''}</div>`; }).join('')}
+      ${lanes.map(l => { const c = JCOL[l] || JCOL.sales; return `<div class="ow-lane" style="border-left-color:${c[2]}"><b style="color:${c[1]}">${esc(J(l).name)}</b><span>${withRule && leadJ === l ? 'Leads this week' : withRule && sends.some(w => w[1] === l && held.has(w)) ? 'Held back' : ''}</span></div>` +
+        days.map(d => `<div class="ow-cell ${perDay(d) > 1 ? 'clash' : ''}">${o.week.filter(w => w[0] === d && w[1] === l).map(chip).join('')}</div>`).join(''); }).join('')}
+    </div>
+    <div class="ow-note">${withRule ? `With your answer, ${before.n - live.length ? 'the person gets ' + live.length + ' message' + (live.length === 1 ? '' : 's') + ' instead of ' + before.n + '.' : 'nothing is held yet. Try a different answer to question 1.'}` : `With no rule, ${before.j} journeys send ${before.n} messages in ${days.length} days, and nobody decides which one matters most.`} Illustrative. Advisors already get about 101 touches a month across asset managers (Cogent, cited in CG's Client Experiences deck, Sep 2024).</div>
+  </div>`;
 }
 const curOv = () => { const id = MODAL && MODAL.opts.id || 2; S.ov[S.aud] = S.ov[S.aud] || {}; return S.ov[S.aud][id] = S.ov[S.aud][id] || {}; };
 ACT.ovPick = t => { const a = curOv(); a[t.dataset.q] = a[t.dataset.q] === t.dataset.v ? undefined : t.dataset.v; save(); rerenderModal(); };
 ACT.ovNote = t => { curOv().note = t.value; save(); };
-ACT.toggleRule = t => { S.showRule = t.checked; save(); rerenderModal(); };
+ACT.ruleView = t => { S.showRule = t.dataset.v === '1'; save(); rerenderModal(); };
 const ovNext = () => { const q = (MODAL && MODAL.opts.queue) || []; closeModal(); rerender(); if (q.length) openModal('Overlap', {id: q[0], queue: q.slice(1)}); };
 ACT.ovLater = () => ovNext();
 ACT.ovForum = t => { const a = curOv(); const o = OVERLAPS.find(x => x.id === +t.dataset.id);
