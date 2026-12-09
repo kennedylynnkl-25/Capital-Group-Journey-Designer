@@ -164,8 +164,9 @@ const SYNC = (() => {
     if (!configured()) return 'Not shared';
     return {connecting: 'Connecting', live: 'Live · ' + conf.room, error: 'Offline · retrying'}[st.status] || 'Not shared';
   }
-  function pill(){ return `<button class="hbtn syncpill" data-modal="Sync" data-sync title="Shared session"><span class="sdot ${configured() ? st.status : 'off'}"></span><span data-sync-l>${esc(label())}</span></button>`; }
-  function paint(){ $$('[data-sync]').forEach(b => { b.querySelector('.sdot').className = 'sdot ' + (configured() ? st.status : 'off'); b.querySelector('[data-sync-l]').textContent = label(); }); }
+  function short(){ if (!configured()) return 'Share'; return {connecting: 'Connecting', live: 'Live', error: 'Offline'}[st.status] || 'Share'; }
+  function pill(){ return `<button class="hbtn syncpill" data-modal="Sync" data-sync title="${esc(label())}"><span class="sdot ${configured() ? st.status : 'off'}"></span><span data-sync-l>${esc(short())}</span></button>`; }
+  function paint(){ $$('[data-sync]').forEach(b => { b.querySelector('.sdot').className = 'sdot ' + (configured() ? st.status : 'off'); b.querySelector('[data-sync-l]').textContent = short(); b.title = label(); }); }
 
   /* called by save() */
   function changed(){ if (!active()) return; clearTimeout(st.push); st.push = setTimeout(() => { if (!st.busy) { st.busy = true; pushNow().then(() => setStatus('live'), e => { st.err = String(e.message || e); setStatus('error'); }).finally(() => st.busy = false); } else st.push = setTimeout(changed, 400); }, 500); }

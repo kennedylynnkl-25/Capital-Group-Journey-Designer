@@ -28,14 +28,14 @@ Without a database each laptop keeps its own answers in the browser. With a free
 4. Either:
    - **On Netlify:** add them as environment variables (see *Deploy on Netlify*).
    - **Bake them into the page:** copy `src/config.example.js` to `src/config.js`, fill in `supabaseUrl`, `supabaseAnonKey` and optionally a default `room`, then run `python3 build.py`. (`src/config.js` is git-ignored; the anon key is public by design, so it is fine in the built page.)
-   - **Or paste them in the app:** click **Not shared** in the header, enter the URL, key and a workshop code, and click **Join**.
+   - **Or paste them in the app:** click **Share** in the header, enter the URL, key and a workshop code, and click **Join**.
 
 ### On the day
 
 - The first laptop to join a code shares its answers as the starting point. Later laptops load the shared answers (their local answers are replaced).
-- Click the status pill in the header (**Live · code**) and **Copy invite link** to send the others a link that joins the same code directly (`?room=...`).
+- Click the status pill in the header (**Live**) and **Copy invite link** to send the others a link that joins the same code directly (`?room=...`).
 - Each laptop picks its table's audience from the audience menu. Changes are sent half a second after they are made and other laptops check for changes every 2.5 seconds.
-- If the network drops, the pill shows **Offline · retrying** and changes are sent when it comes back.
+- If the network drops, the pill shows **Offline** and changes are sent when it comes back.
 - **Reset to sample** and **Start blank** on *What we decided* apply to every table in the session.
 - To start a code over, use a new code, or delete its rows in Supabase: `delete from public.mapjd_events where room = 'your-code';`
 

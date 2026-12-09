@@ -74,10 +74,7 @@ PAGES.setup = {
       <div class="eyebrow">DESIGN · SET IT UP · ${esc(j.name)}${j.example ? ' · ' + esc(j.example) : ''}</div>
       <h1 class="title" style="margin-bottom:18px">Six steps get the journey ready to go live. Each shows what you complete and who does it.</h1>
       ${region('stepper', () => stepper(j, v))}
-      <div style="display:grid;grid-template-columns:362px 362px 600px;gap:16px 16px;margin-top:16px;align-items:start">
-        <div style="grid-column:1/3">${region('cards', () => `<div style="display:grid;grid-template-columns:362px 362px;gap:16px">${SETUP_STEPS.map(s => stepCard(j, v, s)).join('')}</div>`)}</div>
-        <div style="position:sticky;top:12px">${region('panel', () => stepPanel(j, v))}</div>
-      </div>
+      ${region('stepbody', () => stepBody(j, v))}
       <div class="row between" style="margin-top:26px;border-top:1px solid #D9DEE5;padding-top:18px">
         <div class="small muted" style="font-size:13px;max-width:900px">Worked example with illustrative content. Behind the six steps sit the 18 set-up rows of RACI 1, the full list is in <a href="#/decided">What we decided</a>. Proposed owners from the starting RACI, to challenge.</div>
         <button class="btn lg" data-act="saveSetup">Save and go to the journey</button>
@@ -88,20 +85,33 @@ function stepper(j, v){
   const ag = SETUP_STEPS.filter(s => v.steps[s.n].status === 'agreed').length;
   const ch = SETUP_STEPS.filter(s => v.steps[s.n].status === 'challenged').length;
   const cg = SETUP_STEPS.filter(s => v.steps[s.n].status === 'changed').length;
-  return `<div class="card" style="display:flex;align-items:center;padding:18px 24px">
-    ${SETUP_STEPS.map((s, i) => { const st = v.steps[s.n].status; return `${i ? '<div style="width:30px;height:2px;background:#D9DEE5;margin:0 4px;align-self:flex-start;margin-top:15px"></div>' : ''}
-      <div class="clickable" data-act="selStep" data-n="${s.n}" style="flex:1;text-align:center">
-        <div class="stepdot" style="margin:0 auto 8px;background:${STEP_COLORS[st]};${v.selStep === s.n ? 'box-shadow:0 0 0 4px #DCEBFA' : ''}">${s.n}</div>
-        <div style="font-size:13px;font-weight:600;color:#0B2E59">${s.t}</div><div class="small muted">${STEP_LABEL[st]}</div></div>`; }).join('')}
-    <div style="border-left:1px solid #E5E9EF;padding-left:24px;margin-left:16px;width:200px">
-      <div class="lbl">Ready to go live</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:4px 0 6px">${ag} of 6</div>
-      <div class="progress"><i style="width:${ag / 6 * 100}%"></i></div><div class="small muted" style="margin-top:6px">${ch} challenged · ${cg} changed for us</div></div></div>`;
+  return `<div class="row between" style="margin-bottom:10px"><div class="small muted" style="font-size:14px">Click a step to open it. Work through them in order, or jump to any step.</div>
+    <div class="row" style="gap:12px;align-items:center"><span class="lbl">Ready to go live</span><b style="font-size:18px;color:#0B2E59">${ag} of 6</b>
+      <div class="progress" style="width:140px"><i style="width:${ag / 6 * 100}%"></i></div><span class="small muted">${ch} challenged · ${cg} changed for us</span></div></div>
+    <div class="steptabs" role="tablist">${SETUP_STEPS.map(s => { const st = v.steps[s.n].status; const on = v.selStep === s.n;
+      return `<button class="steptab ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-act="selStep" data-n="${s.n}">
+        <span class="stepdot" style="background:${on ? '#fff' : STEP_COLORS[st]};color:${on ? '#0B2E59' : '#fff'}">${st === 'agreed' ? '✓' : s.n}</span>
+        <span class="st-txt"><span class="st-k">STEP ${s.n}</span><span class="st-t">${s.t}</span><span class="st-s">${STEP_LABEL[st]}</span></span></button>`; }).join('')}</div>`;
+}
+function stepBody(j, v){
+  const s = SETUP_STEPS.find(x => x.n === v.selStep);
+  if (!s) return `<div class="card" style="margin-top:16px;padding:48px;text-align:center"><div class="h3" style="font-size:18px">Pick a step above to open it</div><div class="small muted" style="margin-top:6px;font-size:14px">Each step shows what you complete, who does it, and lets your table agree or challenge.</div><button class="btn" style="margin-top:16px" data-act="selStep" data-n="1">Start with step 1</button></div>`;
+  return `<div class="stepopen" style="display:grid;grid-template-columns:460px 1fr;gap:16px;margin-top:16px;align-items:start">
+    ${region('cards', () => stepCardCol(j, curV()))}${region('panel', () => stepPanel(j, curV()))}</div>`;
+}
+function stepCardCol(j, v){
+  const s = SETUP_STEPS.find(x => x.n === v.selStep); if (!s) return '';
+  const prev = SETUP_STEPS.find(x => x.n === s.n - 1), next = SETUP_STEPS.find(x => x.n === s.n + 1);
+  return `${stepCard(j, v, s)}
+      <div class="row between" style="margin-top:12px">
+        ${prev ? `<button class="btn ghost" data-act="selStep" data-n="${prev.n}">← Step ${prev.n}</button>` : '<span></span>'}
+        ${next ? `<button class="btn" data-act="selStep" data-n="${next.n}">Next: step ${next.n} →</button>` : `<button class="btn" data-act="saveSetup">Save and go to the journey →</button>`}</div>`;
 }
 function stepCard(j, v, s){
   const st = v.steps[s.n]; const w = who(s.primary); const sel = v.selStep === s.n; const ag = AGENTS.find(a => a.id === s.agent);
-  return `<div class="card clickable ${sel ? 'sel' : ''}" data-act="selStep" data-n="${s.n}" style="padding:16px 18px">
+  return `<div class="card sel" style="padding:16px 18px">
     <div class="row between"><div class="row" style="gap:8px"><span class="num">${s.n}</span><span class="h3">${s.t}</span></div>
-      <div class="row" style="gap:8px">${sel ? '<span class="lbl" style="color:#0A63B0">OPEN NOW</span>' : ''}${stepBadge(st.status)}</div></div>
+      <div class="row" style="gap:8px">${stepBadge(st.status)}</div></div>
     <div style="background:#F4F6F9;border-radius:10px;padding:12px;margin:12px 0;min-height:118px">${stepVisual(j, v, s)}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div><div class="lbl" style="margin-bottom:4px">You complete</div>${s.complete.map((c, i) => `<label class="check ${st.checks[i] ? 'done' : ''}" data-stop><input type="checkbox" ${st.checks[i] ? 'checked' : ''} data-act-change="stepCheck" data-n="${s.n}" data-i="${i}"><span>${esc(c)}</span></label>`).join('')}</div>
@@ -194,7 +204,7 @@ function stepEditor(j, v, s){
 function markChanged(v, n){ if (v.steps[n].status === 'notyet' || v.steps[n].status === 'agreed') v.steps[n].status = 'changed'; }
 BIND_HOOK.jv = (jid, p) => { const v = jv(jid); const map = {enters:2, leaves:2, keptOut:2, supp:3, buildNote:5, threshold:6, holdout:6}; const k = p.split('.')[0]; markChanged(v, map[k] || (k === 'assets' ? 4 : 0) || 1); };
 const curV = () => jv(S.cur);
-ACT.selStep = (t) => { const v = curV(); const n = +t.dataset.n; v.selStep = n || 0; save(); refresh('cards', 'panel', 'stepper'); };
+ACT.selStep = (t) => { const v = curV(); const n = +t.dataset.n; v.selStep = n || 0; save(); refresh('stepbody', 'stepper'); };
 ACT.stepCheck = t => { const v = curV(); v.steps[+t.dataset.n].checks[+t.dataset.i] = t.checked; save(); refresh('cards'); };
 ACT.goliveCheck = t => { const v = curV(); v.golive = v.golive || []; v.golive[+t.dataset.i] = t.checked; save(); refresh('panel'); };
 ACT.cycleAsset = t => { const v = curV(); const a = v.assets[+t.dataset.i]; a[1] = (a[1] + 1) % 3; markChanged(v, 4); save(); refresh('cards', 'panel', 'stepper'); };
