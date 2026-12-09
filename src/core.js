@@ -3,7 +3,7 @@
 
 const KEY = 'mapjd-app-v4';
 let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+try { S = JSON.parse((localStorage.getItem(KEY) || "null").replace(/MAP Ops/g, "Marketing Operations")); } catch (e) { S = null; }
 if (!S || S.v !== 4) S = seedState();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof SYNC !== 'undefined') SYNC.changed(); };
 
@@ -91,7 +91,7 @@ function brief(jid, aud){
       sec[s.k] = {text, status};
     });
     sec.creative = {status: (j.creative || []).length ? 'done' : 'fill'};
-    S.briefs[k] = {tier: j.tier || 1, sec, wf:'', smes: j.custom ? '' : 'I&A, CI Pro program lead, MAP Ops', launch:'', reviewers: 'All teams, plus Sales', parent:'',
+    S.briefs[k] = {tier: j.tier || 1, sec, wf:'', smes: j.custom ? '' : 'I&A, CI Pro program lead, Marketing Operations', launch:'', reviewers: 'All teams, plus Sales', parent:'',
       creative: clone(j.creative || []), draft: 2, savedAt: null, snap: null};
     S.briefs[k].snap = clone(Object.assign({}, S.briefs[k], {snap:null}));
   }

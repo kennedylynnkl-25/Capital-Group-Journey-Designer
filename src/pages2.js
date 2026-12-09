@@ -44,7 +44,7 @@ function flowNode(j, v, n){
   const nt = nodeText(j.id, n.id); const st = v.nodes[n.id].status; const m = NODE_META[n.id]; const w = who(m.raci);
   const on = v.selNode === n.id;
   return `<div class="abs node ${n.added ? 'added' : ''} ${on ? 'on' : ''}" data-act="selNode" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
-    <div class="bd">${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}</div><b>${esc(nt.t)}</b>${S.showTech && techFor(j.id, n.id) ? `<span class="nsys">${[...new Set(techFor(j.id, n.id).sys.map(x => x[3]))].map(x => `<i style="background:${(SYS[x] || {}).c || '#5B6472'}">${esc(x)}</i>`).join('')}</span>` : ''}${S.showAI && aiFor(j.id, n.id) ? `<span class="nai">${[...new Set(aiFor(j.id, n.id).does.map(x => x[1]))].map(id => esc(agentById(id).name)).join(' · ').replace(/^/, '<i>✦ ') + '</i>'}</span>` : ''}</div>`;
+    <div class="bd">${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}</div><b>${esc(nt.t)}</b>${S.showTech && techFor(j.id, n.id) ? `<span class="nsys">${[...new Set(techFor(j.id, n.id).sys.map(x => x[3]))].map(x => `<i style="background:${(SYS[x] || {}).c || '#5B6472'}">${esc(x)}</i>`).join('')}</span>` : ''}${S.showAI && aiFor(j.id, n.id) ? `<span class="nai">${aiFor(j.id, n.id).does.map(x => `<i>✦ ${esc(x[2] || agentById(x[1]).name)}</i>`).join('')}</span>` : ''}</div>`;
 }
 function popover(j, v, a){
   const o = (S.ov[S.aud] || {})[j.overlap]; const done = o && o.status;
@@ -381,7 +381,7 @@ function aiPanel(j, nid){
   const t = aiFor(j.id, nid);
   if (!t) return `<div class="aibox"><div class="lbl" style="color:#0F4A43">✦ Where AI assists</div><div class="small muted" style="margin-top:6px">No AI assist mapped for this step yet.</div></div>`;
   return `<div class="aibox"><div class="row between"><div class="lbl" style="color:#0F4A43">✦ Where AI assists at this step</div><span class="badge st-notyet">Illustrative</span></div>
-    <div class="airows">${t.does.map(([task, id]) => { const g = agentById(id); return `<div class="airow"><span class="agent l${agentLevel(g)}" style="cursor:default">${esc(g.name)}</span><div><div style="font-size:13px;color:#1F2937;line-height:18px">${esc(task)}</div><div class="small muted">${esc(LEVELS[agentLevel(g)])} · answers to ${esc(g.owner.toLowerCase())}</div></div></div>`; }).join('')}</div>
+    <div class="airows">${t.does.map(([task, id, lab]) => { const g = agentById(id); return `<div class="airow"><span class="agent l${agentLevel(g)}" style="cursor:default">${esc(lab || g.name)}</span><div><div style="font-size:13px;color:#1F2937;line-height:18px">${esc(task)}</div><div class="small muted">${esc(g.name)} agent · ${esc(LEVELS[agentLevel(g)])} · answers to ${esc(g.owner.toLowerCase())}</div></div></div>`; }).join('')}</div>
     <div class="aiperson"><b>A person decides:</b> ${esc(t.person)}.</div>
     <div class="ainever"><b>Limit:</b> ${esc(t.never)}.</div>
     <div class="small muted" style="margin-top:8px">Governed: registered before use, an owning team, every action logged. <a href="#/ai" style="font-weight:600">How agents are governed</a></div></div>`;
@@ -460,7 +460,7 @@ function setupCard(j, v, a, st){
 /* ---------- Handoffs between teams at a step ---------- */
 function handoffPanel(j, nid){
   const h = ((HANDOFFS[j.from || j.id] || {})[nid]); if (!h) return '';
-  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>Handoffs at this step</span><span class="badge st-notyet" style="text-transform:none;letter-spacing:0">Illustrative</span></div>
+  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-notyet" style="text-transform:none;letter-spacing:0">Illustrative</span></div>
     ${h.h.map(([f, t, what, when]) => `<div class="ho-row"><div class="ho-teams"><span>${esc(f)}</span>${ic('arrow', 12)}<span>${esc(t)}</span></div><div class="ho-what">${esc(what)}</div><div class="ho-when">${esc(when)}</div></div>`).join('')}
     <div class="ho-ex"><b>In practice:</b> ${esc(h.ex)}</div></div>`;
 }

@@ -590,7 +590,7 @@ const IMG = {"/_blob/626268f5c33b04dfc6e2d25c667cc23e": "data:image/png;base64,i
    Everything the screens show comes from here plus the saved state. Illustrative content. */
 'use strict';
 
-const TEAMS = ['Audience team','Content teams','MAP Ops','TMT / MarTech','Marketing leadership','Marketing Enablement','Sales','I&A','EDO','Compliance and Legal'];
+const TEAMS = ['Audience team','Content teams','Marketing Operations','TMT / MarTech','Marketing leadership','Marketing Enablement','Sales','I&A','EDO','Compliance and Legal'];
 const AUDS = ['Advisor','Institutional','SRG'];
 const AUD_LABEL = {Advisor:'Advisor',Institutional:'Institutional',SRG:'Strategic Relationship Group'};
 const REASONS = ['Decision right','Skills','Capacity','Tool access','Not how it works today'];
@@ -927,7 +927,7 @@ const JOURNEYS = {
 };
 
 /* Overlaps. q1 and q3 options are specific; q2 and q4 are the same everywhere */
-const Q2 = ['Lead audience team','CI Pro / programs','MAP Ops','Sales','Leadership forum'];
+const Q2 = ['Lead audience team','CI Pro / programs','Marketing Operations','Sales','Leadership forum'];
 const Q4_TIER = ['Global','Journey','Audience'];
 const Q4_RULE = ['Priority','Suppression','Frequency cap','Exclusion'];
 const OVERLAPS = [
@@ -976,7 +976,7 @@ const OVERLAPS = [
 ];
 
 const OPEN_QUESTIONS = [
-  ['#1 Governance forum','Not covered'],['#2 Global rules','Not covered'],['#3 MAP Ops and TMT / MarTech','Not covered'],['#4 AEP, CCE and SFMC','Not covered'],
+  ['#1 Governance forum','Not covered'],['#2 Global rules','Not covered'],['#3 Marketing Operations and TMT / MarTech','Not covered'],['#4 AEP, CCE and SFMC','Not covered'],
   ['#5 First channels','Not covered'],['#6 Consent','Not covered'],['#7 Compliance turnaround','Not covered'],['#8 Cross-audience lead','Not covered'],
   ['#9 Measures','Not covered'],['#10 Shared language','Not covered'],['#11 AI and Run and tune','Not covered']
 ];
@@ -1013,16 +1013,16 @@ const STEP_Q = {
       ['Who is it for?', "US financial advisors who engage with CG's market outlook. That covers unknown web and paid-social visitors, where the goal is to make them known, and known advisors already in CRM, where the goal is consistent engagement. Segments to name in the brief: RIAs, wirehouse and broker-dealer advisors, and retirement plan advisors.", 'Alpha proposes these segments. CG confirms which are in scope.', 'Advisor audience team', 'I&A, Sales'],
       ['Who is kept out, or sent elsewhere?', 'Institutional consultants and plan sponsors who register for CI Pro go to the institutional orientation (scenario 1). PCS contacts go wherever PCS decides. End investors are never targeted.', '', 'Advisor audience team', 'Institutional audience team, PCS, Compliance and Legal'],
       ['Where do we find them?', 'Web and social behavior for unknown visitors. CI Pro registration for newly known advisors. CRM for existing ones.', '', 'Advisor audience team', 'TMT / MarTech, EDO'],
-      ['When do they enter and leave?', 'Enter: reads or downloads outlook content. Leave: finishes the nurture, opts out, or gets a Sales alert and moves to the sales-led journey.', '', 'Advisor audience team', 'Sales, MAP Ops']],
+      ['When do they enter and leave?', 'Enter: reads or downloads outlook content. Leave: finishes the nurture, opts out, or gets a Sales alert and moves to the sales-led journey.', '', 'Advisor audience team', 'Sales, Marketing Operations']],
     3: [
-      ['Which journey wins when someone qualifies for two?', 'A live product launch comes first. After a logged sales touch, the sales-led journey leads. This journey runs whenever neither applies.', '', 'Advisor audience team', 'MAP Ops, Marketing Enablement'],
-      ['How many messages can one person get?', 'One marketing email a week across all journeys, set as a global rule [to confirm].', 'If every audience needs the same cap, it is a global rule and Marketing leadership decides.', 'Marketing leadership', 'MAP Ops, TMT / MarTech, Audience teams'],
+      ['Which journey wins when someone qualifies for two?', 'A live product launch comes first. After a logged sales touch, the sales-led journey leads. This journey runs whenever neither applies.', '', 'Advisor audience team', 'Marketing Operations, Marketing Enablement'],
+      ['How many messages can one person get?', 'One marketing email a week across all journeys, set as a global rule [to confirm].', 'If every audience needs the same cap, it is a global rule and Marketing leadership decides.', 'Marketing leadership', 'Marketing Operations, TMT / MarTech, Audience teams'],
       ['Who is held back?', 'Anyone who opted out, anyone in the sales-led journey for 30 days after a touch [to confirm], and PCS contacts.', '', 'Advisor audience team', 'Sales, EDO'],
-      ['Which messages always send?', 'The CI Pro registration confirmation and welcome send outside the cap. Consent still applies.', '', 'Compliance and Legal', 'MAP Ops, Advisor audience team']],
+      ['Which messages always send?', 'The CI Pro registration confirmation and welcome send outside the cap. Consent still applies.', '', 'Compliance and Legal', 'Marketing Operations, Advisor audience team']],
     4: [
       ['What does each stage need?', 'The quarterly outlook and a five-minute summary to draw people in. A registration prompt. Three nurture emails on what the outlook means for client conversations. A model-fit one-pager.', '', 'Content teams', 'Advisor audience team, Sales'],
       ['What do we reuse, and what is new?', 'Reuse the outlook modules each quarter. The registration prompt and nurture emails are new, built from pre-approved modules where possible.', '', 'Advisor audience team', 'Content teams'],
-      ['Who approves, and how fast?', 'New pieces get a full review. Pre-approved modules are reviewed once and reused. Target turnaround [to define].', '', 'Compliance and Legal', 'MAP Ops, Content teams'],
+      ['Who approves, and how fast?', 'New pieces get a full review. Pre-approved modules are reviewed once and reused. Target turnaround [to define].', '', 'Compliance and Legal', 'Marketing Operations, Content teams'],
       ['Do we need versions by segment?', 'One version for RIAs, one for wirehouse and broker-dealer advisors, one for retirement plan advisors [to confirm].', 'Alpha would start with one version and add segments once the data shows a gap.', 'Advisor audience team', 'Content teams, I&A']],
     5: [
       ['What data and consent do we need?', 'Web and social behavior in AEP for unknown visitors. CI Pro registration linked to the profile. CRM for known advisors. Consent captured once at registration.', '', 'Advisor audience team', 'TMT / MarTech, EDO, I&A'],
@@ -1033,7 +1033,7 @@ const STEP_Q = {
       ['What does success look like?', 'Unknown-to-known rate, reach, consistent engagement and meetings booked. Lift against a holdout. Targets set with I&A.', '', 'Advisor audience team', 'I&A, TMT / MarTech, Marketing Enablement'],
       ['When does Sales get the lead, and what do they get?', 'At a set engagement level. The wholesaler gets a short summary of what the advisor read, in Salesforce.', 'What engagement level triggers the alert is still open.', 'Advisor audience team', 'Sales, I&A'],
       ['Which AI agents are switched on?', 'Briefing, audience, content and sales signal agents, each at its set level. A person approves anything client-facing.', '', 'Marketing leadership', 'Advisor audience team, TMT / MarTech, Compliance and Legal'],
-      ['Who says go?', 'The audience team approves go-live once the journey check passes and Compliance has signed off.', '', 'Advisor audience team', 'MAP Ops, TMT / MarTech']]
+      ['Who says go?', 'The audience team approves go-live once the journey check passes and Compliance has signed off.', '', 'Advisor audience team', 'Marketing Operations, TMT / MarTech']]
   },
   event: {
     2: [
@@ -1042,14 +1042,14 @@ const STEP_Q = {
       ['Where do we find them?', 'The named list from Sales and the audience team. There is no open self-registration.', '', 'Institutional audience team', 'Institutional Sales'],
       ['When do they enter and leave?', 'Enter: on the invite list. People are then classified as sponsor or consultant, and client or prospect. Leave: declines, finishes the post-event track, or Sales takes the relationship over (RFP or due diligence).', '', 'Institutional audience team', 'Institutional Sales, I&A']],
     3: [
-      ['Which journey wins when someone qualifies for two?', 'During the Summit window, the Summit track leads for invitees. An active RFP or due diligence overrides it, and Sales takes over.', '', 'Institutional audience team', 'Institutional Sales, MAP Ops'],
-      ['How many messages can one person get?', 'The invite and logistics sequence counts toward the weekly cap. Personal notes from relationship managers do not [to confirm].', '', 'Marketing leadership', 'MAP Ops, Institutional audience team'],
+      ['Which journey wins when someone qualifies for two?', 'During the Summit window, the Summit track leads for invitees. An active RFP or due diligence overrides it, and Sales takes over.', '', 'Institutional audience team', 'Institutional Sales, Marketing Operations'],
+      ['How many messages can one person get?', 'The invite and logistics sequence counts toward the weekly cap. Personal notes from relationship managers do not [to confirm].', '', 'Marketing leadership', 'Marketing Operations, Institutional audience team'],
       ['Who is held back?', 'Anyone who declined, and accounts in an active RFP if Sales asks.', '', 'Institutional audience team', 'Institutional Sales, Compliance and Legal'],
-      ['Which messages always send?', 'Registration confirmations and event logistics.', '', 'Compliance and Legal', 'MAP Ops']],
+      ['Which messages always send?', 'Registration confirmations and event logistics.', '', 'Compliance and Legal', 'Marketing Operations']],
     4: [
       ['What does each stage need?', 'Invitation and agenda. Logistics. Recordings and session recaps after the event. A consultant summary. A note template for relationship managers.', '', 'Content teams', 'Institutional audience team, Institutional Sales'],
       ['What do we reuse, and what is new?', 'Event templates and the post-event track are reused each year. Session content and recaps are new each time.', '', 'Institutional audience team', 'Content teams, Events team'],
-      ['Who approves, and how fast?', 'Speaker content and recaps need a fresh review before they go out [to confirm]. Templates are reviewed once.', '', 'Compliance and Legal', 'MAP Ops, Content teams'],
+      ['Who approves, and how fast?', 'Speaker content and recaps need a fresh review before they go out [to confirm]. Templates are reviewed once.', '', 'Compliance and Legal', 'Marketing Operations, Content teams'],
       ['Do we need versions for sponsors and consultants?', 'Yes. Consultants get a plan-level summary, sponsors get the session recap.', '', 'Institutional audience team', 'Content teams, Institutional Sales']],
     5: [
       ['What data and consent do we need?', 'The named list from Salesforce, Cvent registration and attendance, and fields for sponsor or consultant and client or prospect.', 'EACG is not on Party ID yet [to confirm].', 'Institutional audience team', 'TMT / MarTech, EDO, Institutional Sales'],
@@ -1060,7 +1060,7 @@ const STEP_Q = {
       ['What does success look like?', "Registered to attended. Time to first follow-up. Meetings booked after the event. Feeds next year's invite list.", '', 'Institutional audience team', 'I&A, Institutional Sales'],
       ['When does Sales get the lead, and what do they get?', 'Relationship managers get a summary of who attended what, within a week of the event.', '', 'Institutional audience team', 'Institutional Sales'],
       ['Which AI agents are switched on?', 'Briefing, content and signals agents, each at its set level. A person approves anything client-facing.', '', 'Marketing leadership', 'Institutional audience team, Compliance and Legal'],
-      ['Who says go?', 'The audience team approves go-live with Institutional Sales, once the list and the journey check pass.', '', 'Institutional audience team', 'Institutional Sales, MAP Ops']]
+      ['Who says go?', 'The audience team approves go-live with Institutional Sales, once the list and the journey check pass.', '', 'Institutional audience team', 'Institutional Sales, Marketing Operations']]
   },
   sales: {
     2: [
@@ -1069,14 +1069,14 @@ const STEP_Q = {
       ['Where do we find them?', 'The CRM activity log, with the meeting topic classified, for example model portfolios.', '', 'Advisor audience team', 'Sales, I&A, TMT / MarTech'],
       ['When do they enter and leave?', 'Enter: a logged touch with a usable topic. Leave: next meeting booked, no engagement after X weeks, or the wholesaler asks to stop.', '', 'Advisor audience team', 'Sales']],
     3: [
-      ['Which journey wins when someone qualifies for two?', 'After a logged touch, this journey leads for X days. Other marketing nurture pauses for that advisor.', '', 'Advisor audience team', 'Sales, MAP Ops'],
-      ['How many messages can one person get?', "One marketing email a week. The wholesaler's own follow-up sits outside the cap [to confirm].", '', 'Marketing leadership', 'MAP Ops, Sales'],
+      ['Which journey wins when someone qualifies for two?', 'After a logged touch, this journey leads for X days. Other marketing nurture pauses for that advisor.', '', 'Advisor audience team', 'Sales, Marketing Operations'],
+      ['How many messages can one person get?', "One marketing email a week. The wholesaler's own follow-up sits outside the cap [to confirm].", '', 'Marketing leadership', 'Marketing Operations, Sales'],
       ['Who is held back?', 'Advisors flagged do not contact, and EGM-owned mega-teams.', '', 'Sales', 'Advisor audience team, Compliance and Legal'],
-      ['Which messages always send?', 'Service emails only.', '', 'Compliance and Legal', 'MAP Ops']],
+      ['Which messages always send?', 'Service emails only.', '', 'Compliance and Legal', 'Marketing Operations']],
     4: [
       ['What does each stage need?', 'A meeting recap template, then a topic library matched to the meeting topic, for example model portfolios. Pieces the wholesaler can forward.', '', 'Content teams', 'Advisor audience team, Sales'],
       ['What do we reuse, and what is new?', 'Reuse existing topic pieces. The recap template and topic mapping are new.', '', 'Advisor audience team', 'Content teams, Sales'],
-      ['Who approves, and how fast?', 'Topic pieces are pre-approved and reused. Anything new gets a full review.', '', 'Compliance and Legal', 'MAP Ops, Content teams'],
+      ['Who approves, and how fast?', 'Topic pieces are pre-approved and reused. Anything new gets a full review.', '', 'Compliance and Legal', 'Marketing Operations, Content teams'],
       ['Do we need versions by firm?', 'Wirehouse and broker-dealer advisors may need firm-approved versions [to confirm with Legal and Compliance].', '', 'Advisor audience team', 'Content teams, Compliance and Legal']],
     5: [
       ['What data and consent do we need?', 'The CRM activity log with the meeting topic classified, and consent on the advisor record.', '', 'Advisor audience team', 'TMT / MarTech, EDO, Sales'],
@@ -1087,10 +1087,10 @@ const STEP_Q = {
       ['What does success look like?', 'Time to first follow-up, content engaged, next meeting booked, and won and lost results returned.', '', 'Advisor audience team', 'I&A, Sales'],
       ['When does Sales get the lead, and what do they get?', 'Sales already has the relationship. The wholesaler gets results back in Salesforce, with what the advisor engaged with.', '', 'Sales', 'Advisor audience team, I&A'],
       ['Which AI agents are switched on?', 'Content and sales signal agents, each at its set level. A person approves anything client-facing.', '', 'Marketing leadership', 'Advisor audience team, Compliance and Legal'],
-      ['Who says go?', 'The audience team approves go-live with Sales, once the journey check passes.', '', 'Advisor audience team', 'Sales, MAP Ops']]
+      ['Who says go?', 'The audience team approves go-live with Sales, once the journey check passes.', '', 'Advisor audience team', 'Sales, Marketing Operations']]
   }
 };
-const DECIDERS = ['Advisor audience team', 'Institutional audience team', 'SRG audience team', 'Content teams', 'Marketing leadership', 'Compliance and Legal', 'Sales', 'Institutional Sales', 'TMT / MarTech', 'MAP Ops', 'Marketing Enablement', 'I&A', 'EDO'];
+const DECIDERS = ['Advisor audience team', 'Institutional audience team', 'SRG audience team', 'Content teams', 'Marketing leadership', 'Compliance and Legal', 'Sales', 'Institutional Sales', 'TMT / MarTech', 'Marketing Operations', 'Marketing Enablement', 'I&A', 'EDO'];
 
 /* =================== TECHNOLOGY AND DATA BY STEP =================== */
 /* From the Journey Jam workshop templates (Dec 8): each task's owning team and system, mapped onto
@@ -1111,11 +1111,11 @@ const TECH = {
   u2k: {
     n1: {sys:[['Publish and refresh the outlook content', 'Content teams', 'A/R', 'AEM'], ['Run paid social to the outlook', 'Content teams', 'R', 'Paid social'], ['Capture anonymous and known behavior', 'TMT / MarTech', 'R', 'AEP']],
       data:'Anonymous web and paid-social behavior, and known advisors already in CRM.'},
-    n2: {sys:[['Set the CI Pro registration offer and placement', 'Audience team', 'A/R', 'AEM'], ['Match the anonymous profile to the new known profile', 'TMT / MarTech', 'A/R', 'AEP'], ['Check the profile reaches the journey tool', 'MAP Ops', 'R', 'AJO']],
+    n2: {sys:[['Set the CI Pro registration offer and placement', 'Audience team', 'A/R', 'AEM'], ['Match the anonymous profile to the new known profile', 'TMT / MarTech', 'A/R', 'AEP'], ['Check the profile reaches the journey tool', 'Marketing Operations', 'R', 'AJO']],
       data:'CI Pro registration, joined to the visitor\'s earlier behavior. Consent and preferences captured once at registration.', open:'Party ID is the identity anchor in CG\'s proposed architecture. Profile fields, identity matching and data contracts are still to agree.'},
-    n3: {sys:[['Build and run the orientation journey', 'MAP Ops', 'A/R', 'AJO'], ['Write the orientation content', 'Content teams', 'R', 'AEM'], ['Review new content', 'Compliance and Legal', 'C', 'Workfront']],
+    n3: {sys:[['Build and run the orientation journey', 'Marketing Operations', 'A/R', 'AJO'], ['Write the orientation content', 'Content teams', 'R', 'AEM'], ['Review new content', 'Compliance and Legal', 'C', 'Workfront']],
       data:'The new profile and the preferences given at registration.'},
-    n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'MAP Ops', 'R', 'AJO']],
+    n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'Marketing Operations', 'R', 'AJO']],
       data:'Audience attributes on the profile decide which version a person gets.', open:'Added in this designer for audience versions. Not in the workshop template.'},
     n4: {sys:[['Set the nurture sequence and cadence', 'Audience team', 'A/R', 'AJO'], ['Supply follow-up content', 'Content teams', 'R', 'AEM']],
       data:'Email and web engagement arrives in near real time. Profile attributes update nightly.'},
@@ -1125,13 +1125,13 @@ const TECH = {
       data:'Registration rate from outlook visits (CJA). Orientation completion (AJO). Sales alerts acted on (Salesforce).'}
   },
   event: {
-    n1: {sys:[['Draft the invite list', 'Audience team', 'A/R', 'Salesforce'], ['Agree the list for their accounts', 'Sales', 'R', 'Salesforce'], ['Run invitations and registration', 'Content teams', 'A/R', 'Event platform'], ['Build the invitation and reminder emails', 'MAP Ops', 'R', 'AJO'], ['Review invitation content', 'Compliance and Legal', 'C', 'Workfront']],
+    n1: {sys:[['Draft the invite list', 'Audience team', 'A/R', 'Salesforce'], ['Agree the list for their accounts', 'Sales', 'R', 'Salesforce'], ['Run invitations and registration', 'Content teams', 'A/R', 'Event platform'], ['Build the invitation and reminder emails', 'Marketing Operations', 'R', 'AJO'], ['Review invitation content', 'Compliance and Legal', 'C', 'Workfront']],
       data:'The named invite list from Salesforce, and registration in the event platform.', open:'EACG is not on Party ID yet [to confirm].'},
     n2: {sys:[['Record attendance', 'Content teams', 'A/R', 'Event platform'], ['Bring attendance into the profile', 'TMT / MarTech', 'R', 'AEP']],
       data:'Attended or missed, from the event platform, joined to the profile.', open:'Agree the event data source, status definitions and identity-linking approach.'},
-    n3: {sys:[['Package session content, or recordings and highlights', 'Content teams', 'A/R', 'AEM'], ['Run the attended and missed follow-up', 'MAP Ops', 'R', 'AJO']],
+    n3: {sys:[['Package session content, or recordings and highlights', 'Content teams', 'A/R', 'AEM'], ['Run the attended and missed follow-up', 'Marketing Operations', 'R', 'AJO']],
       data:'Attendance status picks the path: session content for attendees, recordings for those who missed it.'},
-    n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'MAP Ops', 'R', 'AJO']],
+    n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'Marketing Operations', 'R', 'AJO']],
       data:'Sponsor or consultant, and client or prospect, decide which version a person gets.', open:'Added in this designer for audience versions. Not in the workshop template.'},
     n4: {sys:[['Set the nurture and cadence', 'Audience team', 'A/R', 'AJO'], ['Supply strategy content', 'Content teams', 'R', 'AEM']],
       data:'Engagement with Summit themes over the following months.'},
@@ -1145,11 +1145,11 @@ const TECH = {
       data:'The meeting and its topic, logged in Salesforce.', open:'Logging often lags by days, which is the main risk.'},
     n2: {sys:[['Map topics to follow-up tracks', 'Audience team', 'A/R', 'AJO']],
       data:'The meeting topic, for example model portfolios, picks the follow-up track.', open:'The topic catalog and classification rules are still open.'},
-    n3: {sys:[['Run the follow-up', 'MAP Ops', 'A/R', 'AJO'], ['Supply topic content', 'Content teams', 'R', 'AEM'], ['Review content', 'Compliance and Legal', 'C', 'Workfront']],
+    n3: {sys:[['Run the follow-up', 'Marketing Operations', 'A/R', 'AJO'], ['Supply topic content', 'Content teams', 'R', 'AEM'], ['Review content', 'Compliance and Legal', 'C', 'Workfront']],
       data:'Consent on the advisor record.', open:'Agree how unresolved permission or preference information is handled before outreach. Unknown permission is not permission to send.'},
-    n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'MAP Ops', 'R', 'AJO']],
+    n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'Marketing Operations', 'R', 'AJO']],
       data:'Firm and segment on the profile decide which version a person gets.', open:'Added in this designer for audience versions. Not in the workshop template.'},
-    n4: {sys:[['Define the engagement threshold', 'I&A', 'A/R', 'CJA'], ['Show the Schedule a Meeting prompt', 'MAP Ops', 'R', 'AJO']],
+    n4: {sys:[['Define the engagement threshold', 'I&A', 'A/R', 'CJA'], ['Show the Schedule a Meeting prompt', 'Marketing Operations', 'R', 'AJO']],
       data:'Engagement with the follow-up is scored against a threshold.'},
     n5: {sys:[['Act on the alert', 'Sales', 'A/R', 'Salesforce'], ['Record the meeting outcome', 'Sales', 'A/R', 'Salesforce']],
       data:'The alert, and the outcome the wholesaler records, so the journey can continue or stop.', open:'Minimum return fields and the system path are still open.'},
@@ -1159,34 +1159,34 @@ const TECH = {
 };
 
 /* Where AI assists, per journey and step. Wording follows the simulator's step notes in lib/map/data.ts:
-   AI drafts, compares, flags and summarizes; a person checks and decides. Each row: [what AI does, agent id]. */
+   AI drafts, compares, flags and summarizes; a person checks and decides. Each row: [what AI does, agent id, short label shown on the step]. */
 const AI_ASSIST = {
   u2k: {
-    n1:{does:[['Suggests which outlook topics and paid social audiences to lead with, from past engagement', 'audience1']], person:'Audience team confirms or overrides the suggestion', never:'Does not pick the audience or launch paid media on its own'},
-    n2:{does:[['Matches the new profile to earlier anonymous behavior and explains the match', 'audience2'], ['Flags anyone already in another journey this week', 'audience2']], person:'Audience team verifies the evidence before the person enters', never:'No autonomous classification or send'},
-    n3:{does:[['Drafts the welcome and orientation variants from approved core content and the brief', 'content'], ['Compares drafts with approved claim and disclosure references and explains review flags', 'compliance']], person:'Content edits; Brand checks presentation; Compliance makes the review decision', never:'Does not invent product facts, approve or publish'},
-    n4:{does:[['Drafts the three nurture emails from the approved outlook narrative', 'content'], ['Tags each piece to the shared taxonomy so the next piece can be picked', 'tagging']], person:'Content edits and approves the tags', never:'Missing references are flagged, not filled in'},
-    n7:{does:[['Drafts the audience version from approved core content', 'content']], person:'Content edits; Compliance clears it', never:'Does not publish or approve'},
-    n5:{does:[['Writes the Sales alert: what the person read and why now', 'salessignal']], person:'Sales decides whether and how to follow up', never:'Does not contact the client'},
-    n6:{does:[['Summarizes results against the holdout, delivery notes and Sales feedback', 'signals']], person:'Insights and the Audience team verify the findings and decide on changes', never:'Does not change the journey on its own'}
+    n1:{does:[['Suggests which outlook topics and paid social audiences to lead with, from past engagement', 'audience1', 'Picks ad audiences']], person:'Audience team confirms or overrides the suggestion', never:'Does not pick the audience or launch paid media on its own'},
+    n2:{does:[['Matches the new profile to earlier anonymous behavior and explains the match', 'audience2', 'Matches new profiles'], ['Flags anyone already in another journey this week', 'audience2', 'Flags double contact']], person:'Audience team verifies the evidence before the person enters', never:'No autonomous classification or send'},
+    n3:{does:[['Drafts the welcome and orientation variants from approved core content and the brief', 'content', 'Drafts welcome emails'], ['Compares drafts with approved claim and disclosure references and explains review flags', 'compliance', 'Checks claims']], person:'Content edits; Brand checks presentation; Compliance makes the review decision', never:'Does not invent product facts, approve or publish'},
+    n4:{does:[['Drafts the three nurture emails from the approved outlook narrative', 'content', 'Drafts nurture emails'], ['Tags each piece to the shared taxonomy so the next piece can be picked', 'tagging', 'Tags content']], person:'Content edits and approves the tags', never:'Missing references are flagged, not filled in'},
+    n7:{does:[['Drafts the audience version from approved core content', 'content', 'Drafts audience version']], person:'Content edits; Compliance clears it', never:'Does not publish or approve'},
+    n5:{does:[['Writes the Sales alert: what the person read and why now', 'salessignal', 'Writes the Sales alert']], person:'Sales decides whether and how to follow up', never:'Does not contact the client'},
+    n6:{does:[['Summarizes results against the holdout, delivery notes and Sales feedback', 'signals', 'Summarizes results']], person:'Insights and the Audience team verify the findings and decide on changes', never:'Does not change the journey on its own'}
   },
   event: {
-    n1:{does:[['Suggests which registrants fit which follow-up topic, from profile and interaction data', 'audience1']], person:'Audience team confirms or overrides', never:'No autonomous classification'},
-    n2:{does:[['Reads attendance from the event platform and flags people already in another journey', 'audience2']], person:'Audience team verifies before follow-up starts', never:'Does not hold or release anyone on its own'},
-    n3:{does:[['Drafts the thank-you note and session recap from the session material', 'content'], ['Compares the recap with approved claim and disclosure references', 'compliance']], person:'Content edits; Compliance clears the recap', never:'Does not invent what speakers said, approve or publish'},
-    n4:{does:[['Drafts the two topic emails for the sessions attended', 'content'], ['Tags the pieces to the shared taxonomy', 'tagging']], person:'Content edits and approves', never:'Does not publish or approve'},
-    n7:{does:[['Drafts the audience recap from approved content', 'content']], person:'Content edits; Compliance clears it', never:'Does not publish or approve'},
-    n5:{does:[['Writes the relationship manager summary: sessions attended, pieces read', 'salessignal']], person:'Sales decides the next conversation', never:'Does not contact the client'},
-    n6:{does:[['Summarizes attendance to meeting rate and Sales feedback for next year’s invite list', 'signals']], person:'Insights and the Audience team verify and decide', never:'Does not change the invite list on its own'}
+    n1:{does:[['Suggests which registrants fit which follow-up topic, from profile and interaction data', 'audience1', 'Sorts registrants by topic']], person:'Audience team confirms or overrides', never:'No autonomous classification'},
+    n2:{does:[['Reads attendance from the event platform and flags people already in another journey', 'audience2', 'Flags double contact']], person:'Audience team verifies before follow-up starts', never:'Does not hold or release anyone on its own'},
+    n3:{does:[['Drafts the thank-you note and session recap from the session material', 'content', 'Drafts the recap'], ['Compares the recap with approved claim and disclosure references', 'compliance', 'Checks claims']], person:'Content edits; Compliance clears the recap', never:'Does not invent what speakers said, approve or publish'},
+    n4:{does:[['Drafts the two topic emails for the sessions attended', 'content', 'Drafts topic emails'], ['Tags the pieces to the shared taxonomy', 'tagging', 'Tags content']], person:'Content edits and approves', never:'Does not publish or approve'},
+    n7:{does:[['Drafts the audience recap from approved content', 'content', 'Drafts audience recap']], person:'Content edits; Compliance clears it', never:'Does not publish or approve'},
+    n5:{does:[['Writes the relationship manager summary: sessions attended, pieces read', 'salessignal', 'Writes the RM summary']], person:'Sales decides the next conversation', never:'Does not contact the client'},
+    n6:{does:[['Summarizes attendance to meeting rate and Sales feedback for next year’s invite list', 'signals', 'Summarizes results']], person:'Insights and the Audience team verify and decide', never:'Does not change the invite list on its own'}
   },
   sales: {
-    n1:{does:[['Turns the logged meeting notes into a draft follow-up request', 'meeting']], person:'The Sales contact checks the notes and picks the topics', never:'Does not log meetings or pick topics'},
-    n2:{does:[['Suggests the follow-up play from the meeting topics and flags overlap with other journeys', 'audience2']], person:'Audience team verifies; the Sales contact confirms the topics', never:'No autonomous classification or send'},
-    n3:{does:[['Drafts the meeting recap with the content the Sales contact picked', 'content'], ['Compares the recap with approved claim and disclosure references', 'compliance']], person:'The Sales contact reviews; Compliance clears it', never:'Does not send without approval'},
-    n4:{does:[['Drafts the two topic pieces from approved core content', 'content'], ['Tags the pieces to the shared taxonomy', 'tagging']], person:'Content edits and approves', never:'Does not publish or approve'},
-    n7:{does:[['Drafts the audience recap from approved content', 'content']], person:'Content edits; Compliance clears it', never:'Does not publish or approve'},
-    n5:{does:[['Summarizes what the person read and did for Sales, next to won and lost results', 'salessignal']], person:'Sales decides the next step', never:'Does not update the opportunity on its own'},
-    n6:{does:[['Summarizes booked next steps and won and lost results for the next brief', 'signals']], person:'Insights and the Audience team verify and decide', never:'Does not change the journey on its own'}
+    n1:{does:[['Turns the logged meeting notes into a draft follow-up request', 'meeting', 'Turns notes into a request']], person:'The Sales contact checks the notes and picks the topics', never:'Does not log meetings or pick topics'},
+    n2:{does:[['Suggests the follow-up play from the meeting topics and flags overlap with other journeys', 'audience2', 'Suggests the follow-up']], person:'Audience team verifies; the Sales contact confirms the topics', never:'No autonomous classification or send'},
+    n3:{does:[['Drafts the meeting recap with the content the Sales contact picked', 'content', 'Drafts the recap'], ['Compares the recap with approved claim and disclosure references', 'compliance', 'Checks claims']], person:'The Sales contact reviews; Compliance clears it', never:'Does not send without approval'},
+    n4:{does:[['Drafts the two topic pieces from approved core content', 'content', 'Drafts topic pieces'], ['Tags the pieces to the shared taxonomy', 'tagging', 'Tags content']], person:'Content edits and approves', never:'Does not publish or approve'},
+    n7:{does:[['Drafts the audience recap from approved content', 'content', 'Drafts audience recap']], person:'Content edits; Compliance clears it', never:'Does not publish or approve'},
+    n5:{does:[['Summarizes what the person read and did for Sales, next to won and lost results', 'salessignal', 'Summarizes for Sales']], person:'Sales decides the next step', never:'Does not update the opportunity on its own'},
+    n6:{does:[['Summarizes booked next steps and won and lost results for the next brief', 'signals', 'Summarizes results']], person:'Insights and the Audience team verify and decide', never:'Does not change the journey on its own'}
   }
 };
 
@@ -1194,29 +1194,29 @@ const AI_ASSIST = {
 const HANDOFFS = {
   u2k: {
     n1:{h:[['Content teams', 'Audience team', 'Approved outlook articles and paid social creative', 'Before launch, in Workfront'], ['Audience team', 'TMT / MarTech', 'Paid social audiences and tracking tags', 'Launch week']], ex:'The Q1 outlook goes live on the web. Content hands the final pieces over in Workfront; the Audience team sets the paid social audiences, and MarTech checks the tags fire before spend starts.'},
-    n2:{h:[['TMT / MarTech', 'Audience team', 'New profiles matched to earlier visits', 'Daily, in AEP'], ['Audience team', 'MAP Ops', 'Who enters the journey and who is held out', 'Same day']], ex:'A reader who read three outlook pieces registers for CI Pro. AEP joins the new profile to those visits; the Audience team confirms they qualify, and MAP Ops lets them into the journey.'},
-    n3:{h:[['Content teams', 'Compliance and Legal', 'Welcome and orientation drafts', 'Two weeks before go-live'], ['Compliance and Legal', 'MAP Ops', 'Cleared emails, ready to build', 'After review, in AJO']], ex:'Content drafts the welcome email. Compliance clears it with the right disclosures, and MAP Ops builds it in AJO so it sends the same day someone registers.'},
-    n4:{h:[['Content teams', 'MAP Ops', 'Three tagged nurture emails', 'Before the first send'], ['MAP Ops', 'I&A', 'Send and engagement data', 'Weekly, into CJA']], ex:'The nurture goes out over three weeks. MAP Ops sends what Content tagged; I&A watches which pieces get read so the next outlook can reuse what worked.'},
-    n7:{h:[['Audience team', 'Content teams', 'What this audience needs that others do not', 'In the brief'], ['Content teams', 'MAP Ops', 'The audience version, cleared', 'Before go-live']], ex:'Consultants need a plan-level view, not an advisor tip sheet. The Audience team asks for it in the brief; Content adapts the piece and MAP Ops adds it as an extra step.'},
-    n5:{h:[['MAP Ops', 'Sales', 'An alert with what the person read', 'When engagement hits the agreed level, in Salesforce'], ['Sales', 'Audience team', 'Whether the follow-up happened', 'Within a week']], ex:'A contact opens all three nurture emails. Salesforce shows the Sales contact an alert with the pieces they read; the Sales contact calls, logs the meeting, and the person moves to the sales-led journey.'},
+    n2:{h:[['TMT / MarTech', 'Audience team', 'New profiles matched to earlier visits', 'Daily, in AEP'], ['Audience team', 'Marketing Operations', 'Who enters the journey and who is held out', 'Same day']], ex:'A reader who read three outlook pieces registers for CI Pro. AEP joins the new profile to those visits; the Audience team confirms they qualify, and Marketing Operations lets them into the journey.'},
+    n3:{h:[['Content teams', 'Compliance and Legal', 'Welcome and orientation drafts', 'Two weeks before go-live'], ['Compliance and Legal', 'Marketing Operations', 'Cleared emails, ready to build', 'After review, in AJO']], ex:'Content drafts the welcome email. Compliance clears it with the right disclosures, and Marketing Operations builds it in AJO so it sends the same day someone registers.'},
+    n4:{h:[['Content teams', 'Marketing Operations', 'Three tagged nurture emails', 'Before the first send'], ['Marketing Operations', 'I&A', 'Send and engagement data', 'Weekly, into CJA']], ex:'The nurture goes out over three weeks. Marketing Operations sends what Content tagged; I&A watches which pieces get read so the next outlook can reuse what worked.'},
+    n7:{h:[['Audience team', 'Content teams', 'What this audience needs that others do not', 'In the brief'], ['Content teams', 'Marketing Operations', 'The audience version, cleared', 'Before go-live']], ex:'Consultants need a plan-level view, not an advisor tip sheet. The Audience team asks for it in the brief; Content adapts the piece and Marketing Operations adds it as an extra step.'},
+    n5:{h:[['Marketing Operations', 'Sales', 'An alert with what the person read', 'When engagement hits the agreed level, in Salesforce'], ['Sales', 'Audience team', 'Whether the follow-up happened', 'Within a week']], ex:'A contact opens all three nurture emails. Salesforce shows the Sales contact an alert with the pieces they read; the Sales contact calls, logs the meeting, and the person moves to the sales-led journey.'},
     n6:{h:[['I&A', 'Audience team', 'Results against the holdout', 'Monthly, from CJA'], ['Audience team', 'Marketing leadership', 'What to keep, change or stop', 'At the quarterly review']], ex:'I&A shows that registered readers booked more meetings than the holdout. The Audience team proposes keeping the nurture and cutting the weakest email at the quarterly review.'}
   },
   event: {
-    n1:{h:[['Audience team', 'Sales', 'The draft invite list', 'Six weeks out'], ['Sales', 'MAP Ops', 'The final named list', 'Four weeks out, in Salesforce']], ex:'For the Investment Summit, the Audience team drafts the list from NACG and EACG coverage. Institutional Sales adds and removes names, and MAP Ops sends invitations from the final list.'},
+    n1:{h:[['Audience team', 'Sales', 'The draft invite list', 'Six weeks out'], ['Sales', 'Marketing Operations', 'The final named list', 'Four weeks out, in Salesforce']], ex:'For the Investment Summit, the Audience team drafts the list from NACG and EACG coverage. Institutional Sales adds and removes names, and Marketing Operations sends invitations from the final list.'},
     n2:{h:[['Events team', 'TMT / MarTech', 'Who registered and who attended', 'Within a day, from the event platform'], ['TMT / MarTech', 'Audience team', 'Attendance on each profile', 'Next morning, in AEP']], ex:'The day after the Summit, attendance lands in AEP. Attendees start the follow-up; people who registered but missed it get the recording instead.'},
-    n3:{h:[['Content teams', 'Compliance and Legal', 'Thank-you note and session recap', 'Prepared before the event'], ['Compliance and Legal', 'MAP Ops', 'Cleared recap, ready to send', 'Day after the event']], ex:'The recap is drafted from the agenda before the event, then updated with what speakers said. Compliance clears it so MAP Ops can send it within a day.'},
-    n4:{h:[['Content teams', 'MAP Ops', 'Two topic emails for the sessions attended', 'Week 1'], ['MAP Ops', 'I&A', 'Who read which topic', 'Weekly, into CJA']], ex:'An attendee sat in the fixed income session. MAP Ops sends them the two fixed income pieces, not the equity ones.'},
-    n7:{h:[['Audience team', 'Content teams', 'The audience version of the recap', 'In the brief'], ['Content teams', 'MAP Ops', 'Cleared audience recap', 'Before the event']], ex:'Consultants get a recap they can pass to their plan sponsor clients. Content writes it once and MAP Ops sends it only to consultants.'},
-    n5:{h:[['MAP Ops', 'Sales', 'A summary: sessions attended, pieces read', 'Week 1, in Salesforce'], ['Sales', 'Audience team', 'Meeting booked or not', 'Within two weeks']], ex:'The relationship manager sees that a plan sponsor attended two sessions and read the recap. They book a meeting to talk about the fixed income outlook.'},
+    n3:{h:[['Content teams', 'Compliance and Legal', 'Thank-you note and session recap', 'Prepared before the event'], ['Compliance and Legal', 'Marketing Operations', 'Cleared recap, ready to send', 'Day after the event']], ex:'The recap is drafted from the agenda before the event, then updated with what speakers said. Compliance clears it so Marketing Operations can send it within a day.'},
+    n4:{h:[['Content teams', 'Marketing Operations', 'Two topic emails for the sessions attended', 'Week 1'], ['Marketing Operations', 'I&A', 'Who read which topic', 'Weekly, into CJA']], ex:'An attendee sat in the fixed income session. Marketing Operations sends them the two fixed income pieces, not the equity ones.'},
+    n7:{h:[['Audience team', 'Content teams', 'The audience version of the recap', 'In the brief'], ['Content teams', 'Marketing Operations', 'Cleared audience recap', 'Before the event']], ex:'Consultants get a recap they can pass to their plan sponsor clients. Content writes it once and Marketing Operations sends it only to consultants.'},
+    n5:{h:[['Marketing Operations', 'Sales', 'A summary: sessions attended, pieces read', 'Week 1, in Salesforce'], ['Sales', 'Audience team', 'Meeting booked or not', 'Within two weeks']], ex:'The relationship manager sees that a plan sponsor attended two sessions and read the recap. They book a meeting to talk about the fixed income outlook.'},
     n6:{h:[['I&A', 'Audience team', 'Attendee to meeting rate', 'Four weeks after the event'], ['Audience team', 'Sales', "Who to invite next year", 'At planning']], ex:"I&A shows which firms attended and met afterward. The Audience team and Sales use it to build next year's invite list."}
   },
   sales: {
     n1:{h:[['Sales', 'TMT / MarTech', 'The logged meeting and topics discussed', 'Same day, in Salesforce']], ex:'A Sales contact meets a client about retirement income and logs the meeting in Salesforce that afternoon, picking two topics to follow up on.'},
-    n2:{h:[['TMT / MarTech', 'Audience team', 'The meeting on the profile', 'Next morning, in AEP'], ['Audience team', 'MAP Ops', 'Who starts follow-up and who is held', 'Same day']], ex:'The logged meeting reaches AEP overnight. The Audience team checks the client is not already in another journey this week, then starts the follow-up.'},
-    n3:{h:[['Sales', 'Content teams', 'The topics picked in the meeting', 'In Salesforce'], ['Content teams', 'MAP Ops', 'A cleared recap with the chosen content', 'Within two days']], ex:'The client gets a recap two days later with the two retirement income pieces the Sales contact picked, sent in the Sales contact’s name.'},
-    n4:{h:[['Content teams', 'MAP Ops', 'Two topic pieces', 'Weeks 1 and 2'], ['MAP Ops', 'Sales', 'What was read', 'Weekly, in Salesforce']], ex:'Two more pieces go out until the next meeting is booked. If the client books earlier, the rest are held.'},
+    n2:{h:[['TMT / MarTech', 'Audience team', 'The meeting on the profile', 'Next morning, in AEP'], ['Audience team', 'Marketing Operations', 'Who starts follow-up and who is held', 'Same day']], ex:'The logged meeting reaches AEP overnight. The Audience team checks the client is not already in another journey this week, then starts the follow-up.'},
+    n3:{h:[['Sales', 'Content teams', 'The topics picked in the meeting', 'In Salesforce'], ['Content teams', 'Marketing Operations', 'A cleared recap with the chosen content', 'Within two days']], ex:'The client gets a recap two days later with the two retirement income pieces the Sales contact picked, sent in the Sales contact’s name.'},
+    n4:{h:[['Content teams', 'Marketing Operations', 'Two topic pieces', 'Weeks 1 and 2'], ['Marketing Operations', 'Sales', 'What was read', 'Weekly, in Salesforce']], ex:'Two more pieces go out until the next meeting is booked. If the client books earlier, the rest are held.'},
     n7:{h:[['Audience team', 'Content teams', "A version for the client's team", 'In the brief']], ex:"The client's team gets a shorter recap they can use with clients."},
-    n5:{h:[['MAP Ops', 'Sales', 'What the person read and did', 'Weekly, in Salesforce'], ['Sales', 'I&A', 'Won and lost results', 'When the opportunity closes']], ex:'Before the next call, the Sales contact sees the client read both pieces. When the opportunity closes, Sales marks it won or lost so I&A can tie it back.'},
+    n5:{h:[['Marketing Operations', 'Sales', 'What the person read and did', 'Weekly, in Salesforce'], ['Sales', 'I&A', 'Won and lost results', 'When the opportunity closes']], ex:'Before the next call, the Sales contact sees the client read both pieces. When the opportunity closes, Sales marks it won or lost so I&A can tie it back.'},
     n6:{h:[['I&A', 'Audience team', 'Next steps booked and won and lost', 'Quarterly, from CJA and Salesforce'], ['Audience team', 'Sales', 'Which topics led to a next step', 'At the quarterly review']], ex:'I&A finds the retirement income follow-up booked more second meetings. The Audience team shares that with Sales so Sales contacts pick it more often.'}
   }
 };
@@ -1257,13 +1257,13 @@ const OV_DEC = {
       {t:'Unknown to Known leads', d:'Welcome and nurture send. Sales follow-up pauses for the week.', rule:'Journey priority', hold:['Follow-up content, second email','Event invitation']},
       {t:'Fold it into Sales follow-up', d:'One message: the second Sales follow-up confirms the registration. No separate welcome or nurture.', rule:'Suppression', hold:['Welcome email','Outlook nurture email','Follow-up content, second email','Event invitation'], add:[['Thu','sales','Follow-up with CI Pro welcome']]},
       {t:'Cap at one email a week', d:'Both journeys keep running, but only the top send each week goes. The welcome is exempt as a confirmation.', rule:'Frequency cap', hold:['Outlook nurture email','Follow-up content, second email','Event invitation']}],
-    owners:[['Sales','Owns the live conversation'],['Advisor audience team','Owns the journey the person just joined'],['MAP Ops','Runs orchestration across journeys'],['Leadership forum','Sets cross-journey priority']]},
+    owners:[['Sales','Owns the live conversation'],['Advisor audience team','Owns the journey the person just joined'],['Marketing Operations','Runs orchestration across journeys'],['Leadership forum','Sets cross-journey priority']]},
   3:{ask:'The firm is mid-conversation with its SRG lead. Does event follow-up still go out?',
     opts:[
       {t:'The SRG lead controls follow-up', d:'The thank-you sends. The recording and nurture wait until the SRG lead says go.', rule:'Suppression', hold:['Recording email','Topic nurture 1']},
       {t:'Follow-up runs, the SRG lead is told first', d:'Everything sends as planned. The SRG lead gets a heads-up the day before.', rule:'Notify, no hold', hold:[], add:[['Mon','sales','Heads-up to the SRG lead']]},
       {t:'The SRG lead sends the recap personally', d:'Marketing drafts the recap and it goes out in the SRG lead’s name. The nurture waits.', rule:'Journey priority', hold:['Recording email','Topic nurture 1','Follow-up content from the SRG lead'], add:[['Thu','sales','Recap and follow-up from the SRG lead']]}],
-    owners:[['SRG relationship lead','Owns the firm relationship'],['Institutional audience team','Owns the event journey'],['MAP Ops','Runs orchestration across journeys'],['Leadership forum','Cross-audience: escalate']]},
+    owners:[['SRG relationship lead','Owns the firm relationship'],['Institutional audience team','Owns the event journey'],['Marketing Operations','Runs orchestration across journeys'],['Leadership forum','Cross-audience: escalate']]},
   4:{ask:'Advisors attended, but the recording is cleared for institutional use only. What do advisors get?',
     opts:[
       {t:'A written recap instead', d:'A recap cleared for advisors goes out now. No recording.', rule:'Content eligibility', hold:['Recording email (institutional)'], add:[['Wed','event','Advisor recap (cleared)']]},
@@ -1275,19 +1275,19 @@ const OV_DEC = {
       {t:'The first meeting leads', d:'Team A’s recap sends. Team B is told and adds its topics to the next touch.', rule:'Journey priority', hold:['Recap from team B']},
       {t:'The account owner leads', d:'The team that owns the account in Salesforce sends. The other team is copied.', rule:'Account ownership', hold:['Recap from team A']},
       {t:'One combined recap', d:'One email covers both meetings, signed by both teams.', rule:'Merge', hold:['Recap from team A','Recap from team B'], add:[['Thu','sales','One combined recap']]}],
-    owners:[['Account owner in Salesforce','Owns the relationship of record'],['Sales leadership','Sets rules across Sales teams'],['MAP Ops','Runs the follow-up sends'],['Leadership forum','Cross-team: escalate']]},
+    owners:[['Account owner in Salesforce','Owns the relationship of record'],['Sales leadership','Sets rules across Sales teams'],['Marketing Operations','Runs the follow-up sends'],['Leadership forum','Cross-team: escalate']]},
   6:{ask:'The meeting was logged six days late. What should the person get?',
     opts:[
       {t:'Send the recap anyway', d:'Late but complete. It may feel stale a week on.', rule:'No change', hold:[]},
       {t:'Skip to the first topic piece', d:'Drop the recap and start with the first topic piece.', rule:'Time window', hold:['Recap email, a week late'], add:[['Mon','sales','Topic piece 1']]},
       {t:'The Sales contact sends a short note', d:'Drop the automated recap. Prompt the Sales contact to send a personal note instead.', rule:'Time window', hold:['Recap email, a week late'], add:[['Mon','sales','Personal note from Sales']]}],
-    owners:[['Sales','Owns the meeting and the log'],['Sales-led journey owner','Owns the follow-up'],['MAP Ops','Runs the sends'],['Leadership forum','Sets the logging standard']]},
+    owners:[['Sales','Owns the meeting and the log'],['Sales-led journey owner','Owns the follow-up'],['Marketing Operations','Runs the sends'],['Leadership forum','Sets the logging standard']]},
   7:{ask:'One person is in all three journeys this week. What decides what they get?',
     opts:[
       {t:'A fixed order: Sales, then event, then outlook', d:'The Sales recap and event thank-you send. The outlook nurture and recording wait. The welcome is exempt.', rule:'Journey priority', hold:['Outlook nurture email','Recording email']},
       {t:'One email a week, highest priority wins', d:'A global cap. The welcome confirms registration; everything else rolls into one weekly email.', rule:'Frequency cap', hold:['Thank-you note','Recap email','Outlook nurture email','Recording email'], add:[['Fri','sales','One weekly email from all three']]},
       {t:'Their latest action leads', d:'Whatever they did last (the meeting) drives the week. The other journeys pause.', rule:'Recency', hold:['Thank-you note','Outlook nurture email','Recording email']}],
-    owners:[['MAP Ops','Runs orchestration across journeys'],['Leadership forum','Sets global rules'],['Lead audience team','Owns the person’s main journey'],['Sales','Owns the live relationship']]}
+    owners:[['Marketing Operations','Runs orchestration across journeys'],['Leadership forum','Sets global rules'],['Lead audience team','Owns the person’s main journey'],['Sales','Owns the live relationship']]}
 };
 const OV_SCOPE = [['Every journey','A global rule, applied everywhere'],['These journeys only','Applies whenever these journeys meet'],['Decide each time','No standing rule; the owner calls it']];
 
@@ -1296,7 +1296,7 @@ const OV_SCOPE = [['Every journey','A global rule, applied everywhere'],['These 
 
 const KEY = 'mapjd-app-v4';
 let S;
-try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+try { S = JSON.parse((localStorage.getItem(KEY) || "null").replace(/MAP Ops/g, "Marketing Operations")); } catch (e) { S = null; }
 if (!S || S.v !== 4) S = seedState();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof SYNC !== 'undefined') SYNC.changed(); };
 
@@ -1384,7 +1384,7 @@ function brief(jid, aud){
       sec[s.k] = {text, status};
     });
     sec.creative = {status: (j.creative || []).length ? 'done' : 'fill'};
-    S.briefs[k] = {tier: j.tier || 1, sec, wf:'', smes: j.custom ? '' : 'I&A, CI Pro program lead, MAP Ops', launch:'', reviewers: 'All teams, plus Sales', parent:'',
+    S.briefs[k] = {tier: j.tier || 1, sec, wf:'', smes: j.custom ? '' : 'I&A, CI Pro program lead, Marketing Operations', launch:'', reviewers: 'All teams, plus Sales', parent:'',
       creative: clone(j.creative || []), draft: 2, savedAt: null, snap: null};
     S.briefs[k].snap = clone(Object.assign({}, S.briefs[k], {snap:null}));
   }
@@ -2095,7 +2095,7 @@ function flowNode(j, v, n){
   const nt = nodeText(j.id, n.id); const st = v.nodes[n.id].status; const m = NODE_META[n.id]; const w = who(m.raci);
   const on = v.selNode === n.id;
   return `<div class="abs node ${n.added ? 'added' : ''} ${on ? 'on' : ''}" data-act="selNode" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
-    <div class="bd">${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}</div><b>${esc(nt.t)}</b>${S.showTech && techFor(j.id, n.id) ? `<span class="nsys">${[...new Set(techFor(j.id, n.id).sys.map(x => x[3]))].map(x => `<i style="background:${(SYS[x] || {}).c || '#5B6472'}">${esc(x)}</i>`).join('')}</span>` : ''}${S.showAI && aiFor(j.id, n.id) ? `<span class="nai">${[...new Set(aiFor(j.id, n.id).does.map(x => x[1]))].map(id => esc(agentById(id).name)).join(' · ').replace(/^/, '<i>✦ ') + '</i>'}</span>` : ''}</div>`;
+    <div class="bd">${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}</div><b>${esc(nt.t)}</b>${S.showTech && techFor(j.id, n.id) ? `<span class="nsys">${[...new Set(techFor(j.id, n.id).sys.map(x => x[3]))].map(x => `<i style="background:${(SYS[x] || {}).c || '#5B6472'}">${esc(x)}</i>`).join('')}</span>` : ''}${S.showAI && aiFor(j.id, n.id) ? `<span class="nai">${aiFor(j.id, n.id).does.map(x => `<i>✦ ${esc(x[2] || agentById(x[1]).name)}</i>`).join('')}</span>` : ''}</div>`;
 }
 function popover(j, v, a){
   const o = (S.ov[S.aud] || {})[j.overlap]; const done = o && o.status;
@@ -2432,7 +2432,7 @@ function aiPanel(j, nid){
   const t = aiFor(j.id, nid);
   if (!t) return `<div class="aibox"><div class="lbl" style="color:#0F4A43">✦ Where AI assists</div><div class="small muted" style="margin-top:6px">No AI assist mapped for this step yet.</div></div>`;
   return `<div class="aibox"><div class="row between"><div class="lbl" style="color:#0F4A43">✦ Where AI assists at this step</div><span class="badge st-notyet">Illustrative</span></div>
-    <div class="airows">${t.does.map(([task, id]) => { const g = agentById(id); return `<div class="airow"><span class="agent l${agentLevel(g)}" style="cursor:default">${esc(g.name)}</span><div><div style="font-size:13px;color:#1F2937;line-height:18px">${esc(task)}</div><div class="small muted">${esc(LEVELS[agentLevel(g)])} · answers to ${esc(g.owner.toLowerCase())}</div></div></div>`; }).join('')}</div>
+    <div class="airows">${t.does.map(([task, id, lab]) => { const g = agentById(id); return `<div class="airow"><span class="agent l${agentLevel(g)}" style="cursor:default">${esc(lab || g.name)}</span><div><div style="font-size:13px;color:#1F2937;line-height:18px">${esc(task)}</div><div class="small muted">${esc(g.name)} agent · ${esc(LEVELS[agentLevel(g)])} · answers to ${esc(g.owner.toLowerCase())}</div></div></div>`; }).join('')}</div>
     <div class="aiperson"><b>A person decides:</b> ${esc(t.person)}.</div>
     <div class="ainever"><b>Limit:</b> ${esc(t.never)}.</div>
     <div class="small muted" style="margin-top:8px">Governed: registered before use, an owning team, every action logged. <a href="#/ai" style="font-weight:600">How agents are governed</a></div></div>`;
@@ -2511,7 +2511,7 @@ function setupCard(j, v, a, st){
 /* ---------- Handoffs between teams at a step ---------- */
 function handoffPanel(j, nid){
   const h = ((HANDOFFS[j.from || j.id] || {})[nid]); if (!h) return '';
-  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>Handoffs at this step</span><span class="badge st-notyet" style="text-transform:none;letter-spacing:0">Illustrative</span></div>
+  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-notyet" style="text-transform:none;letter-spacing:0">Illustrative</span></div>
     ${h.h.map(([f, t, what, when]) => `<div class="ho-row"><div class="ho-teams"><span>${esc(f)}</span>${ic('arrow', 12)}<span>${esc(t)}</span></div><div class="ho-what">${esc(what)}</div><div class="ho-when">${esc(when)}</div></div>`).join('')}
     <div class="ho-ex"><b>In practice:</b> ${esc(h.ex)}</div></div>`;
 }
