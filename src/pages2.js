@@ -319,7 +319,7 @@ PAGES.compare = {
           <textarea class="ta" style="min-height:60px;background:#F4F6F9" placeholder='Ruling, one line: "Sales follow-up leads after a sales touch. The welcome still sends." Rule: journey priority. Held by: [one team].' data-act-change="fText">${esc(draft.text)}</textarea>
           <div class="row" style="margin-top:12px"><button class="btn lg" data-act="fSave" ${draft.mode === 'rule' && sel.kind === 'raci' && !draft.decides ? 'disabled' : ''}>Save ruling</button>${S.forum[sel.key] && S.forum[sel.key].mode !== 'sent' ? `<button class="btn ghost lg" data-act="fClear">Reopen</button>` : ''}<span class="small muted">${draft.mode === 'park' ? 'Parked rulings go to the Day 2 leadership readout.' : draft.mode === 'rule' && sel.kind === 'raci' ? 'The ruling rewrites the RACI row for every audience.' : ''}</span></div></div>` : '<div></div>'}
         <div class="card"><div class="h3">Why Teams Challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
-          <div class="small muted" style="margin-top:8px">Decision-right challenges go to the RACI. Skills and capacity go to Sprint 5.</div></div></div></div>`;
+          <div class="small muted" style="margin-top:8px">Decision-right challenges go to the RACI. Skills and capacity go to the workforce plan.</div></div></div></div>`;
   }
 };
 ACT.selCmp = t => { S.selCmp = t.dataset.k; S.forumDraft = null; save(); rerender(); };

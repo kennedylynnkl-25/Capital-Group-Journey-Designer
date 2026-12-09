@@ -50,7 +50,7 @@ const RACI = {
     {t:'Approve go-live', l:['A/R','C','R','R','I','C','I','I','I','C',''], step:6}
   ]},
   r2: {title:'RACI 2 · Run and refine', rows:[
-    {t:'Watch data quality, consent and delivery health', st:'Stage 1 · merged Dec 8', l:['I','I','R','R','I','A/R','I','C','I','I','R'], dec8:{7:'R',8:'A/R'}},
+    {t:'Watch data quality, consent and delivery health', st:'Stage 1 · merged', l:['I','I','R','R','I','A/R','I','C','I','I','R'], dec8:{7:'R',8:'A/R'}},
     {t:'Monitor journey health, daily and weekly', st:'Stage 1', l:['A/R','I','C','R','I','C','I','C','I','I','R']},
     {t:'Apply rules on every send: cap, priority, suppression', st:'Stage 2', l:['A','I','R','R','I','R','I','I','I','I','R']},
     {t:'Tune the dials: entry and exit, cadence, timing', st:'Stage 2', l:['A/R','C','C','R','I','C','C','C','I','C','R']},
@@ -466,37 +466,37 @@ const OVERLAPS = [
    sub:'Sales follow-up is already running. Registration now starts the welcome and the outlook nurture. Both land in the same week.',
    week:[['Mon','sales','Meets their Sales contact'],['Tue','sales','Follow-up email: topics from the meeting'],['Wed','u2k','Creates an account'],['Wed','u2k','Welcome email'],['Thu','u2k','Outlook nurture email'],['Thu','sales','Follow-up content, second email'],['Fri','event','Event invitation']],
    q1:['Unknown to known','Sales follow-up','Merge into one touch','Pause one','Sales decides'], q3:['Welcome only','Follow-up only','Welcome now, nurture after','Sales call, no email'],
-   lens:'Would the answer change for a consultant who advises several plan sponsors?', ai:'An audience agent flags the overlap before either send. Should it hold one send on its own, or only suggest, with a person approving?', feeds:'Feeds on-site open questions #8 (who leads cross-audience journeys) and #2 (global rules).'},
+   lens:'Would the answer change for a consultant who advises several plan sponsors?', ai:'An audience agent flags the overlap before either send. Should it hold one send on its own, or only suggest, with a person approving?', feeds:'Feeds the open questions on who leads cross-audience journeys and global rules.'},
   {id:3, t:'SRG contact attends the flagship event', at:'Event follow-up starts', journeys:['event','sales'],
    head:'A contact at an enterprise client attends the flagship event while their firm is in an SRG conversation',
    sub:'Event follow-up wants to send the recap and topic nurture. The SRG lead is mid-conversation with the firm.',
    week:[['Mon','event','Attends the flagship event'],['Tue','event','Thank-you note'],['Wed','sales','SRG lead meets the home office'],['Wed','event','Recording email'],['Thu','sales','Follow-up content from the SRG lead'],['Fri','event','Topic nurture 1']],
    q1:['Event follow-up','Sales follow-up','Merge into one touch','Pause one'], q3:['Thank-you only','SRG lead sends the recap','Recap now, nurture after','Nothing until the SRG lead says'],
-   lens:'Would the answer change if the contact were an advisor at the firm, not the home office?', ai:'Should the sales signal agent tell the SRG lead before the event follow-up sends?', feeds:'Feeds on-site open questions #8 (cross-audience lead) and #5 (first channels).'},
+   lens:'Would the answer change if the contact were an advisor at the firm, not the home office?', ai:'Should the sales signal agent tell the SRG lead before the event follow-up sends?', feeds:'Feeds the open questions on the cross-audience lead and first channels.'},
   {id:4, t:'Recording cleared for institutional only', at:'Session content goes out', journeys:['event'],
    head:'The flagship event recording is cleared for institutional audiences only',
    sub:'Advisors who attended expect the recording. Compliance cleared it for institutional use only.',
    week:[['Mon','event','Advisor attends the flagship event'],['Tue','event','Thank-you note'],['Wed','event','Recording email (institutional)'],['Thu','event','Advisor asks for the recording']],
    q1:['Build an advisor version','Send the recap instead','Hold the recording','Merge into one touch'], q3:['Recap only','Advisor-cleared clips','Nothing until cleared','Wholesaler sends a note'],
-   lens:'Who pays for the advisor version, and how fast can Compliance clear it?', ai:'Should the compliance agent flag content cleared for one audience before it enters another journey?', feeds:'Feeds on-site open question #7 (Compliance turnaround).'},
+   lens:'Who pays for the advisor version, and how fast can Compliance clear it?', ai:'Should the compliance agent flag content cleared for one audience before it enters another journey?', feeds:'Feeds the open question on Compliance turnaround time.'},
   {id:5, t:'Two Sales teams want the next touch', at:'Sales gets an alert', journeys:['sales','u2k'],
    head:'Two Sales teams log a meeting with the same contact in the same week',
    sub:'Both want their follow-up to send. The contact would get two recaps and two sets of topic pieces.',
    week:[['Mon','sales','Wholesaler meeting logged'],['Tue','sales','Recap from team A'],['Wed','sales','SRG lead meeting logged'],['Thu','sales','Recap from team B'],['Fri','u2k','Outlook nurture email']],
    q1:['First meeting leads','Latest meeting leads','Merge into one touch','Sales decides'], q3:['One recap, both topics','Two recaps','Recap from the first team only','Sales call, no email'],
-   lens:'Does the answer change if one of the teams is Institutional Sales?', ai:'Should the sales signal agent tell both teams before the second recap sends?', feeds:'Feeds on-site open question #8 (cross-audience lead).'},
+   lens:'Does the answer change if one of the teams is Institutional Sales?', ai:'Should the sales signal agent tell both teams before the second recap sends?', feeds:'Feeds the open question on the cross-audience lead.'},
   {id:6, t:'Meeting logged days late', at:'Follow-up starts', journeys:['sales'],
    head:'A meeting is logged in Salesforce six days after it happened',
    sub:'The two-day follow-up window has passed. The recap would land a week late.',
    week:[['Mon','sales','Meets their Sales contact'],['Sat','sales','Meeting logged'],['Mon','sales','Recap email, a week late']],
    q1:['Send the recap anyway','Skip to topic pieces','Sales sends a personal note','Pause one'], q3:['Late recap','Topic piece only','Personal note from Sales','Nothing'],
-   lens:'What is the longest delay where a recap still helps?', ai:'Should the meeting assistant prompt the Sales contact to log the meeting the same day?', feeds:'Feeds on-site open question #9 (measures).'},
+   lens:'What is the longest delay where a recap still helps?', ai:'Should the meeting assistant prompt the Sales contact to log the meeting the same day?', feeds:'Feeds the open question on measures.'},
   {id:7, t:'One person qualifies for all three', at:'Any entry, in session 3', journeys:['u2k','event','sales'],
    head:'One person registers, attends an event and meets Sales in the same week',
    sub:'All three journeys want to send. With no rule they would get seven messages in five days.',
    week:[['Mon','u2k','Creates an account'],['Mon','u2k','Welcome email'],['Tue','event','Attends a webinar'],['Wed','event','Thank-you note'],['Wed','sales','Meets their Sales contact'],['Thu','sales','Recap email'],['Thu','u2k','Outlook nurture email'],['Fri','event','Recording email']],
    q1:['Sales follow-up','Event follow-up','Unknown to known','Merge into one touch'], q3:['One weekly digest','Sales recap only','Welcome and recap only','Sales call, no email'],
-   lens:'Is a global frequency cap enough, or does this need a journey priority?', ai:'Should the audience agent hold sends over the cap on its own, with a person reviewing after?', feeds:'Feeds on-site open questions #2 (global rules) and #6 (consent).'}
+   lens:'Is a global frequency cap enough, or does this need a journey priority?', ai:'Should the audience agent hold sends over the cap on its own, with a person reviewing after?', feeds:'Feeds the open questions on global rules and consent.'}
 ];
 
 const OPEN_QUESTIONS = [
@@ -614,7 +614,7 @@ const STEP_Q = {
       ['Who says go?', 'The audience team approves go-live with Sales, once the journey check passes.', '', 'SRG audience team', 'Sales, Marketing Operations']]
   }
 };
-/* Questions added after the 9 Dec SteerCo: entry rules, a central rules owner, who builds, decision rights, Sales input */
+/* Added questions: entry rules, a central rules owner, who builds, decision rights, Sales input */
 const ENTRY_RULE = {
   u2k:'Anyone who reads two outlook pieces in 30 days, or signs up with an email, enters on their own. Nobody pulls a list.',
   event:'Anyone who registers for or attends any client event enters on their own from the event platform. A named invite list is only used for the flagship event burst.',
@@ -696,7 +696,7 @@ const TEAM_Q = {
 const DECIDERS = ['Advisor audience team', 'Institutional audience team', 'SRG audience team', 'Content teams', 'Marketing leadership', 'Compliance and Legal', 'Sales', 'Institutional Sales', 'TMT / MarTech', 'Marketing Operations', 'Marketing Enablement', 'I&A', 'EDO'];
 
 /* =================== TECHNOLOGY AND DATA BY STEP =================== */
-/* From the Journey Jam workshop templates (Dec 8): each task's owning team and system, mapped onto
+/* From the Journey Jam workshop templates: each task's owning team and system, mapped onto
    this designer's steps. Data notes and open points come from the same source and the set-up answers.
    All of it is proposed. Which tool owns which part is not CG-agreed. */
 const SYS = {

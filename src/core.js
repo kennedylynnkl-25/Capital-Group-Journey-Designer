@@ -343,7 +343,7 @@ function challengeHTML(){
    <div class="card" style="padding:20px 20px 16px">
     <a class="lnk green" data-act="closeDrawer">${ic('back', 12)} Back to ${esc(CH.back || 'the step')}</a>
     <div style="font-size:21px;font-weight:700;color:#0B2E59;margin:6px 0 6px">Challenge who decides</div>
-    <div class="small muted" style="font-size:13px;line-height:19px">${CH.screen === 'Set it up' ? `Proposed to decide ${esc(def.t.toLowerCase())}:` : `Proposed in the SteerCo RACI (${rowShort(CH.row)}, ${esc(def.t.toLowerCase())}):`} ${moved ? `<s>${esc(orig)}</s>` : `<b>${esc(orig)}</b>`}. Pick the one team your table thinks should make the call.</div>
+    <div class="small muted" style="font-size:13px;line-height:19px">${CH.screen === 'Set it up' ? `Proposed to decide ${esc(def.t.toLowerCase())}:` : `Proposed in the starting RACI (${rowShort(CH.row)}, ${esc(def.t.toLowerCase())}):`} ${moved ? `<s>${esc(orig)}</s>` : `<b>${esc(orig)}</b>`}. Pick the one team your table thinks should make the call.</div>
     <div class="lbl" style="margin:16px 0 8px">Decides · one team only</div>
     <div class="chips">${TEAMS.map(t => `<span class="chip round sm ${t === CH.decides ? 'on' : ''} ${t === orig && !CH.decides ? 'was' : ''} ${t === orig && CH.decides ? 'was' : ''}" data-act="chDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>
     <div class="small" style="margin-top:8px;font-weight:600;color:${ok ? '#1D6B4F' : '#5B6472'}">${ok ? 'One team decides: check passed' : 'Pick a team other than the proposed one, or go back and agree.'}</div>
