@@ -11,7 +11,7 @@ PAGES.journey = {
     const st = j.setup; const a = (j.aud || {})[S.aud] || {};
     const counts = {agreed:0, challenged:0, changed:0, notyet:0}; FLOW.nodes.forEach(n => counts[v.nodes[n.id].status]++);
     return `<div class="jc" style="min-height:1720px">${header('journey', {w:1776})}
-      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${esc(tc(j.name))} <span class="alwayson">● Always On</span><span style="font-size:13px;font-weight:600;color:#0A63B0;margin-left:10px;vertical-align:middle">${esc(AL(S.aud))} version</span></div>
+      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${esc(tc(j.name))} <span class="alwayson">● Always On</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><span style="font-size:13px;font-weight:600;color:#0A63B0;margin-left:10px;vertical-align:middle">${esc(AL(S.aud))} version</span></div>
       ${STAGES.map((s, i) => `<div class="abs stagehd" style="left:${36 + i * 216}px;top:128px;width:200px;height:32px;background:${s.color}">${tc(i ? i + ' ' + s.name : s.long)}</div>
         <div class="abs kpi" style="left:${36 + i * 216}px;top:166px;width:200px;height:48px">${esc(j.kpis[i])}</div>`).join('')}
       <div class="abs" style="left:40px;top:232px;width:192px;background:#fff;border:1px solid #D9DEE5;border-radius:10px;padding:14px">
@@ -54,7 +54,7 @@ function flowNode(j, v, n){
   const nt = nodeText(j.id, n.id); const st = v.nodes[n.id].status; const m = NODE_META[n.id]; const w = who(m.raci);
   const on = v.selNode === n.id;
   return `<div class="abs node ${n.added ? 'added' : ''} ${on ? 'on' : ''}" data-act="selNode" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
-    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}${ovChip(j.id, n.id)}</div><b>${esc(nt.t)}</b>Decides: ${esc(w.decides)}</div>`;
+    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}${ovChip(j.id, n.id)}</div><b>${esc(nt.t)}</b>${S.showTech && techFor(j.id, n.id) ? `<span class="nsys">${[...new Set(techFor(j.id, n.id).sys.map(x => x[3]))].map(x => `<i style="background:${(SYS[x] || {}).c || '#5B6472'}">${esc(x)}</i>`).join('')}</span>` : 'Decides: ' + esc(w.decides)}</div>`;
 }
 function popover(j, v, a){
   const o = (S.ov[S.aud] || {})[j.overlap]; const done = o && o.status;
@@ -76,6 +76,7 @@ function nodePanel(j, v){
       : `<div style="font-size:22px;font-weight:700;color:#0B2E59;margin:14px 0 6px">${esc(nt.t)}</div><div style="font-size:15px;line-height:22px;color:#4B5563">${esc(nt.d)}</div>`}
     <div class="small muted" style="margin-top:6px">At the line: <b style="color:#0B2E59">${esc(m.line)}</b></div>
     ${ovStepNote(j.id, id)}
+    ${S.showTech ? techPanel(j, id) : ''}
     ${chPanel(j, v, id)}
     <div class="hr"></div>
     <div class="lbl">Who · proposed in the SteerCo RACI</div>
@@ -336,3 +337,17 @@ function placeTimeline(){
   const top = Math.max(1130, panelBottom + 28); w.style.top = top + 'px';
   jc.style.minHeight = (top + w.offsetHeight + 40) + 'px'; fit();
 }
+
+/* ---------- Technology and data, toggled on the journey page ---------- */
+function techFor(jid, nid){ const j = J(jid) || {}; return ((TECH[j.from || jid] || TECH[jid] || {})[nid]) || null; }
+function techPanel(j, nid){
+  const t = techFor(j.id, nid);
+  if (!t) return `<div class="techbox"><div class="lbl" style="color:#0B2E59">Technology and data</div><div class="small muted" style="margin-top:6px">No systems mapped for this step yet.</div></div>`;
+  const used = [...new Set(t.sys.map(x => x[3]))];
+  return `<div class="techbox"><div class="row between"><div class="lbl" style="color:#0B2E59">Technology and data at this step</div><span class="badge st-notyet">Proposed</span></div>
+    <div class="techrows">${t.sys.map(([task, team, l, sys]) => `<div class="techrow"><span class="syschip" style="background:${(SYS[sys] || {}).c || '#5B6472'}">${esc(sys)}</span><div><div style="font-size:13px;color:#1F2937;line-height:18px">${esc(task)}</div><div class="small muted">${esc(team)} · ${esc(l)}</div></div></div>`).join('')}</div>
+    <div class="techdata"><b>Data:</b> ${qMark(t.data)}</div>
+    ${t.open ? `<div class="qopen" style="margin-top:8px"><b>Open:</b> ${qMark(t.open)}</div>` : ''}
+    <div class="techkey">${used.map(x => `<span><i style="background:${(SYS[x] || {}).c || '#5B6472'}"></i><b>${esc(x)}</b> ${esc((SYS[x] || {}).d || '')}</span>`).join('')}</div></div>`;
+}
+ACT.techToggle = () => { S.showTech = !S.showTech; save(); rerender(); toast(S.showTech ? 'Showing technology and data on each step' : 'Technology and data hidden'); };

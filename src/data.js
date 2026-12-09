@@ -503,3 +503,69 @@ const STEP_Q = {
   }
 };
 const DECIDERS = ['Advisor audience team', 'Institutional audience team', 'SRG audience team', 'Content teams', 'Marketing leadership', 'Compliance and Legal', 'Sales', 'Institutional Sales', 'TMT / MarTech', 'MAP Ops', 'Marketing Enablement', 'I&A', 'EDO'];
+
+/* =================== TECHNOLOGY AND DATA BY STEP =================== */
+/* From the Journey Jam workshop templates (Dec 8): each task's owning team and system, mapped onto
+   this designer's steps. Data notes and open points come from the same source and the set-up answers.
+   All of it is proposed. Which tool owns which part is not CG-agreed. */
+const SYS = {
+  'AEP': {c:'#B4231F', d:'Profile, identity and audience data'},
+  'AJO': {c:'#D4561E', d:'Builds and runs the journey'},
+  'CJA': {c:'#7A3FA0', d:'Journey reporting and analysis'},
+  'AEM': {c:'#0A63B0', d:'Web pages and content'},
+  'Workfront': {c:'#1D6B4F', d:'Briefs, intake and content review'},
+  'Salesforce': {c:'#0E7C9E', d:'Sales activity, alerts and outcomes'},
+  'Event platform': {c:'#8A6D1E', d:'Event registration and attendance (Cvent)'},
+  'Paid social': {c:'#5B6472', d:'Paid media to bring people in'}
+};
+// [task, team, RACI letter, system]
+const TECH = {
+  u2k: {
+    n1: {sys:[['Publish and refresh the outlook content', 'Content teams', 'A/R', 'AEM'], ['Run paid social to the outlook', 'Content teams', 'R', 'Paid social'], ['Capture anonymous and known behavior', 'TMT / MarTech', 'R', 'AEP']],
+      data:'Anonymous web and paid-social behavior, and known advisors already in CRM.'},
+    n2: {sys:[['Set the CI Pro registration offer and placement', 'Audience team', 'A/R', 'AEM'], ['Match the anonymous profile to the new known profile', 'TMT / MarTech', 'A/R', 'AEP'], ['Check the profile reaches the journey tool', 'MAP Ops', 'R', 'AJO']],
+      data:'CI Pro registration, joined to the visitor\'s earlier behavior. Consent and preferences captured once at registration.', open:'Party ID is the identity anchor in CG\'s proposed architecture. Profile fields, identity matching and data contracts are still to agree.'},
+    n3: {sys:[['Build and run the orientation journey', 'MAP Ops', 'A/R', 'AJO'], ['Write the orientation content', 'Content teams', 'R', 'AEM'], ['Review new content', 'Compliance and Legal', 'C', 'Workfront']],
+      data:'The new profile and the preferences given at registration.'},
+    n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'MAP Ops', 'R', 'AJO']],
+      data:'Audience attributes on the profile decide which version a person gets.', open:'Added in this designer for audience versions. Not in the workshop template.'},
+    n4: {sys:[['Set the nurture sequence and cadence', 'Audience team', 'A/R', 'AJO'], ['Supply follow-up content', 'Content teams', 'R', 'AEM']],
+      data:'Email and web engagement arrives in near real time. Profile attributes update nightly.'},
+    n5: {sys:[['Define the engagement threshold', 'I&A', 'A/R', 'CJA'], ['Run the scoring as a rule', 'TMT / MarTech', 'R', 'AEP'], ['Act on the alert and record the outcome', 'Sales', 'A/R', 'Salesforce'], ['Agree what the alert contains with Sales', 'Audience team', 'R', 'Salesforce']],
+      data:'An engagement score across touches, and the topics the advisor read, passed to the wholesaler in Salesforce.', open:'What engagement level triggers the alert is still open.'},
+    n6: {sys:[['Report the journey and recommend changes', 'I&A', 'A/R', 'CJA'], ['Update the brief', 'Audience team', 'R', 'Workfront']],
+      data:'Registration rate from outlook visits (CJA). Orientation completion (AJO). Sales alerts acted on (Salesforce).'}
+  },
+  event: {
+    n1: {sys:[['Draft the invite list', 'Audience team', 'A/R', 'Salesforce'], ['Agree the list for their accounts', 'Sales', 'R', 'Salesforce'], ['Run invitations and registration', 'Content teams', 'A/R', 'Event platform'], ['Build the invitation and reminder emails', 'MAP Ops', 'R', 'AJO'], ['Review invitation content', 'Compliance and Legal', 'C', 'Workfront']],
+      data:'The named invite list from Salesforce, and registration in the event platform.', open:'EACG is not on Party ID yet [to confirm].'},
+    n2: {sys:[['Record attendance', 'Content teams', 'A/R', 'Event platform'], ['Bring attendance into the profile', 'TMT / MarTech', 'R', 'AEP']],
+      data:'Attended or missed, from the event platform, joined to the profile.', open:'Agree the event data source, status definitions and identity-linking approach.'},
+    n3: {sys:[['Package session content, or recordings and highlights', 'Content teams', 'A/R', 'AEM'], ['Run the attended and missed follow-up', 'MAP Ops', 'R', 'AJO']],
+      data:'Attendance status picks the path: session content for attendees, recordings for those who missed it.'},
+    n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'MAP Ops', 'R', 'AJO']],
+      data:'Sponsor or consultant, and client or prospect, decide which version a person gets.', open:'Added in this designer for audience versions. Not in the workshop template.'},
+    n4: {sys:[['Set the nurture and cadence', 'Audience team', 'A/R', 'AJO'], ['Supply strategy content', 'Content teams', 'R', 'AEM']],
+      data:'Engagement with Summit themes over the following months.'},
+    n5: {sys:[['Follow up and record outcomes', 'Sales', 'A/R', 'Salesforce']],
+      data:'A summary of who attended what, for relationship managers in Salesforce.'},
+    n6: {sys:[['Report acquisition and retention', 'I&A', 'A/R', 'CJA']],
+      data:'Registration to attendance (event platform). Follow-up engagement at 90 days (CJA). Meetings from follow-up (Salesforce).'}
+  },
+  sales: {
+    n1: {sys:[['Log the meeting and topic', 'Sales', 'A/R', 'Salesforce'], ['Bring the meeting into the profile', 'TMT / MarTech', 'R', 'AEP']],
+      data:'The meeting and its topic, logged in Salesforce.', open:'Logging often lags by days, which is the main risk.'},
+    n2: {sys:[['Map topics to follow-up tracks', 'Audience team', 'A/R', 'AJO']],
+      data:'The meeting topic, for example model portfolios, picks the follow-up track.', open:'The topic catalog and classification rules are still open.'},
+    n3: {sys:[['Run the follow-up', 'MAP Ops', 'A/R', 'AJO'], ['Supply topic content', 'Content teams', 'R', 'AEM'], ['Review content', 'Compliance and Legal', 'C', 'Workfront']],
+      data:'Consent on the advisor record.', open:'Agree how unresolved permission or preference information is handled before outreach. Unknown permission is not permission to send.'},
+    n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'MAP Ops', 'R', 'AJO']],
+      data:'Firm and segment on the profile decide which version a person gets.', open:'Added in this designer for audience versions. Not in the workshop template.'},
+    n4: {sys:[['Define the engagement threshold', 'I&A', 'A/R', 'CJA'], ['Show the Schedule a Meeting prompt', 'MAP Ops', 'R', 'AJO']],
+      data:'Engagement with the follow-up is scored against a threshold.'},
+    n5: {sys:[['Act on the alert', 'Sales', 'A/R', 'Salesforce'], ['Record the meeting outcome', 'Sales', 'A/R', 'Salesforce']],
+      data:'The alert, and the outcome the wholesaler records, so the journey can continue or stop.', open:'Minimum return fields and the system path are still open.'},
+    n6: {sys:[['Report time to next conversation', 'I&A', 'R', 'CJA']],
+      data:'Days from meeting to next conversation, alerts acted on, and outcomes reported back (Salesforce).'}
+  }
+};
