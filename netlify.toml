@@ -1,0 +1,11 @@
+# Netlify: builds dist/index.html from src/ and publishes it.
+# Set SUPABASE_URL and SUPABASE_ANON_KEY (and optionally MAPJD_ROOM) in
+# Netlify > Site configuration > Environment variables to turn on shared answers.
+[build]
+  command = "python3 build.py"
+  publish = "dist"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"

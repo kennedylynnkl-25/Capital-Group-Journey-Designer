@@ -5,8 +5,16 @@ root = pathlib.Path(__file__).parent; src = root / 'src'
 frag = {p.stem: p.read_text() for p in sorted((src / 'fragments').glob('*.html'))}
 img = json.loads((src / 'images.json').read_text())
 safe = lambda o: json.dumps(o).replace('</', '<\\/')
-cfg = src / 'config.js' if (src / 'config.js').exists() else src / 'config.example.js'
-js = [cfg.read_text(), 'const FRAG = ' + safe(frag) + ';', 'const IMG = ' + safe(img) + ';'] + [(src / f).read_text() for f in ['data.js', 'core.js', 'pages1.js', 'pages2.js', 'pages3.js', 'sync.js']]
+import os
+env = {k: os.environ.get(k, '').strip() for k in ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'MAPJD_ROOM']}
+if env['SUPABASE_URL'] and env['SUPABASE_ANON_KEY']:
+    cfg_js = 'const MAPJD_CONFIG = ' + json.dumps({'supabaseUrl': env['SUPABASE_URL'], 'supabaseAnonKey': env['SUPABASE_ANON_KEY'], 'room': env['MAPJD_ROOM']}) + ';'
+    print('shared database: on (from environment variables)')
+else:
+    cfg = src / 'config.js' if (src / 'config.js').exists() else src / 'config.example.js'
+    cfg_js = cfg.read_text()
+    print('shared database:', 'from ' + cfg.name)
+js = [cfg_js, 'const FRAG = ' + safe(frag) + ';', 'const IMG = ' + safe(img) + ';'] + [(src / f).read_text() for f in ['data.js', 'core.js', 'pages1.js', 'pages2.js', 'pages3.js', 'sync.js']]
 html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>

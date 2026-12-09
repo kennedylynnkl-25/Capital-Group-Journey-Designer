@@ -2,7 +2,19 @@
 
 Interactive workshop app for the Capital Group Marketing Activation Program. Tables (Advisor, Institutional, SRG) set up a journey, challenge who decides each step, answer the overlap questions, write the brief and log decisions. The facilitator view compares every table's answers.
 
-The whole app is one file: `dist/index.html`. Open it in a browser or host it anywhere static (GitHub Pages works).
+The whole app is one file: `dist/index.html`. Open it in a browser, or deploy it on Netlify (below).
+
+## Deploy on Netlify
+
+1. In Netlify, choose **Add new site > Import an existing project > GitHub**, and pick this repository.
+2. Netlify reads `netlify.toml`, so leave the build settings as they are (build command `python3 build.py`, publish directory `dist`). Click **Deploy**.
+3. To turn on shared answers, set up Supabase (below), then in Netlify open **Site configuration > Environment variables** and add:
+   - `SUPABASE_URL`: your Supabase Project URL
+   - `SUPABASE_ANON_KEY`: your Supabase anon public key
+   - `MAPJD_ROOM` (optional): a default workshop code, such as `map-day1`
+4. Open **Deploys > Trigger deploy > Deploy site** so the new settings are built into the page.
+
+Every push to `main` redeploys the site.
 
 ## Shared database: see each other's answers
 
@@ -14,6 +26,7 @@ Without a database each laptop keeps its own answers in the browser. With a free
 2. In the project, open **SQL editor**, paste `supabase/schema.sql`, and run it.
 3. In **Project Settings > API**, copy the **Project URL** and the **anon public** key.
 4. Either:
+   - **On Netlify:** add them as environment variables (see *Deploy on Netlify*).
    - **Bake them into the page:** copy `src/config.example.js` to `src/config.js`, fill in `supabaseUrl`, `supabaseAnonKey` and optionally a default `room`, then run `python3 build.py`. (`src/config.js` is git-ignored; the anon key is public by design, so it is fine in the built page.)
    - **Or paste them in the app:** click **Not shared** in the header, enter the URL, key and a workshop code, and click **Join**.
 
