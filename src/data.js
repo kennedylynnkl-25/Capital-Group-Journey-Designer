@@ -319,44 +319,10 @@ const OPEN_QUESTIONS = [
   ['#9 Measures','Partly'],['#10 Shared language','Answered'],['#11 AI and Run and tune','Partly']
 ];
 
-/* Seed: the sample state the room starts from. "Reset to sample" brings it back. */
+/* Seed: the state the room starts from. "Clear all answers" brings it back. */
 function seedState(){
-  const S = {v:3, aud:'Institutional', cur:'u2k', jv:{}, raci:{}, forum:{}, ov:{}, agents:{}, dec:[], parking:[], custom:{}, briefs:{}, created:Date.now()};
+  // Workshop start: no table has reacted yet. Answers fill in as tables agree, challenge and decide.
+  const S = {v:4, aud:'Institutional', cur:'u2k', jv:{}, raci:{}, forum:{}, ov:{}, agents:{}, dec:[], parking:[], custom:{}, briefs:{}, created:Date.now()};
   AUDS.forEach(a=>{S.raci[a]={}; S.ov[a]={}});
-  const agree=(row,auds)=>auds.forEach(a=>S.raci[a][row]={state:'agreed'});
-  agree('r1-2',AUDS); agree('r1-3',AUDS); agree('r1-18',AUDS); agree('r2-12',AUDS); agree('r2-3',AUDS);
-  agree('r1-8',['Advisor','SRG']); agree('r1-11',['Advisor','Institutional']); agree('r1-12',['Institutional','SRG']);
-  agree('r1-5',['Advisor','SRG']);
-  S.raci.Institutional['r1-5']={state:'challenged', decides:'Marketing Enablement', does:['TMT / MarTech','I&A','Audience team'], reason:'Decision right', note:'Once the data is in AEP, the platform team answers for it.'};
-  S.forum['r1-5']={mode:'rule', decides:'Marketing Enablement', text:'Marketing Enablement decides data readiness and consent once data is in AEP. The audience team does the work.'};
-  agree('r1-7',['Advisor']);
-  S.raci.Institutional['r1-7']={state:'challenged', decides:'Marketing leadership', reason:'Decision right', note:'CI Pro registration is a program-led step.'};
-  S.raci.SRG['r1-7']={state:'challenged', decides:'MAP Ops', reason:'Skills', note:''};
-  S.forum['r1-7']={mode:'park', text:'Who sets journey rules for a program-led step such as CI Pro registration.'};
-  agree('r2-7',['Institutional','SRG']);
-  S.raci.Advisor['r2-7']={state:'challenged', decides:'Audience team', reason:'Decision right', note:'The audience team should set the alert level with Sales.'};
-  S.raci.Advisor['r1-15']={state:'challenged', decides:'Sales', reason:'Not how it works today', note:''};
-  S.forum['r2-7']={mode:'park', text:'Who sets the Sales alert threshold: the audience team or Sales.'};
-  S.forum['r1-15']={mode:'park', text:'Who agrees the Sales hand-off and SLA.'};
-  // Overlap 2 answers by audience
-  S.ov.Advisor[2]={q1:'Sales follow-up', q2:'Lead audience team', q3:'Welcome now, nurture after', tier:'Journey', rule:'Priority', status:'saved'};
-  S.ov.Institutional[2]={q1:'Merge into one touch', q2:'Lead audience team', q3:'Welcome now, nurture after', tier:'Global', rule:'Frequency cap', status:'saved'};
-  S.ov.SRG[2]={q1:'Sales follow-up', q2:'Lead audience team', q3:'Follow-up only', tier:'Journey', rule:'Priority', status:'saved'};
-  AUDS.forEach(a=>S.ov[a][1]={q1:'Unknown to known', q2:'Lead audience team', q3:'Institutional welcome only', tier:'Audience', rule:'Exclusion', status:'saved'});
-  S.parking = [
-    {id:'p1', t:'Do PCS audiences need their own journey versions?', aud:'Advisor', j:'Unknown to known', at:'Day 2'},
-    {id:'p2', t:'Who funds requests for new data?', aud:'Institutional', j:'Event follow-up', at:'Sprint 5'},
-    {id:'p3', t:'Quiet hours for institutional contacts', aud:'Institutional', j:'Event follow-up', at:'Day 2'},
-    {id:'p4', t:'Dealer filing timing for advisor content', aud:'Advisor', j:'Sales follow-up', at:'Follow-up'},
-    {id:'p5', t:'Should Sales teams see Run and tune?', aud:'SRG', j:'Sales follow-up', at:'Day 2'},
-    {id:'p6', t:'Who maintains the shared content tags?', aud:'SRG', j:'All', at:'Follow-up'}
-  ];
-  const d=(what,type,j,by,status,aud)=>({id:'s'+Math.random().toString(36).slice(2,8), at:'Dec 14 · sample', aud:aud||'All', j, screen:'Sample', what, choice:status, type, by, sample:true});
-  S.dec = [
-    d('The audience agent may suggest holds. A person approves every hold before it applies.','AI decision','All journeys','2 of 3 audiences','Saved'),
-    d('Recording cleared for institutional only: content teams build an advisor version. Compliance approves.','Content and approval','Event follow-up','All 3 audiences','Saved'),
-    d('An SRG contact at the Summit stays in institutional follow-up. Advisor nurture waits until it ends.','Audience rule','Event follow-up','Forum ruling','Saved'),
-    d('Communication objective is missing from all three briefs.','Brief gap','All journeys','All 3 audiences','Action')
-  ];
   return S;
 }

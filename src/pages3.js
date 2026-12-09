@@ -57,7 +57,7 @@ PAGES.decided = {
             <button class="btn block" style="margin-top:8px;background:#7BD0E2;color:#061937;border-color:#7BD0E2" data-go="readout">Open the Day 2 leadership readout</button>
             <div class="small" style="margin-top:8px;color:#BFD3EA">Feeds Day 2 leadership and SteerCo 3 on Dec 17.</div></div>
           <div class="card"><div class="h3" style="font-size:15px">Session data</div><div class="small muted" style="margin:6px 0 10px">Saved in this browser only. Reset brings back the sample answers.</div>
-            <div class="row"><button class="btn sm ghost" data-act="resetSample">Reset to sample</button><button class="btn sm ghost" data-act="resetBlank">Start blank</button></div></div>
+            <div class="row"><button class="btn sm ghost" data-act="resetBlank">Clear all answers</button></div></div>
         </div></div></div>`;
   }
 };
@@ -80,8 +80,7 @@ ACT.decCopy = () => navigator.clipboard.writeText(decText()).then(() => toast('C
 const csv = rows => rows.map(r => r.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\r\n');
 ACT.decCsv = () => download('MAP decisions.csv', '﻿' + csv([['When', 'Audience', 'Journey', 'Screen', 'About', 'Decision', 'Type', 'Note'], ...S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice, d.type, d.note])]), 'text/csv');
 ACT.decClear = () => { if (!confirm('Clear the decisions log? RACI answers, briefs and overlaps stay.')) return; S.dec = []; save(); rerender(); toast('Log cleared'); };
-ACT.resetSample = () => { if (!confirm(SYNC.active() ? 'Replace the answers of EVERY table in shared session ' + SYNC.conf.room + ' with the sample answers?' : 'Replace everything saved in this browser with the sample answers?')) return; const a = S.aud; S = seedState(); S.aud = a; save(); rerender(); toast('Sample answers restored'); };
-ACT.resetBlank = () => { if (!confirm(SYNC.active() ? 'Clear every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '?' : 'Clear every answer, brief and decision saved in this browser?')) return; const a = S.aud; S = seedState(); S.aud = a; S.dec = []; S.parking = []; S.forum = {}; AUDS.forEach(x => { S.raci[x] = {}; S.ov[x] = {}; }); save(); rerender(); toast('Started blank'); };
+ACT.resetBlank = () => { if (!confirm(SYNC.active() ? 'Clear every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '?' : 'Clear every answer, brief and decision saved in this browser?')) return; const a = S.aud; S = seedState(); S.aud = a; save(); rerender(); toast('All answers cleared'); };
 ACT.expRaci = () => {
   const out = [['Table', 'Row', 'Activity', ...TEAMS, 'AI agents', 'Across tables', ...AUDS.map(a => AL(a) + ' table'), 'Forum']];
   ['r1', 'r2'].forEach(tk => RACI[tk].rows.forEach((r, i) => { const k = tk + '-' + (i + 1); const {L} = letters(k, null); const f = S.forum[k];

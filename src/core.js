@@ -1,10 +1,10 @@
 /* MAP Journey Designer · core: state, RACI logic, routing, shell */
 'use strict';
 
-const KEY = 'mapjd-app-v3';
+const KEY = 'mapjd-app-v4';
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 3) S = seedState();
+if (!S || S.v !== 4) S = seedState();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof SYNC !== 'undefined') SYNC.changed(); };
 
 /* ---------- helpers ---------- */
@@ -37,14 +37,13 @@ const J = id => JOURNEYS[id] || (S.custom || {})[id] || JOURNEYS.u2k;
 const audOf = () => S.aud;
 const AL = a => AUD_LABEL[a] || a;
 
-const INIT_STEP = ['agreed','changed','challenged','notyet','challenged','notyet'];
 function jv(jid, aud){
   aud = aud || S.aud; S.jv = S.jv || {};
   const k = jid + ':' + aud;
   if (!S.jv[k]) {
     const j = J(jid); const custom = !!j.custom;
-    const steps = {}; SETUP_STEPS.forEach((s, i) => steps[s.n] = {status: custom ? 'notyet' : INIT_STEP[i], checks: s.complete.map((c, ci) => !custom && i === 0 && ci < 2)});
-    const nodes = {}; FLOW.nodes.forEach(n => { const base = (j.nodes || {})[n.id] || {}; nodes[n.id] = {status: base.status || 'notyet'}; });
+    const steps = {}; SETUP_STEPS.forEach((s, i) => steps[s.n] = {status: 'notyet', checks: s.complete.map(() => false)});
+    const nodes = {}; FLOW.nodes.forEach(n => { const base = (j.nodes || {})[n.id] || {}; nodes[n.id] = {status: 'notyet'}; });
     S.jv[k] = {steps, nodes, selStep:1, selNode:'n2', clash: clone(j.clash), cap: j.cap, assets: clone(j.assets), build: custom ? 0 : 2,
       measures: j.measures.map(() => true), enters: j.enters, leaves: j.leaves, keptOut: j.keptOut, pop:false, saved:null};
   }
@@ -326,7 +325,7 @@ function challengeHTML(){
    <div class="card" style="padding:20px 20px 16px">
     <a class="lnk green" data-act="closeDrawer">${ic('back', 12)} Back to ${esc(CH.back || 'the step')}</a>
     <div style="font-size:21px;font-weight:700;color:#0B2E59;margin:6px 0 6px">Challenge who decides</div>
-    <div class="small muted" style="font-size:13px;line-height:19px">Proposed in the SteerCo RACI (${rowShort(CH.row)}, ${esc(def.t.toLowerCase())}): ${moved ? `<s>${esc(orig)}</s>` : `<b>${esc(orig)}</b>`}. Pick the one team your table thinks should make the call.</div>
+    <div class="small muted" style="font-size:13px;line-height:19px">${CH.screen === 'Set it up' ? `Proposed to decide ${esc(def.t.toLowerCase())}:` : `Proposed in the SteerCo RACI (${rowShort(CH.row)}, ${esc(def.t.toLowerCase())}):`} ${moved ? `<s>${esc(orig)}</s>` : `<b>${esc(orig)}</b>`}. Pick the one team your table thinks should make the call.</div>
     <div class="lbl" style="margin:16px 0 8px">Decides · one team only</div>
     <div class="chips">${TEAMS.map(t => `<span class="chip round sm ${t === CH.decides ? 'on' : ''} ${t === orig && !CH.decides ? 'was' : ''} ${t === orig && CH.decides ? 'was' : ''}" data-act="chDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>
     <div class="small" style="margin-top:8px;font-weight:600;color:${ok ? '#1D6B4F' : '#5B6472'}">${ok ? 'One team decides: check passed' : 'Pick a team other than the proposed one, or go back and agree.'}</div>
@@ -341,10 +340,10 @@ function challengeHTML(){
       <div style="font-size:13px;line-height:19px"><b style="color:#0B2E59">Can't agree at the table?</b> Send it to the leadership forum for the compare block.</div>
     </div>
     <div class="row" style="margin-top:16px"><button class="btn lg" style="flex:1" data-act="chSave" ${ok ? '' : 'disabled'}>Save challenge as a decision</button><button class="btn ghost lg" data-act="closeDrawer">Cancel</button></div>
-    <div class="hr" style="margin-top:28px"></div>
+    ${CH.screen === 'Set it up' ? '' : `    <div class="hr" style="margin-top:28px"></div>
     <div class="lbl">How it lands in the RACI (output only)</div>
     <div style="font-size:13px;line-height:20px;margin-top:6px">${rowLabel(CH.row)} · ${esc(def.t)}<br>Proposed A: ${esc(orig)} → ${AL(S.aud)}: ${esc(CH.decides || '—')}<br>Reason: ${esc((CH.reason || '—').toLowerCase())} · Status: <b style="color:#7A4F00">${CH.forum ? 'Sent to the forum' : 'Challenged'}</b></div>
-    <div class="small muted" style="margin-top:6px">Plain words in the room. Alpha converts to A, R and C in the output.</div>
+    <div class="small muted" style="margin-top:6px">Plain words in the room. Alpha converts to A, R and C in the output.</div>`}
    </div></div>`;
 }
 const chRe = () => { const sc = $('#drawer').scrollTop; $('#drawer').innerHTML = challengeHTML(); $('#drawer').scrollTop = sc; };

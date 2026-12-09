@@ -31,7 +31,7 @@ PAGES.journey = {
           <span style="margin-left:auto" class="row">${LEVELS.map((l, i) => `<span class="agent l${i}" style="cursor:default">${l}</span>`).join('')}<a href="#/ai" style="font-weight:600;margin-left:6px">See all agents</a></span></div>
         <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:10px">${STAGES.map(s => `<div><div class="row" style="gap:6px;flex-wrap:wrap">${AGENTS.filter(g => g.stage === s.n).map(g => `<span class="agent l${agentLevel(g)}" data-go="ai">${esc(g.name)}</span>`).join('')}</div>
           ${s.n ? `<div class="small muted" style="margin-top:6px">${AGENTS.filter(g => g.stage === s.n).map(g => esc(g.does) + '.').join(' ')}</div>` : ''}</div>`).join('')}</div></div>
-      <div class="abs" style="left:56px;top:1048px;width:1240px">${region('legend', () => `<div class="row" style="gap:10px;flex-wrap:wrap;font-size:12px;color:#5B6472">${badge('agreed')} ${counts.agreed} <span>·</span> ${badge('challenged')} ${counts.challenged} <span>·</span> ${badge('changed')} ${counts.changed} <span>·</span> ${badge('notyet')} ${counts.notyet}
+      <div class="abs" style="left:56px;top:1048px;width:1240px">${region('legend', () => `<div class="row" style="gap:10px;flex-wrap:wrap;font-size:12px;color:#5B6472">${badge('agreed')} ${counts.agreed} <span>·</span> ${badge('challenged')} ${counts.challenged} <span>·</span> ${badge('changed')} ${counts.changed} <span>·</span> ${counts.notyet} not discussed yet
         <span style="flex-basis:100%;line-height:18px">Status as this table left it. Proposed owners from the SteerCo 2 RACI with the Dec 8 updates, a draft to challenge. Shield: Compliance checks here. Bolt: an overlap pops up here. See it: an example screen. Dashed: enters another journey. Green: added for this audience. Click any step to agree or challenge who decides.</span></div>`)}</div>
       <div class="abs" style="left:1328px;top:80px;width:400px">${region('jpanel', () => nodePanel(j, v))}
         <button class="btn lg block" style="margin-top:16px" data-act="saveVersion">Save our version</button></div>
@@ -52,7 +52,7 @@ function flowNode(j, v, n){
   const nt = nodeText(j.id, n.id); const st = v.nodes[n.id].status; const m = NODE_META[n.id]; const w = who(m.raci);
   const on = v.selNode === n.id;
   return `<div class="abs node ${n.added ? 'added' : ''} ${on ? 'on' : ''}" data-act="selNode" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
-    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${n.added && st === 'notyet' ? '' : badge(st)}</div><b>${esc(nt.t)}</b>Decides: ${esc(w.decides)}</div>`;
+    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${st === 'notyet' ? '' : badge(st)}</div><b>${esc(nt.t)}</b>Decides: ${esc(w.decides)}</div>`;
 }
 function popover(j, v, a){
   const o = (S.ov[S.aud] || {})[j.overlap]; const done = o && o.status;
@@ -68,7 +68,7 @@ function nodePanel(j, v){
   const ag = AGENTS.find(g => g.id === m.agent); const editing = v.editNode === id;
   const idx = FLOW.order.indexOf(id);
   return `<div class="card" style="padding:20px;min-height:1040px;display:flex;flex-direction:column">
-    <div class="row" style="gap:6px"><span class="tag" style="background:${stage.color}">${stage.n} ${stage.name.toUpperCase()}</span><span class="tag ${nt.tag}">${nt.tag}</span><span class="badge st-notyet">${nt.kind}</span>${badge(st)}
+    <div class="row" style="gap:6px"><span class="tag" style="background:${stage.color}">${stage.n} ${stage.name.toUpperCase()}</span><span class="tag ${nt.tag}">${nt.tag}</span><span class="badge st-notyet">${nt.kind}</span>${st === 'notyet' ? '' : badge(st)}
       <button class="lnk" style="margin-left:auto;color:#5B6472" data-act="editNode">${editing ? 'Done' : 'Edit'}</button></div>
     ${editing ? `<input class="in" style="margin-top:14px;font-size:18px;font-weight:700;color:#0B2E59" data-act-change="nodeText" data-f="t" value="${esc(nt.t)}"><textarea class="ta" style="margin-top:8px;min-height:70px" data-act-change="nodeText" data-f="d">${esc(nt.d)}</textarea><div class="small muted" style="margin-top:4px">Changes save to the ${esc(AL(S.aud))} version and mark the step Changed.</div>`
       : `<div style="font-size:22px;font-weight:700;color:#0B2E59;margin:14px 0 6px">${esc(nt.t)}</div><div style="font-size:15px;line-height:22px;color:#4B5563">${esc(nt.d)}</div>`}

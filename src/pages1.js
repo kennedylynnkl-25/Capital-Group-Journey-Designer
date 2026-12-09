@@ -64,19 +64,20 @@ ACT.delCustom = t => { if (!confirm('Delete this journey and everything saved fo
 /* =================== SET IT UP =================== */
 const STEP_COLORS = {agreed:'#1D6B4F', changed:'#7A3FA0', challenged:'#C77B00', notyet:'#8A94A6'};
 const STEP_LABEL = {agreed:'Agreed', changed:'Changed for us', challenged:'Challenged', notyet:'Not yet'};
-function stepBadge(st){ const c = {agreed:'st-agreed', changed:'st-changed', challenged:'st-challenged', notyet:'st-notyet'}[st]; return `<span class="badge ${c}">${STEP_LABEL[st]}</span>`; }
+function stepBadge(st){ if (!st || st === 'notyet') return ''; const c = {agreed:'st-agreed', changed:'st-changed', challenged:'st-challenged', notyet:'st-notyet'}[st]; return `<span class="badge ${c}">${STEP_LABEL[st]}</span>`; }
 
 PAGES.setup = {
   w: 1440, journey: true, title: p => 'Set it up · ' + J(p[0]).name,
   render(p){
     const j = J(p[0]); const v = jv(j.id);
     return header('setup') + `<div class="wrap" style="padding-top:26px">
-      <div class="eyebrow">DESIGN · SET IT UP · ${esc(j.name)}${j.example ? ' · ' + esc(j.example) : ''}</div>
-      <h1 class="title" style="margin-bottom:18px">Six steps get the journey ready to go live. Each shows what you complete and who does it.</h1>
+      <div class="eyebrow">SET IT UP · ${esc(j.name)}</div>
+      <h1 class="title">Get the journey ready to go live</h1>
+      <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps. Click a step to see what your table completes and who does it, then agree or challenge.</div>
       ${region('stepper', () => stepper(j, v))}
       ${region('stepbody', () => stepBody(j, v))}
       <div class="row between" style="margin-top:26px;border-top:1px solid #D9DEE5;padding-top:18px">
-        <div class="small muted" style="font-size:13px;max-width:900px">Worked example with illustrative content. Behind the six steps sit the 18 set-up rows of RACI 1, the full list is in <a href="#/decided">What we decided</a>. Proposed owners from the starting RACI, to challenge.</div>
+        <div class="small muted" style="font-size:13px;max-width:900px">Worked example with illustrative content. Proposed owners are a starting point for your table to agree or challenge.</div>
         <button class="btn lg" data-act="saveSetup">Save and go to the journey</button>
       </div></div>`;
   }
@@ -85,67 +86,25 @@ function stepper(j, v){
   const ag = SETUP_STEPS.filter(s => v.steps[s.n].status === 'agreed').length;
   const ch = SETUP_STEPS.filter(s => v.steps[s.n].status === 'challenged').length;
   const cg = SETUP_STEPS.filter(s => v.steps[s.n].status === 'changed').length;
-  return `<div class="row between" style="margin-bottom:10px"><div class="small muted" style="font-size:14px">Click a step to open it. Work through them in order, or jump to any step.</div>
+  return `<div class="row between" style="margin-bottom:10px"><span></span>
     <div class="row" style="gap:12px;align-items:center"><span class="lbl">Ready to go live</span><b style="font-size:18px;color:#0B2E59">${ag} of 6</b>
       <div class="progress" style="width:140px"><i style="width:${ag / 6 * 100}%"></i></div><span class="small muted">${ch} challenged · ${cg} changed for us</span></div></div>
     <div class="steptabs" role="tablist">${SETUP_STEPS.map(s => { const st = v.steps[s.n].status; const on = v.selStep === s.n;
       return `<button class="steptab ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-act="selStep" data-n="${s.n}">
         <span class="stepdot" style="background:${on ? '#fff' : STEP_COLORS[st]};color:${on ? '#0B2E59' : '#fff'}">${st === 'agreed' ? '✓' : s.n}</span>
-        <span class="st-txt"><span class="st-k">STEP ${s.n}</span><span class="st-t">${s.t}</span><span class="st-s">${STEP_LABEL[st]}</span></span></button>`; }).join('')}</div>`;
+        <span class="st-txt"><span class="st-k">STEP ${s.n}</span><span class="st-t">${s.t}</span><span class="st-s">${st === 'notyet' ? '&nbsp;' : STEP_LABEL[st]}</span></span></button>`; }).join('')}</div>`;
 }
 function stepBody(j, v){
   const s = SETUP_STEPS.find(x => x.n === v.selStep);
   if (!s) return `<div class="card" style="margin-top:16px;padding:48px;text-align:center"><div class="h3" style="font-size:18px">Pick a step above to open it</div><div class="small muted" style="margin-top:6px;font-size:14px">Each step shows what you complete, who does it, and lets your table agree or challenge.</div><button class="btn" style="margin-top:16px" data-act="selStep" data-n="1">Start with step 1</button></div>`;
-  return `<div class="stepopen" style="display:grid;grid-template-columns:460px 1fr;gap:16px;margin-top:16px;align-items:start">
-    ${region('cards', () => stepCardCol(j, curV()))}${region('panel', () => stepPanel(j, curV()))}</div>`;
+  return `<div class="stepopen" style="margin-top:16px">${region('panel', () => stepPanel(j, curV()))}${region('cards', () => stepNav(curV()))}</div>`;
 }
-function stepCardCol(j, v){
+function stepNav(v){
   const s = SETUP_STEPS.find(x => x.n === v.selStep); if (!s) return '';
   const prev = SETUP_STEPS.find(x => x.n === s.n - 1), next = SETUP_STEPS.find(x => x.n === s.n + 1);
-  return `${stepCard(j, v, s)}
-      <div class="row between" style="margin-top:12px">
-        ${prev ? `<button class="btn ghost" data-act="selStep" data-n="${prev.n}">← Step ${prev.n}</button>` : '<span></span>'}
-        ${next ? `<button class="btn" data-act="selStep" data-n="${next.n}">Next: step ${next.n} →</button>` : `<button class="btn" data-act="saveSetup">Save and go to the journey →</button>`}</div>`;
-}
-function stepCard(j, v, s){
-  const st = v.steps[s.n]; const w = who(s.primary); const sel = v.selStep === s.n; const ag = AGENTS.find(a => a.id === s.agent);
-  return `<div class="card sel" style="padding:16px 18px">
-    <div class="row between"><div class="row" style="gap:8px"><span class="num">${s.n}</span><span class="h3">${s.t}</span></div>
-      <div class="row" style="gap:8px">${stepBadge(st.status)}</div></div>
-    <div style="background:#F4F6F9;border-radius:10px;padding:12px;margin:12px 0;min-height:118px">${stepVisual(j, v, s)}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div><div class="lbl" style="margin-bottom:4px">You complete</div>${s.complete.map((c, i) => `<label class="check ${st.checks[i] ? 'done' : ''}" data-stop><input type="checkbox" ${st.checks[i] ? 'checked' : ''} data-act-change="stepCheck" data-n="${s.n}" data-i="${i}"><span>${esc(c)}</span></label>`).join('')}</div>
-      <div><div class="lbl" style="margin-bottom:6px">Who</div>${whoMini(w)}</div></div>
-    <div class="row between" style="margin-top:12px;flex-wrap:wrap;gap:6px"><div class="row" style="gap:6px;flex-wrap:wrap">
-      ${s.check ? `<span class="chk-pill">${ic('shield', 11)} ${s.check}</span>` : ''}<span class="agent l${agentLevel(ag)}" data-go="ai">${esc(ag.name)} agent</span>
-      ${s.see ? `<button class="seeit" data-see="${s.see}">${s.see === 'SeeScorecard' ? 'See the scorecard' : 'See it'}</button>` : ''}</div>
-      <span class="small muted">${s.label}</span></div></div>`;
-}
-function stepVisual(j, v, s){
-  const b = brief(j.id);
-  if (s.n === 1) { const pr = briefProgress(b); const tier = TIERS.find(t => t.id === b.tier);
-    return `<div class="row" style="gap:14px"><div style="width:86px;height:96px;background:#fff;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.12);padding:10px;flex:none">
-      <div style="height:6px;width:50%;background:#0B2E59;border-radius:2px;margin-bottom:8px"></div>${[90, 70, 85, 60].map(x => `<div style="height:4px;width:${x}%;background:#D9DEE5;border-radius:2px;margin-bottom:6px"></div>`).join('')}
-      <div class="row" style="gap:3px;margin-top:10px">${['#1D6B4F', '#1D6B4F', '#0A63B0', '#D9DEE5'].map(c => `<i style="height:5px;flex:1;background:${c};border-radius:2px"></i>`).join('')}</div></div>
-      <div style="font-size:13px;line-height:19px"><b style="color:#0B2E59">Tier ${tier.id}</b> ${tier.id === 1 ? 'full brief' : tier.id === 2 ? 'core sections' : 'short form'} on the CG template<br>${pr.done} filled · ${pr.need - pr.done} open<br><a data-go="brief/${j.id}" style="color:#1F7A6E">${b.savedAt ? 'Saved ' + esc(b.savedAt) : 'Drafted from kickoff notes'}</a></div></div>`; }
-  if (s.n === 2) return `<div class="row" style="gap:6px;align-items:center;font-size:11px;line-height:14px">
-      <div style="width:100px;text-align:right"><div style="font-weight:700;color:#1D6B4F;font-size:11px">ENTERS</div><div class="muted">${esc(v.enters)}</div></div>
-      <div style="width:86px;height:86px;border-radius:50%;background:#DCEBFA;display:flex;align-items:center;justify-content:center;flex:none"><div style="width:58px;height:58px;border-radius:50%;background:#A8CBEF;display:flex;align-items:center;justify-content:center"><div style="width:32px;height:32px;border-radius:50%;background:#0B2E59;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">IN</div></div></div>
-      <div style="width:110px"><div style="font-weight:700;color:#A3195B">LEAVES</div><div class="muted">${esc(v.leaves)}</div><div style="font-weight:700;color:#5B6472;margin-top:6px">KEPT OUT</div><div class="muted">${esc(v.keptOut)}</div></div></div>`;
-  if (s.n === 3) return `<div class="row" style="align-items:flex-start;gap:14px"><div style="flex:1"><div class="lbl" style="margin-bottom:6px">Who wins a clash</div>
-      ${v.clash.map((c, i) => `<div class="dragitem ${/^This journey/.test(c) ? 'me' : ''}" style="padding:4px 8px;font-size:12px"><span style="opacity:.6">${i + 1}</span> ${esc(c)}</div>`).join('')}</div>
-      <div style="width:110px;text-align:center"><div class="lbl" style="margin-bottom:6px">Email cap</div>${gauge(v.cap)}<div style="font-size:13px;font-weight:600;color:#0B2E59">${v.cap} a week</div></div></div>`;
-  if (s.n === 4) return `<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${v.assets.map((a, i) => `<div class="clickable" data-act="cycleAsset" data-i="${i}" title="Click to move it on" style="text-align:left">
-      <div style="height:52px;background:#fff;border:1px solid #D9DEE5;border-radius:3px;border-top:6px solid #0B2E59;padding:6px"><div style="height:3px;width:70%;background:#E5E9EF;margin-bottom:4px"></div><div style="height:3px;width:50%;background:#E5E9EF"></div></div>
-      <div style="font-size:11px;line-height:13px;color:#1F2937;margin-top:4px;min-height:26px">${esc(a[0])}</div>
-      <span class="badge ${['st-notyet', 'st-challenged', 'st-agreed'][a[1]]}" style="font-size:9px;padding:0 5px;white-space:normal;line-height:12px">${ASSET_STATES[a[1]]}</span></div>`).join('')}</div>`;
-  if (s.n === 5) return `<div class="row" style="justify-content:space-between;padding:6px 4px">${BUILD_STAGES.map((b2, i) => `${i ? `<div style="flex:1;height:2px;background:${i <= v.build ? '#1D6B4F' : '#D9DEE5'};margin-bottom:22px"></div>` : ''}
-      <div class="clickable" data-act="setBuild" data-i="${i}" style="text-align:center;width:52px"><div class="stepdot" style="margin:0 auto 4px;width:28px;height:28px;font-size:12px;background:${i < v.build ? '#1D6B4F' : i === v.build ? '#0A63B0' : '#fff'};color:${i <= v.build ? '#fff' : '#5B6472'};border:${i > v.build ? '1.5px solid #8A94A6' : '0'}">${i + 1}</div><div style="font-size:11px;line-height:13px">${b2}</div></div>`).join('')}</div>
-      <div class="small muted" style="margin-top:6px">${esc(j.buildNote)}</div>`;
-  if (s.n === 6) return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${j.measures.map((m, i) => `<div class="clickable" data-act="toggleMeasure" data-i="${i}" style="background:#fff;border:1px solid ${v.measures[i] ? '#0A63B0' : '#D9DEE5'};border-radius:6px;padding:6px 8px;opacity:${v.measures[i] ? 1 : .5}">
-      <div style="font-size:11px;font-weight:600;color:#0B2E59">${esc(m)}</div><svg width="40" height="12" viewBox="0 0 40 12"><path d="M1 10 L10 7 L18 8 L28 4 L39 2" fill="none" stroke="#0A63B0" stroke-width="1.5"/></svg></div>`).join('')}</div>
-      <div class="small muted" style="margin-top:6px">Plus AI measures: suggestions accepted, overrides, incidents. Targets set with I&A.</div>`;
-  return '';
+  return `<div class="row between" style="margin-top:14px">
+      ${prev ? `<button class="btn ghost" data-act="selStep" data-n="${prev.n}">← Step ${prev.n}: ${prev.t}</button>` : '<span></span>'}
+      ${next ? `<button class="btn" data-act="selStep" data-n="${next.n}">Next: ${next.t} →</button>` : `<button class="btn" data-act="saveSetup">Save and go to the journey →</button>`}</div>`;
 }
 function gauge(n){ const p = Math.min(n, 3) / 3; const a = Math.PI * (1 - p); const x = 40 + 30 * Math.cos(a), y = 40 - 30 * Math.sin(a);
   return `<svg width="80" height="46" viewBox="0 0 80 46"><path d="M10 40 A30 30 0 0 1 70 40" fill="none" stroke="#E5E9EF" stroke-width="8"/><path d="M10 40 A30 30 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#0A63B0" stroke-width="8"/></svg>`; }
@@ -168,9 +127,10 @@ function stepPanel(j, v){
       return `<div style="display:grid;grid-template-columns:150px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid #EEF1F5"><div><div style="font-size:13px;font-weight:600;color:#0B2E59">${sec.t}</div><div class="row" style="gap:6px;margin-top:2px">${sec.o ? `<span class="owner" style="font-size:9px">${sec.o}</span>` : ''}${stl}</div></div>
         <div style="font-size:13px;line-height:19px;color:#1F2937;${n[0] === 'none' ? 'opacity:.5' : ''}">${esc(txt) || '<span class="muted">Not written yet</span>'}</div></div>`; }).join('')}</div>`;
   } else body = `<div style="padding:16px 18px">${stepEditor(j, v, s)}</div>`;
-  const rows = `<div style="padding:4px 18px 8px"><div class="lbl" style="margin:10px 0 8px">RACI rows behind this step · ${esc(AL(S.aud))}</div>
+  const todo = `<div style="padding:12px 18px;background:#F4F6F9;border-bottom:1px solid #E5E9EF;display:flex;align-items:center;gap:18px;flex-wrap:wrap"><span class="lbl">You complete</span>${s.complete.map((c, i) => `<label class="check ${st.checks[i] ? 'done' : ''}" style="margin:0"><input type="checkbox" ${st.checks[i] ? 'checked' : ''} data-act-change="stepCheck" data-n="${s.n}" data-i="${i}"><span>${esc(c)}</span></label>`).join('')}</div>`;
+  const rows = `<div style="padding:4px 18px 8px"><div class="lbl" style="margin:10px 0 8px">Who decides each part · ${esc(AL(S.aud))}</div>
     ${s.rows.map(r => { const e = (S.raci[S.aud] || {})[r]; const w = who(r); const rs = rowStatus(r);
-      return `<div style="border:1px solid #E5E9EF;border-radius:10px;padding:10px 12px;margin-bottom:8px"><div class="row between" style="align-items:flex-start"><div style="font-size:13px;font-weight:600;color:#0B2E59">${rowShort(r)} ${esc(rowDef(r).t)}</div><span class="badge ${rs.c}">${rs.t}</span></div>
+      return `<div style="border:1px solid #E5E9EF;border-radius:10px;padding:10px 12px;margin-bottom:8px"><div class="row between" style="align-items:flex-start"><div style="font-size:13px;font-weight:600;color:#0B2E59">${esc(rowDef(r).t)}</div>${rs.c === 'st-notyet' ? '' : `<span class="badge ${rs.c}">${rs.t}</span>`}</div>
         <div class="row between" style="margin-top:6px"><div style="font-size:12px"><span class="wp dec">${esc(w.decides)}</span>${w.does.slice(0, 2).map(d => `<span class="wp does">${esc(d)}</span>`).join('')}</div>
         <div class="row" style="gap:6px">${e ? `<span class="small" style="font-weight:600;color:${e.state === 'agreed' ? '#1D6B4F' : '#7A4F00'}">${e.state === 'agreed' ? '✓ Agreed' : 'Challenged → ' + esc(e.decides)}</span>` : ''}
           <button class="btn sm agree ${e && e.state === 'agreed' ? 'on' : ''}" data-act="rowAgree" data-row="${r}" data-step="${s.n}">Agree</button><button class="btn sm chal" data-act="rowChal" data-row="${r}" data-step="${s.n}">Challenge</button></div></div></div>`; }).join('')}</div>`;
@@ -180,7 +140,7 @@ function stepPanel(j, v){
     <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn agree ${st.status === 'agreed' ? 'on' : ''}" data-act="stepAgree" data-n="${s.n}">${st.status === 'agreed' ? '✓ Agreed' : 'Agree'}</button><button class="btn chal" data-act="rowChal" data-row="${s.primary}" data-step="${s.n}">Challenge</button>
       ${s.n === 1 ? `<button class="btn ghost" data-go="brief/${j.id}">Edit the brief</button><span style="margin-left:auto" class="row"><a class="lnk green" data-see="SeeBrief">See the three brief weights</a><a class="lnk green" data-go="brief/${j.id}">Full brief</a></span>`
       : `<button class="btn ghost" data-go="journey/${j.id}">Open the journey</button>${s.see ? `<a class="lnk green" style="margin-left:auto" data-see="${s.see}">See an example</a>` : ''}`}</div></div>`;
-  return `<div class="card" style="padding:0;overflow:hidden;box-shadow:0 8px 30px rgba(11,46,89,.12)">${head}${body}${s.n === 1 ? '' : rows}${foot}</div>`;
+  return `<div class="card" style="padding:0;overflow:hidden;box-shadow:0 8px 30px rgba(11,46,89,.12)">${head}${todo}${body}${s.n === 1 ? '' : rows}${foot}</div>`;
 }
 function stepEditor(j, v, s){
   const bind = (p, val, ph) => `<input class="in" data-bind="jv|${j.id}|${p}" data-live="cards" value="${esc(val)}" placeholder="${esc(ph || '')}">`;
@@ -198,14 +158,14 @@ function stepEditor(j, v, s){
     <div class="ainote small" style="margin-top:12px">✦ The journey check agent checks consent, suppression, rules and links before go-live. <a data-see="SeeBuild">See it in AJO</a></div>`;
   if (s.n === 6) return `<div class="lbl" style="margin-bottom:8px">KPIs on the scorecard · click to include</div><div class="chips">${j.measures.map((m, i) => `<span class="chip sm ${v.measures[i] ? 'on' : ''}" data-act="toggleMeasure" data-i="${i}">${esc(m)}</span>`).join('')}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px"><div class="field"><label>Sales alert threshold</label>${bind('threshold', v.threshold || '3 engaged touches in 30 days')}</div><div class="field"><label>Holdout</label>${bind('holdout', v.holdout || '10% of entrants')}</div></div>
-    <div class="lbl" style="margin:12px 0 4px">Go-live check</div>${['Consent and suppression tested', 'Sales alert routed for ' + AL(S.aud), 'Scorecard live in the Marketing Hub', 'Agents registered (RACI 1, row 17)'].map((c, i) => `<label class="check ${(v.golive || [])[i] ? 'done' : ''}"><input type="checkbox" ${(v.golive || [])[i] ? 'checked' : ''} data-act-change="goliveCheck" data-i="${i}"><span>${esc(c)}</span></label>`).join('')}`;
+    <div class="lbl" style="margin:12px 0 4px">Go-live check</div>${['Consent and suppression tested', 'Sales alert routed for ' + AL(S.aud), 'Scorecard live in the Marketing Hub', 'Agents registered'].map((c, i) => `<label class="check ${(v.golive || [])[i] ? 'done' : ''}"><input type="checkbox" ${(v.golive || [])[i] ? 'checked' : ''} data-act-change="goliveCheck" data-i="${i}"><span>${esc(c)}</span></label>`).join('')}`;
   return '';
 }
 function markChanged(v, n){ if (v.steps[n].status === 'notyet' || v.steps[n].status === 'agreed') v.steps[n].status = 'changed'; }
 BIND_HOOK.jv = (jid, p) => { const v = jv(jid); const map = {enters:2, leaves:2, keptOut:2, supp:3, buildNote:5, threshold:6, holdout:6}; const k = p.split('.')[0]; markChanged(v, map[k] || (k === 'assets' ? 4 : 0) || 1); };
 const curV = () => jv(S.cur);
 ACT.selStep = (t) => { const v = curV(); const n = +t.dataset.n; v.selStep = n || 0; save(); refresh('stepbody', 'stepper'); };
-ACT.stepCheck = t => { const v = curV(); v.steps[+t.dataset.n].checks[+t.dataset.i] = t.checked; save(); refresh('cards'); };
+ACT.stepCheck = t => { const v = curV(); v.steps[+t.dataset.n].checks[+t.dataset.i] = t.checked; save(); refresh('panel'); };
 ACT.goliveCheck = t => { const v = curV(); v.golive = v.golive || []; v.golive[+t.dataset.i] = t.checked; save(); refresh('panel'); };
 ACT.cycleAsset = t => { const v = curV(); const a = v.assets[+t.dataset.i]; a[1] = (a[1] + 1) % 3; markChanged(v, 4); save(); refresh('cards', 'panel', 'stepper'); };
 ACT.setAsset = t => { const v = curV(); v.assets[+t.dataset.i][1] = +t.value; markChanged(v, 4); save(); refresh('cards', 'stepper'); };
@@ -218,8 +178,8 @@ ACT.clashMove = t => { const v = curV(); const i = +t.dataset.i, d = +t.dataset.
 ACT.stepAgree = t => {
   const v = curV(); const s = SETUP_STEPS.find(x => x.n === +t.dataset.n); const st = v.steps[s.n];
   if (st.status === 'agreed') { st.status = 'notyet'; save(); toast('Agreement undone'); refresh('cards', 'panel', 'stepper'); return; }
-  st.status = 'agreed'; const kept = []; s.rows.forEach(r => { const e = S.raci[S.aud][r]; if (e && e.state === 'challenged') kept.push(rowShort(r)); else S.raci[S.aud][r] = {state:'agreed'}; });
-  if (kept.length) setTimeout(() => toast('Step agreed. Your challenge on row ' + kept.join(', ') + ' stands.'), 50);
+  st.status = 'agreed'; const kept = []; s.rows.forEach(r => { const e = S.raci[S.aud][r]; if (e && e.state === 'challenged') kept.push('"' + rowDef(r).t + '"'); else S.raci[S.aud][r] = {state:'agreed'}; });
+  if (kept.length) setTimeout(() => toast('Step agreed. Your challenge on ' + kept.join(', ') + ' stands.'), 50);
   record({screen:'Set it up', what:`Step ${s.n} · ${s.t}`, choice:'Agree: ' + who(s.primary).decides + ' decides', type:'Set-up step', row:s.primary});
   toast('Saved to What we decided'); refresh('cards', 'panel', 'stepper');
 };

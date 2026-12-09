@@ -36,7 +36,7 @@ Without a database each laptop keeps its own answers in the browser. With a free
 - Click the status pill in the header (**Live**) and **Copy invite link** to send the others a link that joins the same code directly (`?room=...`).
 - Each laptop picks its table's audience from the audience menu. Changes are sent half a second after they are made and other laptops check for changes every 2.5 seconds.
 - If the network drops, the pill shows **Offline** and changes are sent when it comes back.
-- **Reset to sample** and **Start blank** on *What we decided* apply to every table in the session.
+- The app starts with no answers. **Clear all answers** on *What we decided* empties the session for every table, ready for the next workshop.
 - To start a code over, use a new code, or delete its rows in Supabase: `delete from public.mapjd_events where room = 'your-code';`
 
 ### How it works
