@@ -601,3 +601,55 @@ const AI_ASSIST = {
     n6:{does:[['Summarizes booked next steps and won and lost results for the next brief', 'signals']], person:'Insights and the Audience team verify and decide', never:'Does not change the journey on its own'}
   }
 };
+
+/* Handoffs between teams at each step: [from, to, what passes, when / where], plus a real-life example. Illustrative. */
+const HANDOFFS = {
+  u2k: {
+    n1:{h:[['Content teams', 'Audience team', 'Approved outlook articles and paid social creative', 'Before launch, in Workfront'], ['Audience team', 'TMT / MarTech', 'Paid social audiences and tracking tags', 'Launch week']], ex:'The Q1 outlook goes live on the web. Content hands the final pieces over in Workfront; the Audience team sets the paid social audiences, and MarTech checks the tags fire before spend starts.'},
+    n2:{h:[['TMT / MarTech', 'Audience team', 'New profiles matched to earlier visits', 'Daily, in AEP'], ['Audience team', 'MAP Ops', 'Who enters the journey and who is held out', 'Same day']], ex:'A reader who read three outlook pieces registers for CI Pro. AEP joins the new profile to those visits; the Audience team confirms they qualify, and MAP Ops lets them into the journey.'},
+    n3:{h:[['Content teams', 'Compliance and Legal', 'Welcome and orientation drafts', 'Two weeks before go-live'], ['Compliance and Legal', 'MAP Ops', 'Cleared emails, ready to build', 'After review, in AJO']], ex:'Content drafts the welcome email. Compliance clears it with the right disclosures, and MAP Ops builds it in AJO so it sends the same day someone registers.'},
+    n4:{h:[['Content teams', 'MAP Ops', 'Three tagged nurture emails', 'Before the first send'], ['MAP Ops', 'I&A', 'Send and engagement data', 'Weekly, into CJA']], ex:'The nurture goes out over three weeks. MAP Ops sends what Content tagged; I&A watches which pieces get read so the next outlook can reuse what worked.'},
+    n7:{h:[['Audience team', 'Content teams', 'What this audience needs that others do not', 'In the brief'], ['Content teams', 'MAP Ops', 'The audience version, cleared', 'Before go-live']], ex:'Consultants need a plan-level view, not an advisor tip sheet. The Audience team asks for it in the brief; Content adapts the piece and MAP Ops adds it as an extra step.'},
+    n5:{h:[['MAP Ops', 'Sales', 'An alert with what the person read', 'When engagement hits the agreed level, in Salesforce'], ['Sales', 'Audience team', 'Whether the follow-up happened', 'Within a week']], ex:'A contact opens all three nurture emails. Salesforce shows the Sales contact an alert with the pieces they read; the Sales contact calls, logs the meeting, and the person moves to the sales-led journey.'},
+    n6:{h:[['I&A', 'Audience team', 'Results against the holdout', 'Monthly, from CJA'], ['Audience team', 'Marketing leadership', 'What to keep, change or stop', 'At the quarterly review']], ex:'I&A shows that registered readers booked more meetings than the holdout. The Audience team proposes keeping the nurture and cutting the weakest email at the quarterly review.'}
+  },
+  event: {
+    n1:{h:[['Audience team', 'Sales', 'The draft invite list', 'Six weeks out'], ['Sales', 'MAP Ops', 'The final named list', 'Four weeks out, in Salesforce']], ex:'For the Investment Summit, the Audience team drafts the list from NACG and EACG coverage. Institutional Sales adds and removes names, and MAP Ops sends invitations from the final list.'},
+    n2:{h:[['Events team', 'TMT / MarTech', 'Who registered and who attended', 'Within a day, from the event platform'], ['TMT / MarTech', 'Audience team', 'Attendance on each profile', 'Next morning, in AEP']], ex:'The day after the Summit, attendance lands in AEP. Attendees start the follow-up; people who registered but missed it get the recording instead.'},
+    n3:{h:[['Content teams', 'Compliance and Legal', 'Thank-you note and session recap', 'Prepared before the event'], ['Compliance and Legal', 'MAP Ops', 'Cleared recap, ready to send', 'Day after the event']], ex:'The recap is drafted from the agenda before the event, then updated with what speakers said. Compliance clears it so MAP Ops can send it within a day.'},
+    n4:{h:[['Content teams', 'MAP Ops', 'Two topic emails for the sessions attended', 'Week 1'], ['MAP Ops', 'I&A', 'Who read which topic', 'Weekly, into CJA']], ex:'An attendee sat in the fixed income session. MAP Ops sends them the two fixed income pieces, not the equity ones.'},
+    n7:{h:[['Audience team', 'Content teams', 'The audience version of the recap', 'In the brief'], ['Content teams', 'MAP Ops', 'Cleared audience recap', 'Before the event']], ex:'Consultants get a recap they can pass to their plan sponsor clients. Content writes it once and MAP Ops sends it only to consultants.'},
+    n5:{h:[['MAP Ops', 'Sales', 'A summary: sessions attended, pieces read', 'Week 1, in Salesforce'], ['Sales', 'Audience team', 'Meeting booked or not', 'Within two weeks']], ex:'The relationship manager sees that a plan sponsor attended two sessions and read the recap. They book a meeting to talk about the fixed income outlook.'},
+    n6:{h:[['I&A', 'Audience team', 'Attendee to meeting rate', 'Four weeks after the event'], ['Audience team', 'Sales', "Who to invite next year", 'At planning']], ex:"I&A shows which firms attended and met afterward. The Audience team and Sales use it to build next year's invite list."}
+  },
+  sales: {
+    n1:{h:[['Sales', 'TMT / MarTech', 'The logged meeting and topics discussed', 'Same day, in Salesforce']], ex:'A Sales contact meets a client about retirement income and logs the meeting in Salesforce that afternoon, picking two topics to follow up on.'},
+    n2:{h:[['TMT / MarTech', 'Audience team', 'The meeting on the profile', 'Next morning, in AEP'], ['Audience team', 'MAP Ops', 'Who starts follow-up and who is held', 'Same day']], ex:'The logged meeting reaches AEP overnight. The Audience team checks the client is not already in another journey this week, then starts the follow-up.'},
+    n3:{h:[['Sales', 'Content teams', 'The topics picked in the meeting', 'In Salesforce'], ['Content teams', 'MAP Ops', 'A cleared recap with the chosen content', 'Within two days']], ex:'The client gets a recap two days later with the two retirement income pieces the Sales contact picked, sent in the Sales contact’s name.'},
+    n4:{h:[['Content teams', 'MAP Ops', 'Two topic pieces', 'Weeks 1 and 2'], ['MAP Ops', 'Sales', 'What was read', 'Weekly, in Salesforce']], ex:'Two more pieces go out until the next meeting is booked. If the client books earlier, the rest are held.'},
+    n7:{h:[['Audience team', 'Content teams', "A version for the client's team", 'In the brief']], ex:"The client's team gets a shorter recap they can use with clients."},
+    n5:{h:[['MAP Ops', 'Sales', 'What the person read and did', 'Weekly, in Salesforce'], ['Sales', 'I&A', 'Won and lost results', 'When the opportunity closes']], ex:'Before the next call, the Sales contact sees the client read both pieces. When the opportunity closes, Sales marks it won or lost so I&A can tie it back.'},
+    n6:{h:[['I&A', 'Audience team', 'Next steps booked and won and lost', 'Quarterly, from CJA and Salesforce'], ['Audience team', 'Sales', 'Which topics led to a next step', 'At the quarterly review']], ex:'I&A finds the retirement income follow-up booked more second meetings. The Audience team shares that with Sales so Sales contacts pick it more often.'}
+  }
+};
+
+/* What we set up: plain-language goal, what success looks like, and how each measure is tracked. Illustrative. */
+const JGOAL = {
+  u2k:{goal:'Turn anonymous outlook readers into known contacts, then keep them engaged until they are ready to talk to Sales.',
+    wins:['Readers register for CI Pro and become known', 'Known contacts keep reading the outlook', 'Sales hears about them at the right moment']},
+  event:{goal:'Turn event attendance into a next conversation: thank people within a day, follow up within a week, and nurture them to a meeting.',
+    wins:['More registrants attend', 'Every attendee hears from us within a week', 'Attendees book a meeting with Sales']},
+  sales:{goal:'Make every sales meeting count: a recap within two days, the right follow-up content, and results back to Sales.',
+    wins:['Every logged meeting gets a recap', 'The advisor engages with the follow-up', 'The next step gets booked']}
+};
+const MEASURE_HOW = {
+  'Unknown to known':'Share of readers who register for CI Pro · CJA',
+  'Reach':'Identified people reached each month · AEP',
+  'Consistent engagement':'Reads across the nurture, against a holdout · CJA',
+  'Meetings booked':'Meetings logged after an alert or summary · Salesforce',
+  'Registered to attended':'Share of registrants who attend · Event platform',
+  'Time to follow-up':'Days from event or meeting to first email · AJO',
+  'Content engaged':'Follow-up pieces opened and read · CJA',
+  'Next step booked':'Second meeting booked within 30 days · Salesforce',
+  'Won and lost returned':'Opportunities closed with a result · Salesforce'
+};

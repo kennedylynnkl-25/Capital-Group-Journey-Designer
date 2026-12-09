@@ -69,6 +69,7 @@ function nodePanel(j, v){
     ${S.showAI ? aiPanel(j, id) : ''}
 
     <div class="hr"></div>
+    ${handoffPanel(j, id)}
     ${raciPanel(m.raci, e)}
     <div class="row between" style="margin-top:auto;padding-top:20px"><button class="lnk" data-act="stepNode" data-d="-1" ${idx > 0 ? '' : 'disabled style="opacity:.4"'}>Previous step</button><span class="small muted">${idx + 1} of ${FLOW.order.length}</span><button class="lnk" data-act="stepNode" data-d="1" ${idx < FLOW.order.length - 1 ? '' : 'disabled style="opacity:.4"'}>Next step</button></div></div>`;
 }
@@ -453,14 +454,22 @@ const PERSONA = {Advisor:{role:'Financial advisor', ic:'user'}, Institutional:{r
 function setupCard(j, v, a, st){
   const per = PERSONA[S.aud] || {role:AL(S.aud), ic:'user'};
   const chs = [...new Set(FLOW.order.flatMap(n => stepCh(j.id, n).ch))].filter(k => !/^(Reporting|Salesforce alert)/.test(k));
-  const meas = j.measures.filter((m, i) => v.measures[i]);
+  const meas = j.measures.filter((m, i) => v.measures[i]); const g = JGOAL[j.from || j.id] || {};
   return `<div class="sc">
     <div class="sc-lbl">What we set up</div>
     <div class="sc-per"><div class="sc-av">${ic(per.ic, 18)}</div><div><div class="sc-pn">${esc(per.role)}</div><div class="sc-pa">${esc(AL(S.aud))} audience</div></div></div>
     <div class="sc-who">${esc(a.setup || st.audience || '')}</div>
-    <div class="sc-sec"><div class="sc-h">${ic('target', 12)} Our goal</div><div class="sc-goal">${esc(st.goal)}</div></div>
+    <div class="sc-sec"><div class="sc-h">${ic('target', 12)} Our goal</div><div class="sc-goal">${esc(g.goal || st.goal)}</div>${g.wins ? `<div class="sc-sub">What success looks like</div><ul class="sc-out">${g.wins.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</div>
     <div class="sc-sec"><div class="sc-h">${ic('globe', 12)} Where we reach them</div><div class="sc-chs">${chs.map(k => `<span>${ic(chDef(k).ic, 11)}${esc(k)}</span>`).join('')}</div></div>
-    <div class="sc-sec"><div class="sc-h">${ic('check', 12)} Desired outcome</div><ul class="sc-out">${meas.map(m => `<li>${esc(m)}</li>`).join('')}</ul>${st.sales ? `<div class="sc-sales">Sales: ${esc(st.sales)}</div>` : ''}</div>
+    <div class="sc-sec"><div class="sc-h">${ic('gauge', 12)} How we'll measure</div>${meas.map(m => { const h = (MEASURE_HOW[m] || '').split(' · '); return `<div class="sc-m"><b>${esc(m)}</b>${h[0] ? `<span>${esc(h[0])}</span>` : ''}${h[1] ? `<i>${esc(h[1])}</i>` : ''}</div>`; }).join('')}</div>
     <div class="sc-links"><a href="#/setup/${j.id}">Edit set up</a><a href="#/brief/${j.id}">Edit the brief</a></div>
   </div>`;
+}
+
+/* ---------- Handoffs between teams at a step ---------- */
+function handoffPanel(j, nid){
+  const h = ((HANDOFFS[j.from || j.id] || {})[nid]); if (!h) return '';
+  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>Handoffs at this step</span><span class="badge st-notyet" style="text-transform:none;letter-spacing:0">Illustrative</span></div>
+    ${h.h.map(([f, t, what, when]) => `<div class="ho-row"><div class="ho-teams"><span>${esc(f)}</span>${ic('arrow', 12)}<span>${esc(t)}</span></div><div class="ho-what">${esc(what)}</div><div class="ho-when">${esc(when)}</div></div>`).join('')}
+    <div class="ho-ex"><b>In practice:</b> ${esc(h.ex)}</div></div>`;
 }
