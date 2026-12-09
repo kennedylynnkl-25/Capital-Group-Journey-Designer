@@ -1873,7 +1873,7 @@ function flowNode(j, v, n){
   const nt = nodeText(j.id, n.id); const st = v.nodes[n.id].status; const m = NODE_META[n.id]; const w = who(m.raci);
   const on = v.selNode === n.id;
   return `<div class="abs node ${n.added ? 'added' : ''} ${on ? 'on' : ''}" data-act="selNode" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
-    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}${ovChip(j.id, n.id)}</div><b>${esc(nt.t)}</b>${S.showTech && techFor(j.id, n.id) ? `<span class="nsys">${[...new Set(techFor(j.id, n.id).sys.map(x => x[3]))].map(x => `<i style="background:${(SYS[x] || {}).c || '#5B6472'}">${esc(x)}</i>`).join('')}</span>` : (S.showAI ? '' : 'Decides: ' + esc(w.decides))}${S.showAI && aiFor(j.id, n.id) ? `<span class="nai">${[...new Set(aiFor(j.id, n.id).does.map(x => x[1]))].map(id => esc(agentById(id).name)).join(' · ').replace(/^/, '<i>✦ ') + '</i>'}</span>` : ''}</div>`;
+    <div class="bd">${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}${ovChip(j.id, n.id)}</div><b>${esc(nt.t)}</b>${S.showTech && techFor(j.id, n.id) ? `<span class="nsys">${[...new Set(techFor(j.id, n.id).sys.map(x => x[3]))].map(x => `<i style="background:${(SYS[x] || {}).c || '#5B6472'}">${esc(x)}</i>`).join('')}</span>` : ''}${S.showAI && aiFor(j.id, n.id) ? `<span class="nai">${[...new Set(aiFor(j.id, n.id).does.map(x => x[1]))].map(id => esc(agentById(id).name)).join(' · ').replace(/^/, '<i>✦ ') + '</i>'}</span>` : ''}</div>`;
 }
 function popover(j, v, a){
   const o = (S.ov[S.aud] || {})[j.overlap]; const done = o && o.status;
@@ -1889,7 +1889,7 @@ function nodePanel(j, v){
   const ag = AGENTS.find(g => g.id === m.agent); const editing = v.editNode === id;
   const idx = FLOW.order.indexOf(id);
   return `<div class="card" style="padding:20px;min-height:1040px;display:flex;flex-direction:column">
-    <div class="row" style="gap:6px"><span class="tag" style="background:${stage.color}">${stage.n} ${stage.name.toUpperCase()}</span><span class="tag ${nt.tag}">${nt.tag}</span><span class="badge st-notyet">${nt.kind}</span>${st === 'notyet' ? '' : badge(st)}
+    <div class="row" style="gap:6px"><span class="tag" style="background:${stage.color}">${stage.n} ${stage.name.toUpperCase()}</span><span class="badge st-notyet">${nt.kind}</span>${st === 'notyet' ? '' : badge(st)}
       <button class="lnk" style="margin-left:auto;color:#5B6472" data-act="editNode">${editing ? 'Done' : 'Edit'}</button></div>
     ${editing ? `<input class="in" style="margin-top:14px;font-size:18px;font-weight:700;color:#0B2E59" data-act-change="nodeText" data-f="t" value="${esc(nt.t)}"><textarea class="ta" style="margin-top:8px;min-height:70px" data-act-change="nodeText" data-f="d">${esc(nt.d)}</textarea><div class="small muted" style="margin-top:4px">Changes save to the ${esc(AL(S.aud))} version and mark the step Changed.</div>`
       : `<div style="font-size:22px;font-weight:700;color:#0B2E59;margin:14px 0 6px">${esc(nt.t)}</div><div style="font-size:15px;line-height:22px;color:#4B5563">${esc(nt.d)}</div>`}
