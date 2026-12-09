@@ -236,9 +236,9 @@ function header(active, opts){
   return `<div class="hdr" style="${opts.w ? 'width:' + opts.w + 'px' : ''}">
     <span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span>
     <nav class="nav">
-      <span class="grp"><span>DESIGN</span><a href="#/setup/${j.id}" class="${active === 'setup' ? 'on' : ''}">1 Set it up</a><a href="#/journey/${j.id}" class="${active === 'journey' ? 'on' : ''}">2 Journey</a></span>
-      <a href="#/run" class="${active === 'run' ? 'on' : ''}">3 Run and tune<span class="ex">EXAMPLE</span></a>
-      <a href="#/decided" class="${active === 'decided' ? 'on' : ''}">4 What we decided</a>
+      <span class="grp"><span>DESIGN</span><a href="#/pick" class="${active === 'pick' ? 'on' : ''}">1 Pick</a><a href="#/setup/${j.id}" class="${active === 'setup' ? 'on' : ''}">2 Set it up</a><a href="#/journey/${j.id}" class="${active === 'journey' ? 'on' : ''}">3 Flow</a><a href="#/output/${j.id}" class="${active === 'output' ? 'on' : ''}">4 Our journey</a></span>
+      <a href="#/run" class="${active === 'run' ? 'on' : ''}">Run and tune<span class="ex">EXAMPLE</span></a>
+      <a href="#/decided" class="${active === 'decided' ? 'on' : ''}">What we decided</a>
     </nav>
     <div class="hright">
       <button class="hbtn" data-modal="Terms">${ic('book')}Terms</button>
