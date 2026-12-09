@@ -156,7 +156,7 @@ MODALS.Overlap = {
     const a = (S.ov[S.aud] = S.ov[S.aud] || {}); const ans = a[o.id] = a[o.id] || {};
     const fromJ = J(S.cur); const pop = ((fromJ.aud || {})[S.aud] || {}).pop;
     const more = (opts.queue || []).length;
-    const D0 = OV_DEC[o.id]; const D = Object.assign({}, D0, {owners: [[CENTRAL_OWNER, 'Frequency, priority and suppression rules sit centrally. SteerCo agreed this; who holds it is still open.'], ...D0.owners]}); const pick = D.opts.find(x => x.t === ans.q1);
+    const D0 = OV_DEC[o.id]; const D = Object.assign({}, D0, {owners: [[CENTRAL_OWNER, 'Frequency, priority and suppression rules sit centrally. Proposed to sit centrally; who holds it is still open.'], ...D0.owners]}); const pick = D.opts.find(x => x.t === ans.q1);
     const done = [ans.q1, ans.q2, ans.scope].filter(Boolean).length;
     const dq = (n, t, why, opts, q, val, extra = '') => `<div class="od-row ${val ? 'set' : ''}">
         <div class="od-n">${val ? '✓' : n}</div>
@@ -507,7 +507,7 @@ function stageBar(j){
     <div class="sv-stats">
       <div title="Times work passes from one team to another across this journey"><b>${n}</b><span>handoffs between teams<br>${vw === 'today' ? 'across the journey' : 'down from 20 today'}</span></div>
       <button data-act="openCaps"><b>${caps}<i>/10</i></b><span>things the team does on its own ${ic('arrow', 11)}</span></button>
-    </div><div class="sv-src">Today draws on CG's current journey workflow and the Schedule a Meeting paper. Handoff counts are illustrative; to confirm with CG.</div></div>`;
+    </div><div class="sv-src">Today shows a typical current-state workflow. Handoff counts are illustrative.</div></div>`;
 }
 ACT.setView = t => { S.view = t.dataset.v; save(); refresh('sview', 'jpanel'); };
 ACT.openCaps = () => openModal('Caps', {});

@@ -227,7 +227,7 @@ MODALS.Kinds = {
       <table class="bkt"><thead><tr><th></th>${BRIEF_KINDS.map(k => `<th style="background:${col[k.id]}">${esc(k.name)} <span>(${esc(k.sub)})</span><div>${esc(k.role)}</div></th>`).join('')}</tr></thead>
       <tbody>${rows.map(([l, fn]) => `<tr><td class="bkt-l">${l}</td>${BRIEF_KINDS.map(k => `<td>${fn(k)}</td>`).join('')}</tr>`).join('')}</tbody></table>
       <div class="bkt-ft"><b>Most of the brief effort sits in push journeys.</b> Pull briefs become reusable templates, and individualized briefs govern the engine rather than describe a journey.</div>
-      <div class="cp-ft"><span class="small muted">Alpha proposal for discussion. Examples from the SteerCo 2 appendix. One journey can move from pull to push: the Summit starts with registration and continues with follow-up. Decision-engine ownership is to be confirmed.</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
+      <div class="cp-ft"><span class="small muted">Alpha proposal for discussion. One journey can move from pull to push: a flagship event starts with registration and continues with follow-up. Decision-engine ownership is to be confirmed.</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
   }
 };
 ACT.openKinds = () => openModal('Kinds', {});
@@ -237,7 +237,7 @@ PAGES.brief = {
     const j = J(p[0]); const b = brief(j.id);
     return header('setup') + `<div class="wrap" style="padding-top:24px">
       <a class="lnk green" href="#/setup/${j.id}">Set it up · step 1 · Define the brief</a>
-      <div class="row between" style="align-items:flex-end;margin-top:4px"><div><h1 class="title" style="margin:0">Joint Brief</h1><div class="sub">One template for every journey, built on CG's 2026 brief. A light brief fills in only the fields marked for it.</div></div>
+      <div class="row between" style="align-items:flex-end;margin-top:4px"><div><h1 class="title" style="margin:0">Joint Brief</h1><div class="sub">One template for every journey. A light brief fills in only the fields marked for it.</div></div>
         <div class="row" style="gap:12px">${region('bmeta', () => `<span class="small muted" style="font-size:13px">${esc(teamName(S.aud))} · draft ${b.draft} · ${esc(b.status)} · ${b.savedAt ? 'saved ' + esc(b.savedAt) : 'not saved yet'}${briefDirty(b) ? ' · <b style="color:#C77B00">unsaved changes</b>' : ''}</span>`)}
           <button class="btn ghost lg" data-act="briefDoc" data-j="${j.id}">Download</button><button class="btn ghost lg" data-act="briefDiscard">Discard changes</button><button class="btn lg" data-act="briefSave">Save the brief</button></div></div>
       ${briefHeader(j, b)}

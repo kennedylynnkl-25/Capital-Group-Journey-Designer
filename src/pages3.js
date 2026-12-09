@@ -264,7 +264,7 @@ const HUB_FEATURES = [
   {id:'settings', t:'Tools by role', d:'Each role picks the tools its numbers come from.', go:'settings.html', m:/^settings/}
 ];
 const HUB_QS = [
-  {q:'Why are people stuck at Activate?', re:/stuck|activate|move on|schedule/i, a:'410 people are at Activate in Schedule a Meeting, and 12% moved on in the last 90 days. Model-fit content engages 52% of them; performance content engages 11%.', go:'ria-growth.html', see:'See Schedule a Meeting'},
+  {q:'Why are people stuck at Activate?', re:/stuck|activate|move on|schedule/i, a:'410 people are at Activate in Book a Meeting, and 12% moved on in the last 90 days. Model-fit content engages 52% of them; performance content engages 11%.', go:'ria-growth.html', see:'See Book a Meeting'},
   {q:'Who should Sales call this week?', re:/sales|call|meeting|42/i, a:'42 RIAs read model-fit content twice this month and none has an open opportunity. 31 of them have been at Activate for more than 60 days. Sending them to Sales lands in Salesforce once a person approves.', go:'people.html', see:'See the 42'},
   {q:'What is going out next week that is not approved?', re:/approv|next week|going out|calendar|hold|compliance/i, a:'The SMA email is scheduled for November 23. Its content has been in compliance review for 6 days and is not approved yet.', go:'calendar.html', see:'See it on the calendar'},
   {q:'Are we contacting RIAs too often?', re:/often|overlap|cap|too many|contact|ria/i, a:'Activations aimed at RIAs went from 3 to 8 since January, and their engaged rate fell from 36% to 30%. 610 people sit in a journey and a campaign at once.', go:'overlap.html', see:'See who is in more than one'},
@@ -285,7 +285,7 @@ MODALS.Kpi = {
     return `<div class="cp"><div class="cp-hd"><div class="od-lbl">Measures</div><h2>Journey KPIs Roll Up to the Results Leadership Tracks</h2><p>Every team reads the same numbers, from journey KPIs up to the CG-wide results that set the targets.</p></div>
       <table class="tbl"><thead><tr><th>Level</th><th>KPIs</th><th>Accountable role</th><th>Review</th></tr></thead><tbody>${KPI_TREE.map(r => `<tr><td style="font-weight:700;color:#0B2E59;width:170px">${esc(r.l)}</td><td>${esc(r.k)}</td><td>${esc(r.o)}</td><td>${esc(r.c)}</td></tr>`).join('')}</tbody></table>
       <div class="small muted" style="margin-top:10px">Speed measures sit across every level: how fast we notice a signal, and how fast the next step reaches the person.</div>
-      <div class="cp-ft"><span class="small muted">Illustrative, from the SteerCo 2 appendix. The final list is agreed with I&amp;A in January.</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
+      <div class="cp-ft"><span class="small muted">Illustrative. The final list is agreed with I&amp;A in January.</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
   }
 };
 ACT.openKpi = () => openModal('Kpi', {});
@@ -442,7 +442,7 @@ MODALS.Terms = { w:1200, noX:true, render(){ return bare(FRAG.Terms); } };
 MODALS.See = { w:1200, noX:true, render(o){ return bare(FRAG[o.id] || FRAG.SeeBrief); }, after(o){ if (o.id === 'SeeScorecard') scorecard(); } };
 function bare(html){ return `<div class="bare">${html.replace(/min-height: \d+px;/, '').replace(/background: rgba\(6, 25, 55, 0\.72\);/, 'background: transparent;')}</div>`; }
 const SC = {Reached:[[1180, 1900, 2640, 3120], '3,120 people reached since launch in September, up from 1,180 in the first two weeks. Registration drove most of the growth.', 4000],
-  Known:[[380, 720, 1050, 1320], '1,320 became known, 42% of readers. Most registered for CI Pro after the second outlook article.', 2000],
+  Known:[[380, 720, 1050, 1320], '1,320 became known, 42% of readers. Most created an account after the second outlook article.', 2000],
   Engaged:[[120, 290, 470, 610], '610 people engaged three months in a row. Growth slowed in November when the nurture paused for the launch.', 1000],
   Meetings:[[4, 15, 29, 42], '42 meetings booked, 18% more than the holdout. Most came within 30 days of the Sales alert.', 60]};
 function scorecard(){

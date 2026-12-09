@@ -37,7 +37,7 @@ const ICON = {
 const ic = (n, s = 14) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ''}</svg>`;
 
 /* Title case for titles: main words capitalized, short joining words lower case unless first,
-   words that already have capitals (CI Pro, SRG, AEP) left as they are. */
+   words that already have capitals (the advisor account, SRG, AEP) left as they are. */
 const SMALL_WORDS = new Set(['a','an','the','and','or','but','for','nor','on','at','to','by','of','in','with','as','vs','per','from','into']);
 function tc(s){
   return String(s == null ? '' : s).split(/(\s+)/).map((w, i, arr) => {
@@ -81,11 +81,11 @@ function nodeText(jid, nid, aud){
 function brief(jid, aud){
   aud = aud || S.aud; S.briefs = S.briefs || {};
   const k = jid + ':' + aud;
-  if (!S.briefs[k] || S.briefs[k].v !== 2) {
+  if (!S.briefs[k] || S.briefs[k].v !== 3) {
     const j = J(jid); const st = BRIEF_START[j.from || jid]; const sec = {};
     const cu = j.custom ? {goal: j.setup.goal, success: j.setup.measures, entry: j.enters, exit: j.leaves, overlaps: j.setup.rules, content: j.setup.content, channels: j.setup.channels, sales: j.setup.sales} : {};
     BRIEF_SECTIONS.forEach(x => { const text = (st ? st[x.k] : cu[x.k]) || ''; sec[x.k] = {text, status: !text ? 'fill' : st && st.ai_drafted.includes(x.k) ? 'ai' : 'done'}; });
-    S.briefs[k] = {v:2, kind: st ? st.kind : (j.briefKind || 'push'), bgoal: st ? st.bgoal : (j.setup.goal || ''), status:'Draft', sec, wf:'', launch:'', draft: 1, savedAt: null, snap: null};
+    S.briefs[k] = {v:3, kind: st ? st.kind : (j.briefKind || 'push'), bgoal: st ? st.bgoal : (j.setup.goal || ''), status:'Draft', sec, wf:'', launch:'', draft: 1, savedAt: null, snap: null};
     S.briefs[k].snap = clone(Object.assign({}, S.briefs[k], {snap:null}));
   }
   return S.briefs[k];
