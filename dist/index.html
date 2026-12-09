@@ -434,7 +434,7 @@ const TIERS = [
 /* Set-up steps (same six for every journey) */
 const SETUP_STEPS = [
   {n:1, t:'Define the Brief', complete:['Goal and KPI','Big idea and key messages','Channels and assets'], rows:['r1-1','r1-3','r1-4'], primary:'r1-1', agent:'briefing', label:'RACI 1 rows 1.1–1.4'},
-  {n:2, t:'Define the Audience', complete:['Who enters, and the signal','Who leaves, and when','Who is kept out'], rows:['r1-2','r1-8'], primary:'r1-2', agent:'audience1', label:'Rows 1.2, 1.8'},
+  {n:2, t:'Define the Audience', complete:['Who we target','Who is kept out or routed elsewhere','Entry and exit'], rows:['r1-2','r1-8'], primary:'r1-2', agent:'audience1', label:'Rows 1.2, 1.8'},
   {n:3, t:'Set the Rules', complete:['Priority against other journeys','Contact cap per channel','Suppressions'], rows:['r1-6','r1-7'], primary:'r1-7', agent:'audience2', label:'Rows 1.6–1.7'},
   {n:4, t:'Content and Approvals', complete:['Assets to write or reuse','Approved modules to use','Disclosures and review'], rows:['r1-9','r1-10','r1-11'], primary:'r1-9', agent:'compliance', check:'Compliance check', label:'Rows 1.9–1.11'},
   {n:5, t:'Data, Build and Test', complete:['Consent and data needed','Build in AEP and AJO','Test plan and sign-off'], rows:['r1-5','r1-12','r1-13','r1-14'], primary:'r1-13', agent:'check', check:'Consent check', see:'SeeBuild', label:'Rows 1.5, 1.12–1.14'},
@@ -567,7 +567,13 @@ const JOURNEYS = {
       SRG:{setup:'Outlook readers at enterprise clients: dealers, broker-dealers and platforms', n5:'SRG relationship lead gets a firm summary', n7:'Home office gets a platform-level view', n7d:'The home office sees a platform-level view of engagement across its advisors.', n2d:'The new profile is matched to the enterprise client firm, so SRG sees engagement across the firm.', pop:'Someone who met their Sales contact last week just registered'}
     },
     setup:{goal:'Known contacts who register for CI Pro', out:'In Sales follow-up or opted out', rules:'Ranks below a product launch. One email a week.', content:'Web promo, welcome email, three nurture emails', channels:'Email and web first', measures:'Unknown to known, reach, engagement, meetings booked', sales:'Alerted at a set engagement level', approves:'Audience team'},
-    enters:'Reads outlook content, not yet known', leaves:'Books a meeting or opts out', keptOut:'Already in Sales follow-up',
+    audName:'Market Outlook',
+    target:"US financial advisors who engage with CG's market outlook. That covers unknown web and paid-social visitors (the goal is to make them known) and known advisors already in CRM (the goal is consistent engagement).",
+    segments:['RIAs', 'Wirehouse and broker-dealer advisors', 'Retirement plan advisors'],
+    confirm:'Alpha proposes these segments. CG needs to confirm which ones are in scope.',
+    source:'Web and social behavior for unknown visitors, CI Pro registration for newly known advisors, CRM for existing ones.',
+    enters:'Reads or downloads outlook content', leaves:'Finishes the nurture, opts out, or gets a Sales alert and moves to the sales-led journey',
+    keptOut:'Institutional consultants and plan sponsors who register for CI Pro go to the institutional orientation (overlap 1). PCS contacts go to whatever PCS decides. End investors are never targeted.', outShort:'Institutional, PCS and end investors',
     clash:['Live product launch','Sales follow-up','This journey'], cap:1,
     assets:[['Web promo',2],['Welcome email',2],['Nurture 1',1],['Nurture 2',0],['Nurture 3',0]],
     buildNote:'Email and web first. Paid social later.',
@@ -606,7 +612,13 @@ const JOURNEYS = {
       SRG:{setup:'Enterprise client contacts who register for any CG event', n5:'SRG relationship lead gets a firm summary', n7:'Home office gets a firm attendance recap', n7d:'The home office gets a recap of who from the firm attended.', pop:'Advisors at the same enterprise client also registered'}
     },
     setup:{goal:'Follow up within a week, then nurture to a meeting', out:'In Sales follow-up or opted out', rules:'Below a product launch. One email a week.', content:'Thank-you, recording, recap, topic nurture', channels:'Email and web. Each event is a campaign burst', measures:'Attended, time to follow-up, meetings', sales:'Alerted at a set engagement level', approves:'Audience team'},
-    enters:'Registers for or attends any event', leaves:'Books a meeting, opts out, or 90 days pass', keptOut:'Already in Sales follow-up',
+    audName:'Global Investment Summit',
+    target:'Top plan sponsors and their investment consultants, both clients and prospects, from NACG and EACG coverage. A small named invite list built jointly by the Institutional audience team and Institutional Sales.',
+    segments:['Plan sponsors', 'Investment consultants', 'Clients', 'Prospects'],
+    confirm:'CG to confirm whether advisors and SRG firm contacts stay out.',
+    source:"The named list from Sales and the audience team. There's no open self-registration.",
+    enters:'On the invite list. People are then classified as sponsor or consultant, and client or prospect', leaves:'Declines, finishes the post-event track, or Sales takes the relationship over (RFP or due diligence)',
+    keptOut:'Advisors and SRG firm contacts, unless CG decides otherwise (overlap 3). Accounts in an active RFP are held back if Sales asks.', outShort:'Advisors, SRG firm contacts, active RFPs',
     clash:['Live product launch','Sales follow-up','This journey'], cap:1,
     assets:[['Thank-you note',2],['Recording email',2],['Session recap',1],['Topic nurture 1',0],['Topic nurture 2',0]],
     buildNote:'Attendance comes in from Cvent. Email and web first.',
@@ -645,7 +657,13 @@ const JOURNEYS = {
       SRG:{setup:'Enterprise client contacts an SRG lead met', n1:'Meets their SRG relationship lead', n5:'Results go back to the SRG lead', n7:'Home office gets a firm-level recap', n7d:'The home office gets a firm-level recap.', n2d:'A logged meeting in Salesforce starts follow-up. The SRG lead picks the topics.', pop:'A wholesaler just logged a meeting with an advisor at the same firm'}
     },
     setup:{goal:'A warmer next conversation', out:'Opted out or in an RFP quiet period', rules:'Leads after a sales touch. One email a week.', content:'Recap, follow-up content, topic pieces', channels:'Email. Meetings come from Salesforce', measures:'Time to follow-up, next step booked', sales:'Gets results back', approves:'Audience team'},
-    enters:'A meeting is logged in Salesforce', leaves:'Next step booked, opts out, or 60 days pass', keptOut:'In an RFP quiet period [to confirm]',
+    audName:'Sales-Led Advisor Journey',
+    target:"Known advisors with a wholesaler meeting or call logged in CRM in the last X days, limited to Sales' coverage priorities.",
+    segments:['Priority-tier advisors', 'Every logged touch'], segDefault:['Priority-tier advisors'], segOne:true,
+    confirm:'Open choice: every touch qualifies, or only priority-tier advisors. Alpha suggests starting with priority tiers so the content library and Sales capacity stay manageable.',
+    source:'The CRM activity log, with the meeting topic classified (for example, model portfolios).',
+    enters:'A logged touch with a usable topic', leaves:'Next meeting booked, no engagement after X weeks, or the wholesaler asks to stop',
+    keptOut:'Advisors the wholesaler flags "do not contact," and mega-teams where an EGM owns the relationship (overlap 5).', outShort:'Do-not-contact and EGM-owned teams',
     clash:['This journey after a sales touch','Event follow-up','Unknown to known nurture'], cap:1,
     assets:[['Meeting recap',2],['Follow-up content',2],['Topic piece 1',1],['Topic piece 2',0],['Results to Sales',0]],
     buildNote:'Meetings come in from Salesforce. Email first.',
@@ -797,8 +815,10 @@ function jv(jid, aud){
     const steps = {}; SETUP_STEPS.forEach((s, i) => steps[s.n] = {status: 'notyet', checks: s.complete.map(() => false)});
     const nodes = {}; FLOW.nodes.forEach(n => { const base = (j.nodes || {})[n.id] || {}; nodes[n.id] = {status: 'notyet'}; });
     S.jv[k] = {steps, nodes, selStep:1, selNode:'n2', clash: clone(j.clash), cap: j.cap, assets: clone(j.assets), build: custom ? 0 : 2,
-      measures: j.measures.map(() => true), enters: j.enters, leaves: j.leaves, keptOut: j.keptOut, pop:false, saved:null};
+      measures: j.measures.map(() => true), enters: j.enters, leaves: j.leaves, keptOut: j.keptOut, target: j.target || '', source: j.source || '', segs: clone(j.segDefault || j.segments || []), pop:false, saved:null};
   }
+  const v = S.jv[k];
+  if (v.target == null) { const j = J(jid); Object.assign(v, {target: j.target || '', source: j.source || '', segs: clone(j.segDefault || j.segments || []), enters: j.enters, leaves: j.leaves, keptOut: j.keptOut}); }
   return S.jv[k];
 }
 function nodeText(jid, nid, aud){
@@ -1284,8 +1304,17 @@ function stepPanel(j, v){
 }
 function stepEditor(j, v, s){
   const bind = (p, val, ph) => `<input class="in" data-bind="jv|${j.id}|${p}" data-live="cards" value="${esc(val)}" placeholder="${esc(ph || '')}">`;
-  if (s.n === 2) return `<div class="grid" style="gap:12px"><div class="field"><label>Enters when</label>${bind('enters', v.enters)}</div><div class="field"><label>Leaves when</label>${bind('leaves', v.leaves)}</div><div class="field"><label>Kept out</label>${bind('keptOut', v.keptOut)}</div>
-    <div class="ainote small">✦ The audience agent proposes who to add or hold. A person approves who enters.</div></div>`;
+  if (s.n === 2) { const area = (p, val, h) => `<textarea class="ta" style="min-height:${h || 64}px" data-bind="jv|${j.id}|${p}" data-live="cards">${esc(val || '')}</textarea>`;
+    const segs = j.segments || []; const on = v.segs || [];
+    return `<div class="grid" style="gap:14px">
+      ${j.audName ? `<div class="small muted">Starting example: <b style="color:#0B2E59">${esc(j.audName)}</b>. Edit any of it for your table.</div>` : ''}
+      <div class="field"><label>Who we target</label>${area('target', v.target, 76)}</div>
+      ${segs.length ? `<div class="field"><label>${j.segOne ? 'Who qualifies · pick one' : 'Segments to name in the brief · click to keep in or take out'}</label><div class="chips">${segs.map(x => `<span class="chip ${on.includes(x) ? 'on' : ''}" data-act="audSeg" data-v="${esc(x)}">${on.includes(x) ? '✓ ' : ''}${esc(x)}</span>`).join('')}</div>
+        ${j.confirm ? `<div class="note" style="margin-top:8px;font-size:13px"><b>To confirm:</b> ${esc(j.confirm)}</div>` : ''}</div>` : ''}
+      <div class="field"><label>Not targeted, or routed elsewhere</label>${area('keptOut', v.keptOut)}</div>
+      <div class="field"><label>Source</label>${area('source', v.source, 52)}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Entry</label>${area('enters', v.enters, 64)}</div><div class="field"><label>Exit</label>${area('leaves', v.leaves, 64)}</div></div>
+      <div class="ainote small">✦ The audience agent proposes who to add or hold. A person approves who enters.</div></div>`; }
   if (s.n === 3) return `<div style="display:grid;grid-template-columns:1fr 180px;gap:18px"><div><div class="lbl" style="margin-bottom:8px">Who wins a clash · move to reorder</div>
     ${v.clash.map((c, i) => `<div class="dragitem ${/^This journey/.test(c) ? 'me' : ''}"><b style="opacity:.6">${i + 1}</b> ${esc(c)}<span class="mv"><button data-act="clashMove" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button data-act="clashMove" data-i="${i}" data-d="1" ${i < v.clash.length - 1 ? '' : 'disabled'}>▼</button></span></div>`).join('')}</div>
     <div><div class="lbl" style="margin-bottom:8px">Email cap</div><div style="text-align:center">${gauge(v.cap)}</div><div class="chips" style="justify-content:center;margin-top:6px">${[1, 2, 3].map(n => `<span class="chip sm ${v.cap === n ? 'on' : ''}" data-act="setCap" data-v="${n}">${n} a week</span>`).join('')}</div></div></div>
@@ -1302,7 +1331,7 @@ function stepEditor(j, v, s){
   return '';
 }
 function markChanged(v, n){ if (v.steps[n].status === 'notyet' || v.steps[n].status === 'agreed') v.steps[n].status = 'changed'; }
-BIND_HOOK.jv = (jid, p) => { const v = jv(jid); const map = {enters:2, leaves:2, keptOut:2, supp:3, buildNote:5, threshold:6, holdout:6}; const k = p.split('.')[0]; markChanged(v, map[k] || (k === 'assets' ? 4 : 0) || 1); };
+BIND_HOOK.jv = (jid, p) => { const v = jv(jid); const map = {enters:2, leaves:2, keptOut:2, target:2, source:2, supp:3, buildNote:5, threshold:6, holdout:6}; const k = p.split('.')[0]; markChanged(v, map[k] || (k === 'assets' ? 4 : 0) || 1); };
 const curV = () => jv(S.cur);
 ACT.selStep = (t) => { const v = curV(); const n = +t.dataset.n; v.selStep = n || 0; save(); refresh('stepbody', 'stepper'); };
 ACT.stepCheck = t => { const v = curV(); v.steps[+t.dataset.n].checks[+t.dataset.i] = t.checked; save(); refresh('panel'); };
@@ -1411,6 +1440,9 @@ ACT.briefSaveBack = () => { briefSaveNow(); toast('Brief saved'); go('setup/' + 
 ACT.briefDiscard = () => { const b = curB(); if (!b.snap) return; if (!briefDirty(b)) { toast('Nothing to discard'); return; } const snap = clone(b.snap); Object.keys(b).forEach(k => { if (k !== 'snap') delete b[k]; }); Object.assign(b, snap, {snap: clone(snap)}); save(); rerender(); toast('Changes discarded'); };
 ACT.briefChal = () => openChallenge({row:'r1-3', back:'the brief', screen:'Brief', what:'Joint brief · ' + J(S.cur).name});
 
+ACT.audSeg = t => { const v = curV(); v.segs = v.segs || []; const x = t.dataset.v; v.segs = J(S.cur).segOne ? [x] : v.segs.includes(x) ? v.segs.filter(y => y !== x) : v.segs.concat(x);
+  markChanged(v, 2); save(); refresh('panel', 'cards'); };
+
 /* MAP Journey Designer · Journey, Overlaps, Facilitator compare */
 'use strict';
 
@@ -1429,7 +1461,7 @@ PAGES.journey = {
         <div class="abs kpi" style="left:${36 + i * 216}px;top:166px;width:200px;height:48px">${esc(j.kpis[i])}</div>`).join('')}
       <div class="abs" style="left:40px;top:232px;width:192px;background:#fff;border:1px solid #D9DEE5;border-radius:10px;padding:14px">
         <div class="lbl" style="font-size:11px">Set up once · Tab 1</div><div style="font-size:16px;font-weight:700;color:#0B2E59;margin:6px 0 10px">What We Set Up</div>
-        <ul style="margin:0;padding-left:16px;font-size:12px;line-height:17px;color:#1F2937">${[['Audience', a.setup || st.audience || ''], ['Goal', st.goal], ['Kept out', v.keptOut || st.out], ['Rules', `${v.clash.findIndex(c => /^This journey/.test(c)) === 0 ? 'Ranks first in a clash.' : 'Ranks below ' + v.clash[0].toLowerCase() + '.'} ${v.cap === 1 ? 'One email' : v.cap + ' emails'} a week.`], ['Content', v.assets.map(x => x[0]).join(', ')], ['Channels', st.channels], ['Measures', j.measures.filter((m, i) => v.measures[i]).join(', ')], ['Sales', st.sales], ['Approves', who('r1-18').decides]].map(([k, x]) => `<li style="margin-bottom:8px"><b>${k}:</b> ${esc(x)}</li>`).join('')}</ul>
+        <ul style="margin:0;padding-left:16px;font-size:12px;line-height:17px;color:#1F2937">${[['Audience', a.setup || st.audience || ''], ['Goal', st.goal], ['Kept out', (v.keptOut === j.keptOut && j.outShort) || st.out], ['Rules', `${v.clash.findIndex(c => /^This journey/.test(c)) === 0 ? 'Ranks first in a clash.' : 'Ranks below ' + v.clash[0].toLowerCase() + '.'} ${v.cap === 1 ? 'One email' : v.cap + ' emails'} a week.`], ['Content', v.assets.map(x => x[0]).join(', ')], ['Channels', st.channels], ['Measures', j.measures.filter((m, i) => v.measures[i]).join(', ')], ['Sales', st.sales], ['Approves', who('r1-18').decides]].map(([k, x]) => `<li style="margin-bottom:8px"><b>${k}:</b> ${esc(x)}</li>`).join('')}</ul>
         <div style="margin-top:18px;display:flex;flex-direction:column;gap:6px"><a href="#/brief/${j.id}" style="font-weight:600;font-size:13px">Edit the brief</a><a href="#/setup/${j.id}" style="font-weight:600;font-size:13px">Open Set it up</a></div></div>
       ${flowSVG(j)}
       ${FLOW.diamonds.map((d, i) => `<div class="abs diamond" style="left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px">${esc(j.diamonds[i])}</div>`).join('')}

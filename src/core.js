@@ -62,8 +62,10 @@ function jv(jid, aud){
     const steps = {}; SETUP_STEPS.forEach((s, i) => steps[s.n] = {status: 'notyet', checks: s.complete.map(() => false)});
     const nodes = {}; FLOW.nodes.forEach(n => { const base = (j.nodes || {})[n.id] || {}; nodes[n.id] = {status: 'notyet'}; });
     S.jv[k] = {steps, nodes, selStep:1, selNode:'n2', clash: clone(j.clash), cap: j.cap, assets: clone(j.assets), build: custom ? 0 : 2,
-      measures: j.measures.map(() => true), enters: j.enters, leaves: j.leaves, keptOut: j.keptOut, pop:false, saved:null};
+      measures: j.measures.map(() => true), enters: j.enters, leaves: j.leaves, keptOut: j.keptOut, target: j.target || '', source: j.source || '', segs: clone(j.segDefault || j.segments || []), pop:false, saved:null};
   }
+  const v = S.jv[k];
+  if (v.target == null) { const j = J(jid); Object.assign(v, {target: j.target || '', source: j.source || '', segs: clone(j.segDefault || j.segments || []), enters: j.enters, leaves: j.leaves, keptOut: j.keptOut}); }
   return S.jv[k];
 }
 function nodeText(jid, nid, aud){

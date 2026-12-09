@@ -144,8 +144,17 @@ function stepPanel(j, v){
 }
 function stepEditor(j, v, s){
   const bind = (p, val, ph) => `<input class="in" data-bind="jv|${j.id}|${p}" data-live="cards" value="${esc(val)}" placeholder="${esc(ph || '')}">`;
-  if (s.n === 2) return `<div class="grid" style="gap:12px"><div class="field"><label>Enters when</label>${bind('enters', v.enters)}</div><div class="field"><label>Leaves when</label>${bind('leaves', v.leaves)}</div><div class="field"><label>Kept out</label>${bind('keptOut', v.keptOut)}</div>
-    <div class="ainote small">✦ The audience agent proposes who to add or hold. A person approves who enters.</div></div>`;
+  if (s.n === 2) { const area = (p, val, h) => `<textarea class="ta" style="min-height:${h || 64}px" data-bind="jv|${j.id}|${p}" data-live="cards">${esc(val || '')}</textarea>`;
+    const segs = j.segments || []; const on = v.segs || [];
+    return `<div class="grid" style="gap:14px">
+      ${j.audName ? `<div class="small muted">Starting example: <b style="color:#0B2E59">${esc(j.audName)}</b>. Edit any of it for your table.</div>` : ''}
+      <div class="field"><label>Who we target</label>${area('target', v.target, 76)}</div>
+      ${segs.length ? `<div class="field"><label>${j.segOne ? 'Who qualifies · pick one' : 'Segments to name in the brief · click to keep in or take out'}</label><div class="chips">${segs.map(x => `<span class="chip ${on.includes(x) ? 'on' : ''}" data-act="audSeg" data-v="${esc(x)}">${on.includes(x) ? '✓ ' : ''}${esc(x)}</span>`).join('')}</div>
+        ${j.confirm ? `<div class="note" style="margin-top:8px;font-size:13px"><b>To confirm:</b> ${esc(j.confirm)}</div>` : ''}</div>` : ''}
+      <div class="field"><label>Not targeted, or routed elsewhere</label>${area('keptOut', v.keptOut)}</div>
+      <div class="field"><label>Source</label>${area('source', v.source, 52)}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Entry</label>${area('enters', v.enters, 64)}</div><div class="field"><label>Exit</label>${area('leaves', v.leaves, 64)}</div></div>
+      <div class="ainote small">✦ The audience agent proposes who to add or hold. A person approves who enters.</div></div>`; }
   if (s.n === 3) return `<div style="display:grid;grid-template-columns:1fr 180px;gap:18px"><div><div class="lbl" style="margin-bottom:8px">Who wins a clash · move to reorder</div>
     ${v.clash.map((c, i) => `<div class="dragitem ${/^This journey/.test(c) ? 'me' : ''}"><b style="opacity:.6">${i + 1}</b> ${esc(c)}<span class="mv"><button data-act="clashMove" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'}>▲</button><button data-act="clashMove" data-i="${i}" data-d="1" ${i < v.clash.length - 1 ? '' : 'disabled'}>▼</button></span></div>`).join('')}</div>
     <div><div class="lbl" style="margin-bottom:8px">Email cap</div><div style="text-align:center">${gauge(v.cap)}</div><div class="chips" style="justify-content:center;margin-top:6px">${[1, 2, 3].map(n => `<span class="chip sm ${v.cap === n ? 'on' : ''}" data-act="setCap" data-v="${n}">${n} a week</span>`).join('')}</div></div></div>
@@ -162,7 +171,7 @@ function stepEditor(j, v, s){
   return '';
 }
 function markChanged(v, n){ if (v.steps[n].status === 'notyet' || v.steps[n].status === 'agreed') v.steps[n].status = 'changed'; }
-BIND_HOOK.jv = (jid, p) => { const v = jv(jid); const map = {enters:2, leaves:2, keptOut:2, supp:3, buildNote:5, threshold:6, holdout:6}; const k = p.split('.')[0]; markChanged(v, map[k] || (k === 'assets' ? 4 : 0) || 1); };
+BIND_HOOK.jv = (jid, p) => { const v = jv(jid); const map = {enters:2, leaves:2, keptOut:2, target:2, source:2, supp:3, buildNote:5, threshold:6, holdout:6}; const k = p.split('.')[0]; markChanged(v, map[k] || (k === 'assets' ? 4 : 0) || 1); };
 const curV = () => jv(S.cur);
 ACT.selStep = (t) => { const v = curV(); const n = +t.dataset.n; v.selStep = n || 0; save(); refresh('stepbody', 'stepper'); };
 ACT.stepCheck = t => { const v = curV(); v.steps[+t.dataset.n].checks[+t.dataset.i] = t.checked; save(); refresh('panel'); };
@@ -270,3 +279,6 @@ ACT.briefSave = () => { briefSaveNow(); toast('Brief saved to your audience vers
 ACT.briefSaveBack = () => { briefSaveNow(); toast('Brief saved'); go('setup/' + S.cur); };
 ACT.briefDiscard = () => { const b = curB(); if (!b.snap) return; if (!briefDirty(b)) { toast('Nothing to discard'); return; } const snap = clone(b.snap); Object.keys(b).forEach(k => { if (k !== 'snap') delete b[k]; }); Object.assign(b, snap, {snap: clone(snap)}); save(); rerender(); toast('Changes discarded'); };
 ACT.briefChal = () => openChallenge({row:'r1-3', back:'the brief', screen:'Brief', what:'Joint brief · ' + J(S.cur).name});
+
+ACT.audSeg = t => { const v = curV(); v.segs = v.segs || []; const x = t.dataset.v; v.segs = J(S.cur).segOne ? [x] : v.segs.includes(x) ? v.segs.filter(y => y !== x) : v.segs.concat(x);
+  markChanged(v, 2); save(); refresh('panel', 'cards'); };
