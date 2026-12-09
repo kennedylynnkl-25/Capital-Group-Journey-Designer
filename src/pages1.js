@@ -251,7 +251,7 @@ PAGES.brief = {
         </div>
         <div class="grid" style="gap:22px">${BRIEF_PARTS.map(pt => `<div class="bpart" id="part-${pt.n}"><div class="bpart-h"><span>${pt.n}</span>${esc(pt.t)}</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${BRIEF_SECTIONS.filter(x => x.p === pt.n).map(x => briefSection(j, b, x)).join('')}</div></div>`).join('')}
-          <div class="small muted" style="font-size:12px">Fields, owners and brief sizes are Alpha proposals to test in the workshop. "Central team" is a working label. Confirm consent and disclosure points with CG Compliance and Legal.</div>
+          <div class="small muted" style="font-size:12px">Fields, owners and brief sizes are Alpha proposals to test in the workshop. "Central team" is a working label. Confirm consent and disclosure points with CG Compliance & Legal.</div>
         </div></div>
       <div class="row between" style="margin-top:22px;border-top:1px solid #D9DEE5;padding-top:16px"><span></span>
         <div class="row"><button class="btn chal lg" data-act="briefChal">Challenge who approves it</button><button class="btn lg" data-act="briefSaveBack">Save and back to Set it up</button></div></div></div>`;

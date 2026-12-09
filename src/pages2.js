@@ -532,7 +532,7 @@ MODALS.Team = {
     const t = teamSt(); const q = (TEAM_Q[S.cur] || [])[0];
     const sec = (lbl, sub, list, modes) => `<div class="tm-sec"><div class="tm-lh"><b>${lbl}</b><span>${sub}</span></div>${list.map(([r, d]) => `<div class="tm-row"><div><b>${esc(r)}</b><span>${esc(d)}</span></div>${modes ? `<div class="tm-modes">${TEAM_MODES.map(m => `<button class="${(t.modes[r] || 'Dedicated') === m ? 'on' : ''}" data-act="teamMode" data-r="${esc(r)}" data-v="${m}">${m}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>`;
     return `<div class="tm"><div class="cp-hd"><div class="od-lbl">${esc(J(S.cur).name)}</div><h2>Who is on the ${esc(teamName(S.aud))}</h2>
-      <p>A small team accountable for its journey end to end. People from Marketing Operations, Marketing Enablement and I&amp;A sit in the team. Choose whether each one is dedicated to this team or shared with a similar one.</p></div>
+      <p>A small team accountable for its journey end to end. People from Marketing Ops, Marketing Enablement and I&amp;A sit in the team. Choose whether each one is dedicated to this team or shared with a similar one.</p></div>
       ${sec('Above the line', 'Accountable for the journey', TEAM_MAKEUP.above)}
       ${sec('In the team', 'Embedded from central teams', TEAM_MAKEUP.embedded, true)}
       ${sec('Supporting', 'Work with the team at set points', TEAM_MAKEUP.support)}

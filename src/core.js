@@ -3,7 +3,7 @@
 
 const KEY = 'mapjd-app-v4';
 let S;
-try { S = JSON.parse((localStorage.getItem(KEY) || "null").replace(/MAP Ops/g, "Marketing Operations")); } catch (e) { S = null; }
+try { S = JSON.parse((localStorage.getItem(KEY) || "null").replace(/MAP Ops|Marketing Operations/g, "Marketing Ops").replace(/Compliance and Legal/g, "Compliance & Legal")); } catch (e) { S = null; }
 if (!S || S.v !== 4) S = seedState();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof SYNC !== 'undefined') SYNC.changed(); };
 
