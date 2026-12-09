@@ -26,6 +26,8 @@ input,textarea,select{font-family:inherit}
 .hbtn.ai{background:#BDEBDD;color:#0F4A43;border-color:#BDEBDD}
 .hright{margin-left:auto;display:flex;gap:6px;align-items:center}
 .audpill{position:relative}
+.audpill.team{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0B2E59;background:#DCEBFA;border-radius:999px;padding:7px 14px}
+.jout{display:inline-block;vertical-align:middle;margin-right:10px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0A63B0;background:#EAF3FC;border:1px solid #BFD8F2;border-radius:999px;padding:3px 10px}
 .audpill>button{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0B2E59;background:#DCEBFA;border:0;border-radius:999px;padding:7px 14px}
 .audmenu{position:absolute;right:0;top:40px;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(6,25,55,.25);padding:6px;min-width:260px;z-index:20}
 .audmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:7px;font-size:14px;color:#1F2937}

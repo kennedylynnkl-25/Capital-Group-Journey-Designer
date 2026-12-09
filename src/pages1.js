@@ -201,7 +201,7 @@ PAGES.brief = {
     return header('setup') + `<div class="wrap" style="padding-top:24px">
       <a class="lnk green" href="#/setup/${j.id}">Set it up · step 1 · Define the brief</a>
       <div class="row between" style="align-items:flex-end;margin-top:4px"><div><h1 class="title" style="margin:0">Joint Brief</h1><div class="sub">One brief per journey, on CG's template. Edit any section, then save. Changes save to your audience version.</div></div>
-        <div class="row" style="gap:12px">${region('bmeta', () => `<span class="small muted" style="font-size:13px">${esc(AL(S.aud))} version · draft ${b.draft} · ${b.savedAt ? 'saved ' + esc(b.savedAt) : 'not saved yet'}${briefDirty(b) ? ' · <b style="color:#C77B00">unsaved changes</b>' : ''}</span>`)}
+        <div class="row" style="gap:12px">${region('bmeta', () => `<span class="small muted" style="font-size:13px">${esc(teamName(S.aud))} · draft ${b.draft} · ${b.savedAt ? 'saved ' + esc(b.savedAt) : 'not saved yet'}${briefDirty(b) ? ' · <b style="color:#C77B00">unsaved changes</b>' : ''}</span>`)}
           <button class="btn ghost lg" data-act="briefDiscard">Discard changes</button><button class="btn lg" data-act="briefSave">Save the brief</button></div></div>
       <div class="card row" style="margin-top:18px;padding:12px 14px;gap:16px"><span class="lbl">Type of journey</span>
         <div class="row" style="gap:4px;background:#F1F5FA;border-radius:10px;padding:4px">${TIERS.map(t => `<button class="clickable" data-act="briefTier" data-t="${t.id}" style="border:0;border-radius:8px;padding:7px 14px;text-align:left;background:${b.tier === t.id ? '#0B2E59' : 'transparent'};color:${b.tier === t.id ? '#fff' : '#0B2E59'}"><div style="font-size:14px;font-weight:600">${t.name}</div><div style="font-size:11px;opacity:.85">${t.sub}</div></button>`).join('')}</div>
@@ -262,7 +262,7 @@ ACT.addDeliv = () => { const b = curB(); b.creative.push(['', '', '']); b.sec.cr
 ACT.rmDeliv = t => { const b = curB(); b.creative.splice(+t.dataset.i, 1); if (!b.creative.length) b.sec.creative.status = 'fill'; save(); rerender(); };
 function briefSaveNow(){ const b = curB(); b.draft++; b.savedAt = now(); b.snap = clone(Object.assign({}, b, {snap:null})); const pr = briefProgress(b);
   record({screen:'Brief', what:'Joint brief · ' + J(S.cur).name, choice:`Saved draft ${b.draft} · ${pr.done} of ${pr.need} sections done`, type:'Brief saved'}); }
-ACT.briefSave = () => { briefSaveNow(); toast('Brief saved to your audience version'); rerender(); };
+ACT.briefSave = () => { briefSaveNow(); toast('Brief saved for your audience team'); rerender(); };
 ACT.briefSaveBack = () => { briefSaveNow(); toast('Brief saved'); go('setup/' + S.cur); };
 ACT.briefDiscard = () => { const b = curB(); if (!b.snap) return; if (!briefDirty(b)) { toast('Nothing to discard'); return; } const snap = clone(b.snap); Object.keys(b).forEach(k => { if (k !== 'snap') delete b[k]; }); Object.assign(b, snap, {snap: clone(snap)}); save(); rerender(); toast('Changes discarded'); };
 ACT.briefChal = () => openChallenge({row:'r1-3', back:'the brief', screen:'Brief', what:'Joint brief · ' + J(S.cur).name});
@@ -285,7 +285,7 @@ function qStatus(j, v, n){
   return qs;
 }
 function spHead(s, title, intro, right){
-  return `<div class="sp-hd"><div><div class="sp-k">Step ${s.n} of 6 · ${esc(AL(S.aud))} table</div><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ''}</div><div class="sp-hr">${right}</div></div>`;
+  return `<div class="sp-hd"><div><div class="sp-k">Step ${s.n} of 6 · ${esc(teamName(S.aud))}</div><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ''}</div><div class="sp-hr">${right}</div></div>`;
 }
 function qPanel(j, v, s){
   const meta = STEP_Q_META[s.n]; const qs = qStatus(j, v, s.n); const done = qs.filter(x => x.st === 'agreed').length;

@@ -196,7 +196,7 @@ MODALS.Sync = {
     const seen = Object.entries(st.seen).sort((a, b) => a[0].localeCompare(b[0]));
     return `<div style="padding:28px 30px"><div class="eyebrow">SEE EVERY TABLE</div>
       <div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Shared Session</div><div class="small muted" style="font-size:14px">See every table's answers.</div>
-      <p class="small muted" style="font-size:14px;line-height:21px">Tables that join the same workshop code share one set of answers. Your table's challenges, overlap answers, briefs and decisions appear on the other laptops within a few seconds, and theirs appear here. Answers are saved under your table's audience (${esc(S.aud)}).</p>
+      <p class="small muted" style="font-size:14px;line-height:21px">Tables that join the same workshop code share one set of answers. Your table's challenges, overlap answers, briefs and decisions appear on the other laptops within a few seconds, and theirs appear here. Answers are saved under the audience team for the journey you are working on.</p>
       <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:10px"><span class="sdot ${SYNC.configured() ? st.status : 'off'}" style="width:10px;height:10px"></span><b style="font-size:14px">${esc(SYNC.label())}</b>
         ${st.status === 'error' && st.err ? `<span class="small" style="color:#B42318;margin-left:6px">${esc(st.err)}</span>` : ''}
         ${live ? `<button class="btn sm ghost" style="margin-left:auto" data-act="syncCopy">Copy invite link</button>` : ''}</div>

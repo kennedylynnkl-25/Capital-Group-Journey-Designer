@@ -5,6 +5,16 @@
 const TEAMS = ['Audience team','Content teams','Marketing Operations','TMT / MarTech','Marketing leadership','Marketing Enablement','Sales','I&A','EDO','Compliance and Legal'];
 const AUDS = ['Advisor','Institutional','SRG'];
 const AUD_LABEL = {Advisor:'Advisor',Institutional:'Institutional',SRG:'Strategic Relationship Group'};
+/* Each journey belongs to one audience team */
+const JAUD = {u2k:'Advisor', event:'Institutional', sales:'SRG'};
+const OUTCOME = {
+  u2k:{n:1, t:'Unknown visitors become known, then connect to Sales'},
+  event:{n:2, t:'Known people and event activity lead to the next conversation'},
+  sales:{n:3, t:'Marketing runs a journey in sync with a Sales conversation'}
+};
+function audOfJ(jid){ return JAUD[jid] || (((typeof S !== 'undefined' && S && S.custom) || {})[jid] || {}).team || (typeof S !== 'undefined' && S && S.aud) || 'Advisor'; }
+function jOfAud(a){ return Object.keys(JAUD).find(k => JAUD[k] === a); }
+function teamName(a){ return AL(a) + ' audience team'; }
 const REASONS = ['Decision right','Skills','Capacity','Tool access','Not how it works today'];
 
 const STAGES = [
@@ -313,13 +323,13 @@ const JOURNEYS = {
       SRG:{setup:'Enterprise client contacts an SRG lead met', n1:'Meets their SRG relationship lead', n5:'Results go back to the SRG lead', n7:'Home office gets a firm-level recap', n7d:'The home office gets a firm-level recap.', n2d:'A logged meeting in Salesforce starts follow-up. The SRG lead picks the topics.', pop:'A wholesaler just logged a meeting with an advisor at the same firm'}
     },
     setup:{goal:'A warmer next conversation', out:'Opted out or in an RFP quiet period', rules:'Leads after a sales touch. One email a week.', content:'Recap, follow-up content, topic pieces', channels:'Sales connection, email and web', measures:'Time to follow-up, next step booked', sales:'Gets results back', approves:'Audience team'},
-    audName:'Sales-Led Advisor Journey',
-    target:"Known advisors with a wholesaler meeting or call logged in CRM in the last X days, limited to Sales' coverage priorities.",
-    segments:['Priority-tier advisors', 'Every logged touch'], segDefault:['Priority-tier advisors'], segOne:true,
-    confirm:'Open choice: every touch qualifies, or only priority-tier advisors. Alpha suggests starting with priority tiers so the content library and Sales capacity stay manageable.',
+    audName:'Sales-Led Enterprise Client Journey',
+    target:"Known contacts at enterprise clients (broker-dealers, platforms and home offices) with an SRG relationship lead meeting or call logged in CRM in the last X days, limited to SRG coverage priorities.",
+    segments:['Priority-tier firms', 'Every logged touch'], segDefault:['Priority-tier firms'], segOne:true,
+    confirm:'Open choice: every touch qualifies, or only priority-tier firms. Alpha suggests starting with priority tiers so the content library and Sales capacity stay manageable.',
     source:'The CRM activity log, with the meeting topic classified (for example, model portfolios).',
-    enters:'A logged touch with a usable topic', leaves:'Next meeting booked, no engagement after X weeks, or the wholesaler asks to stop',
-    keptOut:'Advisors the wholesaler flags "do not contact," and mega-teams where an EGM owns the relationship (overlap 5).', outShort:'Do-not-contact and EGM-owned teams',
+    enters:'A logged touch with a usable topic', leaves:'Next meeting booked, no engagement after X weeks, or the SRG lead asks to stop',
+    keptOut:'Contacts the SRG lead flags "do not contact," and advisors at the same firm already in a wholesaler follow-up (overlap 5).', outShort:'Do-not-contact and wholesaler-led advisors',
     clash:['This journey after a sales touch','Event follow-up','Unknown to known nurture'], cap:1,
     assets:[['Meeting recap',2],['Follow-up content',2],['Topic piece 1',1],['Topic piece 2',0],['Results to Sales',0]],
     buildNote:'Meetings come in from Salesforce. Email first.',
@@ -639,7 +649,7 @@ const JGOAL = {
   event:{goal:'Turn event attendance into a next conversation: thank people within a day, follow up within a week, and nurture them to a meeting.',
     wins:['More registrants attend', 'Every attendee hears from us within a week', 'Attendees book a meeting with Sales']},
   sales:{goal:'Make every sales meeting count: a recap within two days, the right follow-up content, and results back to Sales.',
-    wins:['Every logged meeting gets a recap', 'The advisor engages with the follow-up', 'The next step gets booked']}
+    wins:['Every logged meeting gets a recap', 'The client engages with the follow-up', 'The next step gets booked']}
 };
 const MEASURE_HOW = {
   'Unknown to known':'Share of readers who register for CI Pro · CJA',

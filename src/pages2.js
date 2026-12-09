@@ -11,7 +11,7 @@ PAGES.journey = {
     const st = j.setup; const a = (j.aud || {})[S.aud] || {};
     const counts = {agreed:0, challenged:0, changed:0, notyet:0}; FLOW.nodes.forEach(n => counts[v.nodes[n.id].status]++);
     return `<div class="jc" style="min-height:960px">${header('journey', {w:1776})}
-      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${esc(tc(j.name))} <span class="alwayson">● Always On</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><button class="techtog ai ${S.showAI ? 'on' : ''}" data-act="aiToggle" title="Show where AI agents help at each step"><span class="sw"><i></i></span>See where AI assists</button><span style="font-size:13px;font-weight:600;color:#0A63B0;margin-left:10px;vertical-align:middle">${esc(AL(S.aud))} version</span></div>
+      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${OUTCOME[j.id] ? `<span class="jout" title="${esc(OUTCOME[j.id].t)}">Outcome ${OUTCOME[j.id].n}</span>` : ''}${esc(tc(j.name))} <span class="alwayson">● Always On</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><button class="techtog ai ${S.showAI ? 'on' : ''}" data-act="aiToggle" title="Show where AI agents help at each step"><span class="sw"><i></i></span>See where AI assists</button></div>
       ${STAGES.map((s, i) => `<div class="abs stagehd" style="left:${36 + i * 216}px;top:128px;width:200px;height:32px;background:${s.color}">${tc(i ? i + ' ' + s.name : s.long)}</div>
         <div class="abs kpi" style="left:${36 + i * 216}px;top:166px;width:200px;height:48px">${esc(j.kpis[i])}</div>`).join('')}
       <div class="abs" id="jSetup" style="left:40px;top:232px;width:192px">${setupCard(j, v, a, st)}</div>
@@ -88,7 +88,7 @@ ACT.alsoAgree = () => { const v = curV(); const m = NODE_META[v.selNode]; agreeR
 ACT.alsoChal = () => { const v = curV(); const m = NODE_META[v.selNode]; const t = nodeText(S.cur, v.selNode).t; openChallenge({row:m.also, back:t, screen:'Journey', what:'Step: ' + t}); };
 ACT.openOverlap = t => { OV_SHOWN.add(S.aud + ':' + t.dataset.ov); openModal('Overlap', {id: +t.dataset.ov}); };
 ACT.saveVersion = () => { const j = J(S.cur); const v = curV(); v.saved = now(); const c = {agreed:0, challenged:0, changed:0}; FLOW.nodes.forEach(n => { if (c[v.nodes[n.id].status] != null) c[v.nodes[n.id].status]++; });
-  record({screen:'Journey', what:j.name + ' · ' + AL(S.aud) + ' version', choice:`Saved · ${c.agreed} agreed, ${c.challenged} challenged, ${c.changed} changed`, type:'Journey version'}); toast('Version saved. Here is everything decided so far.'); go('decided'); };
+  record({screen:'Journey', what:j.name + ' · ' + teamName(S.aud), choice:`Saved · ${c.agreed} agreed, ${c.challenged} challenged, ${c.changed} changed`, type:'Journey version'}); toast('Version saved. Here is everything decided so far.'); go('decided'); };
 
 /* =================== OVERLAPS =================== */
 /* Overlaps pop up over the journey as a table reaches the step where they happen. */
@@ -243,15 +243,16 @@ function compareRows(){
       cells: es.map(e => !e ? {t:'—', m:true} : e.state === 'agreed' ? {t:'Agree'} : {t: e.decides + (e.reason ? ' · ' + e.reason.toLowerCase() : ''), hl:true}), st: rowStatus(k), kind:'raci'});
   });
   OVERLAPS.forEach(o => {
+    const inOv = AUDS.map(a => o.journeys.includes(jOfAud(a)));
     const as = AUDS.map(a => (S.ov[a] || {})[o.id]);
     if (!as.some(x => x && x.q1)) return;
     [['q1', 'the approach'], ['q2', 'who makes the call'], ['scope', 'standing rule']].forEach(([q, lab]) => {
-      const key = 'ov' + o.id + '-' + q; const vals = as.map(x => x && x[q]);
+      const key = 'ov' + o.id + '-' + q; const vals = as.map((x, i) => inOv[i] && x && x[q]); const need = inOv.filter(Boolean).length;
       const got = vals.filter(Boolean); const uniq = new Set(got); const f = S.forum[key];
       let st;
       if (f && f.mode === 'rule') st = {t:'Ruled by the forum', c:'st-forum'}; else if (f && f.mode === 'park') st = {t:'Parked · Day 2', c:'st-parked'}; else if (f && f.mode === 'data') st = {t:'Needs data first', c:'st-parked'};
-      else if (uniq.size > 1) st = {t:'Split · to forum', c:'st-split', split:true}; else if (got.length === 3) st = {t:'All agree', c:'st-agreed'}; else if (!got.length) st = {t:'Not answered yet', c:'st-notyet'}; else st = {t:got.length + ' of 3 answered', c:'st-notyet'};
-      rows.push({key, t:'Overlap ' + o.id + ': ' + lab, prop:'No proposal', cells: vals.map(x => x ? {t:x} : {t:'—', m:true}), st, kind:'ov', o, q});
+      else if (uniq.size > 1) st = {t:'Split · to forum', c:'st-split', split:true}; else if (got.length >= need) st = {t:'Both teams agree', c:'st-agreed'}; else if (!got.length) st = {t:'Not answered yet', c:'st-notyet'}; else st = {t:got.length + ' of ' + need + ' answered', c:'st-notyet'};
+      rows.push({key, t:'Overlap ' + o.id + ': ' + lab, prop:'No proposal', cells: vals.map((x, i) => !inOv[i] ? {t:'Not in this overlap', m:true} : x ? {t:x} : {t:'—', m:true}), st, kind:'ov', o, q});
     });
   });
   return rows;
@@ -267,19 +268,19 @@ PAGES.compare = {
     S.forumDraft = draft;
     return `<div class="hdr"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span>
       <span style="background:#C77B00;color:#fff;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px">Facilitator view</span><span style="color:#DCE6F2;font-size:14px">All sessions · ${allJourneys().length} journeys</span>
-      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audiences reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
-      <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Where tables split is the decision-rights conversation. The forum rules on or parks each split.</div>
-      <div class="sub" style="margin-top:6px">Live from every table's saved answers. Rows the tables agree on drop out of the conversation. Splits go to the leadership forum. Click a row to rule on it.</div>
-      <table class="tbl" style="margin-top:18px"><thead><tr><th style="width:26%">Decision</th><th>Proposed</th>${AUDS.map(a => `<th>${esc(AL(a))}</th>`).join('')}<th>Status</th></tr></thead><tbody>
+      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audience teams reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
+      <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Each column is one journey and the audience team that owns it. Where teams split is the decision-rights conversation. The forum rules on or parks each split.</div>
+      <div class="sub" style="margin-top:6px">Live from every audience team's saved answers. Rows the teams agree on drop out of the conversation. Splits go to the leadership forum. Click a row to rule on it.</div>
+      <table class="tbl" style="margin-top:18px"><thead><tr><th style="width:26%">Decision</th><th>Proposed</th>${AUDS.map(a => `<th>${esc(J(jOfAud(a)).name)}<div class="small" style="font-weight:500;color:rgba(255,255,255,.78)">${esc(teamName(a))}</div></th>`).join('')}<th>Status</th></tr></thead><tbody>
         ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer overlaps, the rows appear here.</td></tr>`}</tbody></table>
       <div style="display:grid;grid-template-columns:1fr 458px;gap:16px;margin-top:20px;align-items:start">
         ${sel ? `<div class="card" style="border:2px solid #A3195B"><div class="h3">Forum ruling · ${esc(sel.t)}</div>
           <div class="chips" style="margin:12px 0">${[['rule', 'Rule now'], ['park', 'Park for Day 2 leadership'], ['data', 'Needs data first']].map(([m, l]) => `<span class="chip ${draft.mode === m ? 'on' : ''}" data-act="fMode" data-m="${m}">${l}</span>`).join('')}</div>
-          ${draft.mode === 'rule' && sel.kind === 'raci' ? `<div class="lbl" style="margin-bottom:6px">Decides, for every audience</div><div class="chips" style="margin-bottom:12px">${TEAMS.map(t => `<span class="chip sm round ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
-          ${draft.mode === 'rule' && sel.kind === 'ov' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${draft.mode === 'rule' && sel.kind === 'raci' ? `<div class="lbl" style="margin-bottom:6px">Decides, for every audience team</div><div class="chips" style="margin-bottom:12px">${TEAMS.map(t => `<span class="chip sm round ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${draft.mode === 'rule' && sel.kind === 'ov' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience team</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
           <textarea class="ta" style="min-height:60px;background:#F4F6F9" placeholder='Ruling, one line: "Sales follow-up leads after a sales touch. The welcome still sends." Rule: journey priority. Held by: [one team].' data-act-change="fText">${esc(draft.text)}</textarea>
           <div class="row" style="margin-top:12px"><button class="btn lg" data-act="fSave" ${draft.mode === 'rule' && sel.kind === 'raci' && !draft.decides ? 'disabled' : ''}>Save ruling</button>${S.forum[sel.key] && S.forum[sel.key].mode !== 'sent' ? `<button class="btn ghost lg" data-act="fClear">Reopen</button>` : ''}<span class="small muted">${draft.mode === 'park' ? 'Parked rulings go to the Day 2 leadership readout.' : draft.mode === 'rule' && sel.kind === 'raci' ? 'The ruling rewrites the RACI row for every audience.' : ''}</span></div></div>` : '<div></div>'}
-        <div class="card"><div class="h3">Why Tables Challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
+        <div class="card"><div class="h3">Why Teams Challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
           <div class="small muted" style="margin-top:8px">Decision-right challenges go to the RACI. Skills and capacity go to Sprint 5.</div></div></div></div>`;
   }
 };

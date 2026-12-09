@@ -160,9 +160,9 @@ function rowStatus(key){
   if (!es.length) return {t:'Not yet discussed', c:'st-notyet'};
   const ag = es.filter(e => e.state === 'agreed').length; const ch = es.filter(e => e.state === 'challenged');
   const decs = new Set(ch.map(e => e.decides));
-  if (!ch.length) return ag === 3 ? {t:'Agreed by all audiences', c:'st-agreed'} : {t:`Agreed, ${ag} of 3`, c:'st-agreed'};
+  if (!ch.length) return ag === 3 ? {t:'Agreed by all teams', c:'st-agreed'} : {t:`Agreed, ${ag} of 3`, c:'st-agreed'};
   if (decs.size > 1) return {t:'Split · to forum', c:'st-split', split:true};
-  if (ch.length === 3) return {t:'Changed by all audiences', c:'st-changed'};
+  if (ch.length === 3) return {t:'Changed by all teams', c:'st-changed'};
   if (ag) return {t:`${ag} of 3 agree · to forum`, c:'st-split', split:true};
   return {t:'Challenged', c:'st-challenged', split:true};
 }
@@ -212,6 +212,7 @@ function render(keepScroll){
   R = parse();
   const pg = PAGES[R.name] || PAGES.home;
   if (pg.journey && R.p[0]) S.cur = R.p[0];
+  S.aud = audOfJ(S.cur);
   if (pg.journey && !R.p[0]) { go(R.name + '/' + S.cur); return; }
   regions = {};
   const y = window.scrollY;
@@ -251,7 +252,7 @@ function header(active, opts){
       <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot / Questions</button>
       ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : `<a class="hbtn" href="#/decided">${ic('bookmark')}<span data-count>0 saved</span></a>`}
       ${typeof SYNC !== 'undefined' ? SYNC.pill() : ''}
-      <span class="audpill"><button data-act="audMenu">${ic('lock', 13)}${esc(S.aud)}</button></span>
+      <span class="audpill team" title="Each journey belongs to one audience team">${ic('users', 13)}${esc(teamName(S.aud))}</span>
     </div></div>`;
 }
 function closeMenus(){ $$('.audmenu').forEach(m => m.remove()); }
@@ -326,7 +327,7 @@ ACT.audMenu = (t) => {
 };
 ACT.setAud = (t) => {
   S.aud = t.dataset.aud; save(); closeMenus();
-  toast('Audience set to ' + AL(S.aud) + '. Journeys now open in that version.');
+  toast(teamName(S.aud));
   if (t.dataset.to) go(t.dataset.to); else rerender();
 };
 
