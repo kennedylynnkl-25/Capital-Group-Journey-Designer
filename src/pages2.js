@@ -10,12 +10,12 @@ PAGES.journey = {
     if (!NODE_META[v.selNode]) v.selNode = 'n2';
     const st = j.setup; const a = (j.aud || {})[S.aud] || {};
     const counts = {agreed:0, challenged:0, changed:0, notyet:0}; FLOW.nodes.forEach(n => counts[v.nodes[n.id].status]++);
-    return `<div class="jc">${header('journey', {w:1776})}
-      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">Journey ${j.num || ''}${j.num ? ' · ' : ''}${esc(j.name)} · always on <span style="font-size:13px;font-weight:600;color:#0A63B0;margin-left:10px;vertical-align:middle">${esc(AL(S.aud))} version</span></div>
-      ${STAGES.map((s, i) => `<div class="abs stagehd" style="left:${36 + i * 216}px;top:128px;width:200px;height:32px;background:${s.color}">${i ? i + ' ' + s.name : s.long}</div>
+    return `<div class="jc" style="min-height:1720px">${header('journey', {w:1776})}
+      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${j.num ? 'Journey ' + j.num + ': ' : ''}${esc(tc(j.name))} <span class="alwayson">● Always On</span><span style="font-size:13px;font-weight:600;color:#0A63B0;margin-left:10px;vertical-align:middle">${esc(AL(S.aud))} version</span></div>
+      ${STAGES.map((s, i) => `<div class="abs stagehd" style="left:${36 + i * 216}px;top:128px;width:200px;height:32px;background:${s.color}">${tc(i ? i + ' ' + s.name : s.long)}</div>
         <div class="abs kpi" style="left:${36 + i * 216}px;top:166px;width:200px;height:48px">${esc(j.kpis[i])}</div>`).join('')}
       <div class="abs" style="left:40px;top:232px;width:192px;background:#fff;border:1px solid #D9DEE5;border-radius:10px;padding:14px">
-        <div class="lbl" style="font-size:11px">Set up once · Tab 1</div><div style="font-size:16px;font-weight:700;color:#0B2E59;margin:6px 0 10px">What we set up</div>
+        <div class="lbl" style="font-size:11px">Set up once · Tab 1</div><div style="font-size:16px;font-weight:700;color:#0B2E59;margin:6px 0 10px">What We Set Up</div>
         <ul style="margin:0;padding-left:16px;font-size:12px;line-height:17px;color:#1F2937">${[['Audience', a.setup || st.audience || ''], ['Goal', st.goal], ['Kept out', v.keptOut || st.out], ['Rules', `${v.clash.findIndex(c => /^This journey/.test(c)) === 0 ? 'Ranks first in a clash.' : 'Ranks below ' + v.clash[0].toLowerCase() + '.'} ${v.cap === 1 ? 'One email' : v.cap + ' emails'} a week.`], ['Content', v.assets.map(x => x[0]).join(', ')], ['Channels', st.channels], ['Measures', j.measures.filter((m, i) => v.measures[i]).join(', ')], ['Sales', st.sales], ['Approves', who('r1-18').decides]].map(([k, x]) => `<li style="margin-bottom:8px"><b>${k}:</b> ${esc(x)}</li>`).join('')}</ul>
         <div style="margin-top:18px;display:flex;flex-direction:column;gap:6px"><a href="#/brief/${j.id}" style="font-weight:600;font-size:13px">Edit the brief</a><a href="#/setup/${j.id}" style="font-weight:600;font-size:13px">Open Set it up</a></div></div>
       ${flowSVG(j)}
@@ -35,8 +35,10 @@ PAGES.journey = {
         <span style="flex-basis:100%;line-height:18px">Status as this table left it. Proposed owners from the SteerCo 2 RACI with the Dec 8 updates, a draft to challenge. Shield: Compliance checks here. Bolt: an overlap pops up here. See it: an example screen. Dashed: enters another journey. Green: added for this audience. Click any step to agree or challenge who decides.</span></div>`)}</div>
       <div class="abs" style="left:1328px;top:80px;width:400px">${region('jpanel', () => nodePanel(j, v))}
         <button class="btn lg block" style="margin-top:16px" data-act="saveVersion">Save</button></div>
+      <div class="abs" id="jtlWrap" style="left:36px;top:1210px;width:1692px">${region('jtl', () => timelineHTML(j, v))}</div>
     </div>`;
-  }
+  },
+  after(){ placeTimeline(); }
 };
 function flowSVG(j){
   const lines = FLOW.edges.map((e, i) => {
@@ -52,7 +54,7 @@ function flowNode(j, v, n){
   const nt = nodeText(j.id, n.id); const st = v.nodes[n.id].status; const m = NODE_META[n.id]; const w = who(m.raci);
   const on = v.selNode === n.id;
   return `<div class="abs node ${n.added ? 'added' : ''} ${on ? 'on' : ''}" data-act="selNode" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
-    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${st === 'notyet' ? '' : badge(st)}</div><b>${esc(nt.t)}</b>Decides: ${esc(w.decides)}</div>`;
+    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}</div><b>${esc(nt.t)}</b>Decides: ${esc(w.decides)}</div>`;
 }
 function popover(j, v, a){
   const o = (S.ov[S.aud] || {})[j.overlap]; const done = o && o.status;
@@ -73,6 +75,7 @@ function nodePanel(j, v){
     ${editing ? `<input class="in" style="margin-top:14px;font-size:18px;font-weight:700;color:#0B2E59" data-act-change="nodeText" data-f="t" value="${esc(nt.t)}"><textarea class="ta" style="margin-top:8px;min-height:70px" data-act-change="nodeText" data-f="d">${esc(nt.d)}</textarea><div class="small muted" style="margin-top:4px">Changes save to the ${esc(AL(S.aud))} version and mark the step Changed.</div>`
       : `<div style="font-size:22px;font-weight:700;color:#0B2E59;margin:14px 0 6px">${esc(nt.t)}</div><div style="font-size:15px;line-height:22px;color:#4B5563">${esc(nt.d)}</div>`}
     <div class="small muted" style="margin-top:6px">At the line: <b style="color:#0B2E59">${esc(m.line)}</b></div>
+    ${chPanel(j, v, id)}
     <div class="hr"></div>
     <div class="lbl">Who · proposed in the SteerCo RACI</div>
     <div class="small muted" style="margin:4px 0 12px">${rowLabel(m.raci)} · ${esc(rowDef(m.raci).t)}${e && e.state === 'challenged' ? ` · <b style="color:#7A4F00">your table: ${esc(e.decides)}</b>` : ''}</div>
@@ -118,15 +121,15 @@ PAGES.overlaps = {
         <div class="small muted" style="margin-top:6px">Answers save to the ${esc(AL(S.aud))} table. Switch audience in the top right.</div></div>
       <div>
         <div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#A3195B">OVERLAP · POPPED UP AT "${esc(o.at.toUpperCase())}" · ${o.journeys.map(x => esc(J(x).name.toUpperCase())).join(' MEETS ')}</div>
-        <h1 class="title">${esc(o.id === fromJ.overlap && pop ? pop : o.head)}</h1><div class="sub" style="margin-top:6px">${esc(o.sub)}</div>
+        <h1 class="title">Overlap ${o.id}: ${esc(tc(o.t))}</h1><div class="sub" style="margin-top:6px;font-size:16px;color:#0B2E59;font-weight:600">${esc(o.id === fromJ.overlap && pop ? pop : o.head)}</div><div class="sub" style="margin-top:4px">${esc(o.sub)}</div>
         ${region('week', () => weekView(o, ans))}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
           ${qCard('1. Which journey leads this week?', o.q1, ans.q1, 'q1')}${qCard('2. Which one team decides?', Q2, ans.q2, 'q2')}
           ${qCard('3. What does the person see this week?', o.q3, ans.q3, 'q3')}
           <div class="card"><div class="h3" style="font-size:15px;margin-bottom:12px">4. What rule settles it next time?</div><div class="chips">${Q4_TIER.map(x => `<span class="chip ${ans.tier === x ? 'on' : ''}" data-act="ovPick" data-q="tier" data-v="${esc(x)}">${x}</span>`).join('')}<span class="muted" style="align-self:center">·</span>${Q4_RULE.map(x => `<span class="chip ${ans.rule === x ? 'on' : ''}" data-act="ovPick" data-q="rule" data-v="${esc(x)}">${x}</span>`).join('')}</div>
             ${ans.tier && ans.rule ? `<div class="small" style="margin-top:10px;color:#0B2E59">Next time: a <b>${esc(ans.tier.toLowerCase())}</b> ${esc(ans.rule.toLowerCase())} rule settles it before anyone has to.</div>` : ''}</div>
-          <div class="card"><div class="h3" style="font-size:15px">Your lens</div><div style="font-size:14px;line-height:21px;color:#4B5563;margin:6px 0 10px">${esc(o.lens)}</div><textarea class="ta" style="min-height:60px" placeholder="Your table's answer, one line" data-act-change="ovNote">${esc(ans.note || '')}</textarea></div>
-          <div class="ainote"><div class="h3" style="font-size:15px;color:#0F4A43">✦ AI question</div><div style="font-size:14px;line-height:21px;margin:6px 0 10px">${esc(o.ai)}</div><div class="chips">${['Hold on its own', 'Suggest, a person approves', 'Not at this step'].map(x => `<span class="chip sm ${ans.ai === x ? 'on' : ''}" data-act="ovPick" data-q="ai" data-v="${esc(x)}">${x}</span>`).join('')}</div></div>
+          <div class="card"><div class="h3" style="font-size:15px">Your Lens</div><div style="font-size:14px;line-height:21px;color:#4B5563;margin:6px 0 10px">${esc(o.lens)}</div><textarea class="ta" style="min-height:60px" placeholder="Your table's answer, one line" data-act-change="ovNote">${esc(ans.note || '')}</textarea></div>
+          <div class="ainote"><div class="h3" style="font-size:15px;color:#0F4A43">✦ AI Question</div><div style="font-size:14px;line-height:21px;margin:6px 0 10px">${esc(o.ai)}</div><div class="chips">${['Hold on its own', 'Suggest, a person approves', 'Not at this step'].map(x => `<span class="chip sm ${ans.ai === x ? 'on' : ''}" data-act="ovPick" data-q="ai" data-v="${esc(x)}">${x}</span>`).join('')}</div></div>
         </div>
         <div class="row between" style="margin-top:22px;border-top:1px solid #D9DEE5;padding-top:18px"><span class="small muted" style="font-size:13px;max-width:520px">${esc(o.feeds)}</span>
           <div class="row"><button class="btn ghost lg" data-act="ovForum" data-id="${o.id}">${ans.status === 'forum' ? '✓ Sent to the forum' : 'Send to the forum'}</button><button class="btn lg" data-act="ovSave" data-id="${o.id}" ${ans.q1 && ans.q2 ? '' : 'disabled title="Answer questions 1 and 2 first"'}>Save and go back to the journey</button></div></div>
@@ -203,7 +206,7 @@ PAGES.compare = {
     return `<div class="hdr"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span>
       <span style="background:#C77B00;color:#fff;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px">Facilitator view</span><span style="color:#DCE6F2;font-size:14px">All sessions · ${allJourneys().length} journeys</span>
       <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audiences reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
-      <div class="wrap"><h1 class="title" style="margin:0">Where tables split is the decision-rights conversation, and the forum rules or parks each split</h1>
+      <div class="wrap"><h1 class="title" style="margin:0">Compare Table Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Where tables split is the decision-rights conversation. The forum rules on or parks each split.</div>
       <div class="sub" style="margin-top:6px">Live from every table's saved answers. Rows the tables agree on drop out of the conversation. Splits go to the leadership forum. Click a row to rule on it.</div>
       <table class="tbl" style="margin-top:18px"><thead><tr><th style="width:26%">Decision</th><th>Proposed</th>${AUDS.map(a => `<th>${esc(AL(a))}</th>`).join('')}<th>Status</th></tr></thead><tbody>
         ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer overlaps, the rows appear here.</td></tr>`}</tbody></table>
@@ -214,7 +217,7 @@ PAGES.compare = {
           ${draft.mode === 'rule' && sel.kind === 'ov' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
           <textarea class="ta" style="min-height:60px;background:#F4F6F9" placeholder='Ruling, one line: "Sales follow-up leads after a sales touch. The welcome still sends." Rule: journey priority. Held by: [one team].' data-act-change="fText">${esc(draft.text)}</textarea>
           <div class="row" style="margin-top:12px"><button class="btn lg" data-act="fSave" ${draft.mode === 'rule' && sel.kind === 'raci' && !draft.decides ? 'disabled' : ''}>Save ruling</button>${S.forum[sel.key] && S.forum[sel.key].mode !== 'sent' ? `<button class="btn ghost lg" data-act="fClear">Reopen</button>` : ''}<span class="small muted">${draft.mode === 'park' ? 'Parked rulings go to the Day 2 leadership readout.' : draft.mode === 'rule' && sel.kind === 'raci' ? 'The ruling rewrites the RACI row for every audience.' : ''}</span></div></div>` : '<div></div>'}
-        <div class="card"><div class="h3">Why tables challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
+        <div class="card"><div class="h3">Why Tables Challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
           <div class="small muted" style="margin-top:8px">Decision-right challenges go to the RACI. Skills and capacity go to Sprint 5.</div></div></div></div>`;
   }
 };
@@ -228,3 +231,66 @@ ACT.fSave = () => { const d = S.forumDraft; const rows = compareRows(); const r 
   record({screen:'Facilitator compare', aud:'All', what:r.t, choice: d.mode === 'rule' ? 'Forum ruling' + (d.decides ? ': ' + d.decides : '') + (d.text ? ' · ' + d.text : '') : d.mode === 'park' ? 'Parked for Day 2 leadership' : 'Needs data first', type: r.kind === 'raci' ? 'Forum · RACI' : 'Forum · overlap', by:'Forum ruling', row: r.kind === 'raci' ? d.key : ''});
   S.forumDraft = null; save(); toast('Ruling saved'); rerender(); };
 ACT.fClear = () => { const d = S.forumDraft; delete S.forum[d.key]; S.forumDraft = null; save(); toast('Reopened'); rerender(); };
+
+/* ---------- channels, timing and the always-on timeline ---------- */
+function stepCh(jid, nid){
+  const base = (STEP_CH[jid] || {})[nid] || STEP_CH_DEFAULT[nid]; const o = (jv(jid).nodes[nid] || {});
+  const col = o.col || base.col;
+  return {ch: o.ch || base.ch, col, tac: o.tac || base.tac, when: o.col ? (col[0] === col[1] ? TIMES[col[0]] : TIMES[col[0]] + ' to ' + TIMES[col[1]]) : base.when, changed: !!(o.ch || o.col || o.tac)};
+}
+const chDef = k => CHANNELS.find(c => c.k === k) || {k, ic:'spark', lane:'Web'};
+function chIcons(jid, nid){
+  const c = stepCh(jid, nid);
+  return `<span class="chs" title="${esc(c.ch.join(' · '))}">${c.ch.map(k => ic(chDef(k).ic, 11)).join('')}</span>`;
+}
+function chPanel(j, v, id){
+  const c = stepCh(j.id, id);
+  return `<div class="chbox"><div class="row between"><div class="lbl">How It Reaches People</div><span class="tacpill" style="background:${TACTICS[c.tac] || '#5B6472'}">${esc(c.tac)}</span></div>
+    <div class="chips" style="margin-top:8px;gap:6px">${CHANNELS.map(x => `<span class="chip sm round ${c.ch.includes(x.k) ? 'on' : ''}" data-act="nodeCh" data-k="${esc(x.k)}">${ic(x.ic, 12)} ${esc(x.k)}</span>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><span class="lbl" style="margin-right:2px">When</span>${TIMES.map((t, i) => `<span class="chip sm ${i >= c.col[0] && i <= c.col[1] ? 'on' : ''}" data-act="nodeWhen" data-i="${i}">${t}</span>`).join('')}</div>
+    <div class="small" style="margin-top:6px;color:#4B5563">${esc(c.when)}. Click a time to move it, shift-click to stretch it.</div>
+    <div class="row" style="gap:8px;margin-top:8px"><span class="lbl">Tactic</span><select class="sel" style="width:auto;padding:4px 8px;font-size:12px" data-act-change="nodeTac">${Object.keys(TACTICS).map(t => `<option ${t === c.tac ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>`;
+}
+function chChanged(v){ const n = v.nodes[v.selNode]; if (n.status !== 'challenged') n.status = 'changed'; save(); jRefresh(); }
+ACT.nodeCh = t => { const v = curV(); const n = v.nodes[v.selNode]; const c = stepCh(S.cur, v.selNode); const k = t.dataset.k;
+  const ch = c.ch.includes(k) ? c.ch.filter(x => x !== k) : [...c.ch, k]; if (!ch.length) { toast('Keep at least one channel'); return; } n.ch = ch; chChanged(v); };
+ACT.nodeWhen = (t, e) => { const v = curV(); const n = v.nodes[v.selNode]; const c = stepCh(S.cur, v.selNode); const i = +t.dataset.i;
+  n.col = e && e.shiftKey ? [Math.min(c.col[0], i), Math.max(c.col[1], i)] : [i, i]; chChanged(v); };
+ACT.nodeTac = t => { const v = curV(); v.nodes[v.selNode].tac = t.value; chChanged(v); };
+
+const SIM = {on:false, col:-1, timer:null};
+function timelineHTML(j, v){
+  const steps = FLOW.order.map(id => Object.assign({id, t: nodeText(j.id, id).t}, stepCh(j.id, id)));
+  const lanes = LANES.filter(l => steps.some(s => s.ch.some(k => chDef(k).lane === l)));
+  const colW = 100 / TIMES.length;
+  const firing = SIM.col >= 0 ? steps.filter(s => SIM.col >= s.col[0] && SIM.col <= s.col[1]) : [];
+  return `<div class="card" style="padding:20px 22px">
+    <div class="row between" style="align-items:flex-start;gap:20px"><div><div class="h3" style="font-size:20px">Always-On Timeline by Channel</div>
+      <div class="small muted" style="font-size:14px;margin-top:4px">The journey never stops: someone new can enter any day. This is what one person gets from the day they enter, by channel. Click a step to open it.</div></div>
+      <div class="row" style="gap:10px;flex:none"><button class="btn ${SIM.on ? '' : 'ghost'}" data-act="simPlay">${SIM.on ? '❚❚ Pause' : '▶ Follow One Person'}</button>${SIM.col >= 0 ? '<button class="btn ghost" data-act="simReset">Reset</button>' : ''}</div></div>
+    <div style="display:flex;gap:10px;margin-top:14px;font-size:13px;align-items:center;flex-wrap:wrap">
+      <span class="tlend tl-in">Enters when: <b>${esc(v.enters || j.enters || '')}</b></span><span class="tlend tl-out">Leaves when: <b>${esc(v.leaves || j.leaves || '')}</b></span>
+      <span class="small muted" style="margin-left:auto;white-space:nowrap">${Object.entries(TACTICS).map(([k, c]) => `<span class="tacdot" style="background:${c}"></span>${k}`).join(' &nbsp; ')}</span></div>
+    <div class="tl" style="margin-top:12px">
+      <div class="tl-head"><div class="tl-lane"></div><div class="tl-cols">${TIMES.map((t, i) => `<div class="${SIM.col === i ? 'now' : ''}">${t}</div>`).join('')}</div></div>
+      ${lanes.map(l => { const ls = steps.filter(s => s.ch.some(k => chDef(k).lane === l)); const deep = Math.max(0, ...ls.map((s, k) => ls.filter((o, oi) => oi < k && !(o.col[1] < s.col[0] || o.col[0] > s.col[1])).length));
+        return `<div class="tl-row" style="min-height:${Math.max(66, 38 + deep * 30)}px"><div class="tl-lane">${esc(l)}</div><div class="tl-cols tl-track">${TIMES.map((t, i) => `<div class="${SIM.col === i ? 'now' : ''}"></div>`).join('')}
+        ${steps.filter(s => s.ch.some(k => chDef(k).lane === l)).map((s, k, arr) => { const lc = s.ch.filter(x => chDef(x).lane === l);
+          const fire = firing.includes(s); const sel = v.selNode === s.id; const stack = arr.filter((o, oi) => oi < k && !(o.col[1] < s.col[0] || o.col[0] > s.col[1])).length;
+          return `<div class="tl-step ${fire ? 'fire' : ''} ${sel ? 'sel' : ''}" data-act="selNode" data-n="${s.id}" title="${esc(s.t + ' · ' + s.when)}" style="left:calc(${s.col[0] * colW}% + 4px);width:calc(${(s.col[1] - s.col[0] + 1) * colW}% - 8px);top:${4 + stack * 30}px;border-left-color:${TACTICS[s.tac] || '#5B6472'}">${lc.map(x => ic(chDef(x).ic, 11)).join('')} ${esc(s.t)}</div>`; }).join('')}</div></div>`; }).join('')}
+    </div>
+    <div class="simcap">${SIM.col >= 0 ? `<b>${TIMES[SIM.col]}:</b> ${firing.length ? firing.map(s => `${esc(s.t)} <span class="muted">(${esc(s.ch.join(', '))})</span>`).join(' · ') : 'Nothing goes out. The person is between touches.'}` : 'Press <b>Follow One Person</b> to step through what one person gets, from the day they enter.'}</div>
+  </div>`;
+}
+function simStep(){ SIM.col++; if (SIM.col >= TIMES.length) { SIM.col = TIMES.length - 1; simStop(); } refresh('jtl'); }
+function simStop(){ SIM.on = false; clearInterval(SIM.timer); refresh('jtl'); }
+ACT.simPlay = () => { if (SIM.on) { simStop(); return; } SIM.on = true; if (SIM.col >= TIMES.length - 1) SIM.col = -1; simStep(); SIM.timer = setInterval(() => { if (R.name !== 'journey') { simStop(); return; } simStep(); }, 1400); refresh('jtl'); };
+ACT.simReset = () => { SIM.on = false; clearInterval(SIM.timer); SIM.col = -1; refresh('jtl'); };
+
+/* The step panel grows with its content: keep the timeline below it and the canvas tall enough. */
+function placeTimeline(){
+  const jc = $('.jc'), w = $('#jtlWrap'), pnl = $('[data-region="jpanel"]'); if (!jc || !w || !pnl) return;
+  const panelBottom = pnl.parentElement.offsetTop + pnl.parentElement.offsetHeight;
+  const top = Math.max(1130, panelBottom + 28); w.style.top = top + 'px';
+  jc.style.minHeight = (top + w.offsetHeight + 40) + 'px'; fit();
+}

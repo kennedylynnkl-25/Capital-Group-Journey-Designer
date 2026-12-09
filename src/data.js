@@ -90,12 +90,12 @@ const TIERS = [
 
 /* Set-up steps (same six for every journey) */
 const SETUP_STEPS = [
-  {n:1, t:'Define the brief', complete:['Goal and KPI','Big idea and key messages','Channels and assets'], rows:['r1-1','r1-3','r1-4'], primary:'r1-1', agent:'briefing', label:'RACI 1 rows 1.1–1.4'},
-  {n:2, t:'Define the audience', complete:['Who enters, and the signal','Who leaves, and when','Who is kept out'], rows:['r1-2','r1-8'], primary:'r1-2', agent:'audience1', label:'Rows 1.2, 1.8'},
-  {n:3, t:'Set the rules', complete:['Priority against other journeys','Contact cap per channel','Suppressions'], rows:['r1-6','r1-7'], primary:'r1-7', agent:'audience2', label:'Rows 1.6–1.7'},
-  {n:4, t:'Content and approvals', complete:['Assets to write or reuse','Approved modules to use','Disclosures and review'], rows:['r1-9','r1-10','r1-11'], primary:'r1-9', agent:'compliance', check:'Compliance check', label:'Rows 1.9–1.11'},
-  {n:5, t:'Data, build and test', complete:['Consent and data needed','Build in AEP and AJO','Test plan and sign-off'], rows:['r1-5','r1-12','r1-13','r1-14'], primary:'r1-13', agent:'check', check:'Consent check', see:'SeeBuild', label:'Rows 1.5, 1.12–1.14'},
-  {n:6, t:'Measures, Sales and go-live', complete:['KPIs and targets','Sales alert threshold','Go-live check'], rows:['r1-15','r1-16','r1-17','r1-18'], primary:'r1-16', agent:'signals', see:'SeeScorecard', label:'Rows 1.15–1.18'}
+  {n:1, t:'Define the Brief', complete:['Goal and KPI','Big idea and key messages','Channels and assets'], rows:['r1-1','r1-3','r1-4'], primary:'r1-1', agent:'briefing', label:'RACI 1 rows 1.1–1.4'},
+  {n:2, t:'Define the Audience', complete:['Who enters, and the signal','Who leaves, and when','Who is kept out'], rows:['r1-2','r1-8'], primary:'r1-2', agent:'audience1', label:'Rows 1.2, 1.8'},
+  {n:3, t:'Set the Rules', complete:['Priority against other journeys','Contact cap per channel','Suppressions'], rows:['r1-6','r1-7'], primary:'r1-7', agent:'audience2', label:'Rows 1.6–1.7'},
+  {n:4, t:'Content and Approvals', complete:['Assets to write or reuse','Approved modules to use','Disclosures and review'], rows:['r1-9','r1-10','r1-11'], primary:'r1-9', agent:'compliance', check:'Compliance check', label:'Rows 1.9–1.11'},
+  {n:5, t:'Data, Build and Test', complete:['Consent and data needed','Build in AEP and AJO','Test plan and sign-off'], rows:['r1-5','r1-12','r1-13','r1-14'], primary:'r1-13', agent:'check', check:'Consent check', see:'SeeBuild', label:'Rows 1.5, 1.12–1.14'},
+  {n:6, t:'Measures, Sales and Go-Live', complete:['KPIs and targets','Sales alert threshold','Go-live check'], rows:['r1-15','r1-16','r1-17','r1-18'], primary:'r1-16', agent:'signals', see:'SeeScorecard', label:'Rows 1.15–1.18'}
 ];
 const BUILD_STAGES = ['Consent','AEP profile','AJO journey','Test','Go-live'];
 const ASSET_STATES = ['To write','In review','Approved module'];
@@ -143,13 +143,69 @@ const NODE_META = {
   n6:{tag:'LEARN', raci:'r1-16', also:'r2-8', agent:'signals', line:'Measures · Learning'}
 };
 
+/* Channels, timing and tactic type for each step. Based on CG's journey frameworks:
+   an entry trigger, then Day 0 to Week 4 by channel, with CG's tactic types. */
+const CHANNELS = [
+  {k:'Web', ic:'globe', lane:'Web'},
+  {k:'Search (SEO/SEM)', ic:'search', lane:'Web'},
+  {k:'CI Pro', ic:'user', lane:'Web'},
+  {k:'Email', ic:'mail', lane:'Email'},
+  {k:'Paid social', ic:'megaphone', lane:'Paid and Social'},
+  {k:'LinkedIn', ic:'share', lane:'Paid and Social'},
+  {k:'Event or webinar', ic:'calendar', lane:'Events'},
+  {k:'Salesforce alert', ic:'bell', lane:'Sales'},
+  {k:'Sales call or meeting', ic:'phone', lane:'Sales'},
+  {k:'Reporting (CJA)', ic:'gauge', lane:'Measurement'}
+];
+const LANES = ['Web', 'Email', 'Paid and Social', 'Events', 'Sales', 'Measurement'];
+const TIMES = ['Day 0', 'Week 1', 'Week 2', 'Week 3', 'Week 4+', 'Ongoing'];
+const TACTICS = {'Experience':'#3FA7A0', 'Owned (Organic)':'#2B5797', 'Paid':'#6B2453', 'Re-Market':'#4A90D9', 'Re-Target':'#8E8E8E', 'SEO/SEM':'#2E7D6B', 'Sales':'#A3195B', 'Measure':'#5B6472'};
+const STEP_CH_DEFAULT = {
+  n1:{ch:['Web','Paid social'], col:[0,0], when:'Any day: the way in', tac:'Owned (Organic)'},
+  n2:{ch:['Web'], col:[0,0], when:'Day 0', tac:'Owned (Organic)'},
+  n3:{ch:['Email'], col:[0,1], when:'Day 0 to Week 1', tac:'Owned (Organic)'},
+  n7:{ch:['Email'], col:[1,1], when:'Week 1', tac:'Owned (Organic)'},
+  n4:{ch:['Email','Web'], col:[2,3], when:'Weeks 2 and 3', tac:'Re-Market'},
+  n5:{ch:['Salesforce alert'], col:[4,4], when:'When the threshold is reached', tac:'Sales'},
+  n6:{ch:['Reporting (CJA)'], col:[5,5], when:'Monthly, against a holdout', tac:'Measure'}
+};
+const STEP_CH = {
+  u2k:{
+    n1:{ch:['Web','Search (SEO/SEM)','Paid social'], col:[0,0], when:'Any day someone reads the outlook', tac:'Owned (Organic)'},
+    n2:{ch:['Web','CI Pro'], col:[0,0], when:'Day 0: registers for CI Pro', tac:'Owned (Organic)'},
+    n3:{ch:['Email','CI Pro'], col:[0,1], when:'Day 0 welcome, orientation in Week 1', tac:'Owned (Organic)'},
+    n7:{ch:['Email'], col:[1,1], when:'Week 1', tac:'Owned (Organic)'},
+    n4:{ch:['Email','Web','Paid social'], col:[2,4], when:'One email a week, Weeks 2 to 4', tac:'Re-Market'},
+    n5:{ch:['Salesforce alert','Sales call or meeting'], col:[4,4], when:'When engagement reaches the agreed level', tac:'Sales'},
+    n6:{ch:['Reporting (CJA)'], col:[5,5], when:'Monthly, against a holdout', tac:'Measure'}
+  },
+  event:{
+    n1:{ch:['Email','Web','LinkedIn'], col:[0,0], when:'Any day an event opens for registration', tac:'Owned (Organic)'},
+    n2:{ch:['Event or webinar'], col:[0,0], when:'Event day: attendance lands from Cvent', tac:'Experience'},
+    n3:{ch:['Email'], col:[1,1], when:'Thank-you within a day, recording in Week 1', tac:'Owned (Organic)'},
+    n7:{ch:['Email'], col:[1,1], when:'Week 1', tac:'Owned (Organic)'},
+    n4:{ch:['Email','Web'], col:[2,3], when:'Weeks 2 and 3', tac:'Re-Market'},
+    n5:{ch:['Salesforce alert'], col:[1,1], when:'Within two days of the event', tac:'Sales'},
+    n6:{ch:['Reporting (CJA)'], col:[5,5], when:'After each event, and quarterly', tac:'Measure'}
+  },
+  sales:{
+    n1:{ch:['Sales call or meeting'], col:[0,0], when:'Any day a meeting is logged', tac:'Sales'},
+    n2:{ch:['Salesforce alert'], col:[0,0], when:'Day 0: the meeting is logged in Salesforce', tac:'Sales'},
+    n3:{ch:['Email'], col:[0,1], when:'Recap within two days', tac:'Owned (Organic)'},
+    n7:{ch:['Email'], col:[1,1], when:'Week 1', tac:'Owned (Organic)'},
+    n4:{ch:['Email','Web','LinkedIn'], col:[2,4], when:'Weekly until the next step is booked', tac:'Re-Target'},
+    n5:{ch:['Salesforce alert'], col:[5,5], when:'Weekly digest to the Sales contact', tac:'Sales'},
+    n6:{ch:['Reporting (CJA)'], col:[5,5], when:'Monthly: next step booked, won and lost', tac:'Measure'}
+  }
+};
+
 /* The worked journeys */
 const JOURNEYS = {
   u2k: {
-    id:'u2k', num:1, session:1, name:'Unknown to known', badge:'Reach', icon:'users', kind:'Pull',
+    id:'u2k', num:1, session:1, name:'Unknown to Known', badge:'Reach', icon:'users', kind:'Pull',
     blurb:'People engage with content, register to become known (for example, for CI Pro), and move into a follow-up nurture. Sales is alerted once engagement reaches a set level.',
     tests:['What changes once AEP runs it','How rules handle audience overlap'],
-    example:'Example: market outlook and CI Pro', briefTitle:'Unknown to known: market outlook to CI Pro',
+    example:'Example: market outlook and CI Pro', briefTitle:'Unknown to Known: market outlook to CI Pro',
     kpis:['Time from brief to live','Reach: identified people','Unknown to known, time to qualification','Entries, how fast we notice a signal','Progression, filtered engagement, meetings booked','Lift against a holdout, conversion'],
     diamonds:['Registers for CI Pro?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 2'}, overlap:2,
@@ -185,10 +241,10 @@ const JOURNEYS = {
     creative:[['Web promo','Register to keep your outlook current','Register for CI Pro'],['Welcome email','You are in, here is what is next','Explore CI Pro'],['Nurture emails (3)','What it means for client conversations','Book a meeting']]
   },
   event: {
-    id:'event', num:2, session:2, name:'Event follow-up', badge:'Consistency', icon:'building', kind:'Pull',
+    id:'event', num:2, session:2, name:'Event Follow-Up', badge:'Consistency', icon:'building', kind:'Pull',
     blurb:'One always-on journey that every event plugs into. Registering or attending is the way in, then months of follow-up alongside Sales. The Global Investment Summit is one campaign burst inside it.',
     tests:['Any event feeding one follow-up journey','A campaign burst inside always-on'],
-    example:'Example: Global Investment Summit', briefTitle:'Event follow-up: Global Investment Summit',
+    example:'Example: Global Investment Summit', briefTitle:'Event Follow-Up: Global Investment Summit',
     kpis:['Time from brief to live','Invited and registered','Registered to attended','Time to first follow-up','Engagement after the event, meetings booked',"Attendee to meeting, next year's invite list"],
     diamonds:['Attended or watched?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 3'}, overlap:3,
@@ -224,10 +280,10 @@ const JOURNEYS = {
     creative:[['Thank-you note','Thanks for joining us','Watch the recording'],['Session recap','The three ideas worth keeping','Read the recap'],['Topic nurture (2)','More on what you came for','Book a meeting']]
   },
   sales: {
-    id:'sales', num:3, session:3, name:'Sales follow-up', badge:'Sales-ready', icon:'calendar', kind:'Pull',
+    id:'sales', num:3, session:3, name:'Sales Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Pull',
     blurb:'After a sales touch, marketing follows up with relevant content, and results flow back to Sales.',
     tests:['How Marketing supports a sales conversation','Results flowing back to Sales'],
-    example:'Example: after a meeting with a Sales contact', briefTitle:'Sales follow-up: after a meeting',
+    example:'Example: after a meeting with a Sales contact', briefTitle:'Sales Follow-Up: after a meeting',
     kpis:['Time from brief to live','Meetings logged','Time from meeting to log','Time to first follow-up','Content engaged, next step booked','Won and lost returned to Sales'],
     diamonds:['Meeting logged in Salesforce?','Next step booked?'], reached:'Booked', tacticIf:'if in J1',
     tactic:{t:'Also in Unknown to known?', s:'Pops up as overlap 5'}, overlap:5,

@@ -27,9 +27,26 @@ const ICON = {
   bookmark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>', lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/>', target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   gauge:'<path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>', download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>', mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+  megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>', share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>', phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', check:'<path d="M20 6 9 17l-5-5"/>'
 };
 const ic = (n, s = 14) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ''}</svg>`;
+
+/* Title case for titles: main words capitalized, short joining words lower case unless first,
+   words that already have capitals (CI Pro, SRG, AEP) left as they are. */
+const SMALL_WORDS = new Set(['a','an','the','and','or','but','for','nor','on','at','to','by','of','in','with','as','vs','per','from','into']);
+function tc(s){
+  return String(s == null ? '' : s).split(/(\s+)/).map((w, i, arr) => {
+    if (/^\s+$/.test(w) || !w) return w;
+    const first = i === 0 || /[:·—]$/.test((arr[i - 2] || ''));
+    if (/[A-Z]/.test(w.slice(1)) || /^[A-Z0-9]/.test(w) && w === w.toUpperCase()) return w;
+    if (!first && SMALL_WORDS.has(w.toLowerCase())) return w.toLowerCase();
+    return w.split('-').map(p => p ? p[0].toUpperCase() + p.slice(1) : p).join('-');
+  }).join('');
+}
 
 /* ---------- journeys ---------- */
 const allJourneys = () => [...Object.values(JOURNEYS), ...Object.values(S.custom || {})];
@@ -54,7 +71,7 @@ function nodeText(jid, nid, aud){
   const base = (j.nodes || {})[nid] || {};
   const t = v.nodes[nid].t || a[nid] || base.t || '';
   const d = v.nodes[nid].d || a[nid + 'd'] || base.d || '';
-  return {t, d, kind: base.kind || 'Push', tag: base.tag || NODE_META[nid].tag};
+  return {t: tc(t), d, kind: base.kind || 'Push', tag: base.tag || NODE_META[nid].tag};
 }
 
 /* ---------- brief ---------- */
