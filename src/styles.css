@@ -309,3 +309,17 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .ovchip svg{stroke:#fff}
 .ovchip.done{background:#1D6B4F}
 .ovnote{margin-top:14px;border:1.5px solid #A3195B;background:#FDF5F9;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+
+/* Set it up: question cards */
+.qhint{background:#F4F6F9;border-bottom:1px solid #E5E9EF;padding:10px 18px;font-size:13px;color:#4B5563}
+.qcard{border:1px solid #E5E9EF;border-radius:12px;padding:16px 18px;margin:10px 0;background:#fff}
+.qcard.ok{border-color:#9BD3B7;background:#F7FCF9}
+.qcard.ed{border-color:#C9A0E0;background:#FBF7FD}
+.qnum{flex:0 0 28px;height:28px;border-radius:50%;background:#0B2E59;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.qq{font-size:17px;font-weight:700;color:#0B2E59;line-height:24px}
+.qans{font-size:15px;line-height:23px;color:#1F2937;margin-top:6px}
+.qopen{margin-top:8px;font-size:13px;line-height:19px;background:#FDF1D8;color:#6B4500;border-radius:8px;padding:7px 10px}
+.qtbc{display:inline-block;font-size:11px;font-weight:700;color:#7A4F00;background:#FDF1D8;border-radius:4px;padding:0 6px;margin:0 2px;line-height:17px;vertical-align:1px}
+.qwho{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:10px;font-size:12px}
+.qlbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5B6472;margin-right:2px}
+.qfoot{padding:14px 18px 18px;border-top:1px solid #E5E9EF;background:#FBFCFD}

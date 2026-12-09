@@ -69,7 +69,7 @@ PAGES.decided = {
 /* What we heard: the latest answer per table, grouped into plain themes. */
 const HEARD = [
   {key:'agree', t:'Where Tables Agreed', d:'Owners the tables accepted as proposed.', c:'#1D6B4F', m: d => /^(RACI agree|Set-up step)$/.test(d.type)},
-  {key:'challenge', t:'Where Tables Pushed Back', d:'Owners a table wants changed, and why.', c:'#C77B00', m: d => d.type === 'RACI challenge'},
+  {key:'challenge', t:'Where Tables Pushed Back', d:'Answers and owners a table changed, and why.', c:'#C77B00', m: d => /^(RACI challenge|Set-up edit)$/.test(d.type)},
   {key:'forum', t:'Forum Rulings', d:'What the facilitator settled for every table.', c:'#0A63B0', m: d => /^Forum/.test(d.type || '')},
   {key:'overlap', t:'Where Journeys Overlap', d:'Who leads when one person is in two journeys.', c:'#7A3FA0', m: d => d.type === 'Overlap'},
   {key:'journey', t:'Journeys, Versions and Briefs', d:'What each table saved for its audience.', c:'#0B2E59', m: d => /^(Journey version|Audience version|Brief saved|Set-up saved|Journey created)$/.test(d.type)},
@@ -364,7 +364,7 @@ PAGES.create = {
   render(){
     const d = draft();
     return header('setup') + `<div class="wrap" style="max-width:1100px;margin:0 auto">
-      <div class="eyebrow">Set it up · your own journey</div><h1 class="title">New Journey</h1><div class="sub" style="margin-top:4px">Deciders start from RACI 1 (SteerCo 2 with the Dec 8 updates). Change one and it is saved as a challenge.</div>
+      <div class="eyebrow">Set it up · your own journey</div><h1 class="title">New Journey</h1>
       <div class="card row" style="margin-top:18px;gap:16px;flex-wrap:wrap"><div class="field" style="flex:1;min-width:300px"><label>Journey name</label><input class="in" data-bind="create||name" data-live="cfoot" placeholder="For example: New plan sponsor onboarding" value="${esc(d.name)}"></div>
         <div class="field"><label>Kind of journey</label><div class="chips">${['Pull', 'Push', 'Individualized (later)'].map(k => `<span class="chip ${d.kind === k ? 'on' : ''}" data-act="cPick" data-k="kind" data-v="${k}">${k}</span>`).join('')}</div></div>
         <div class="field"><label>Start from a worked journey</label><select class="sel" data-act-change="cFrom"><option value="">Start empty</option>${Object.values(JOURNEYS).map(j => `<option value="${j.id}">${esc(j.name)}</option>`).join('')}</select></div></div>

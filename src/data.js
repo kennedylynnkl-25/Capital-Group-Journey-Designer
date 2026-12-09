@@ -407,3 +407,99 @@ function seedState(){
   AUDS.forEach(a=>{S.raci[a]={}; S.ov[a]={}});
   return S;
 }
+
+/* =================== SET IT UP: QUESTIONS =================== */
+/* Every answer, decider and informer is a proposal for the room to edit.
+   Step 2 uses the audience definitions. Steps 3 to 6 are Alpha proposals based on RACI 1. Step 1 is the brief. */
+const STEP_Q_META = {
+  2: {intro:'Four questions define who this journey is for.', ai:['Audience agent', 'Flags people already in another live journey and proposes who to add or hold. A person approves who enters.'], comp:'Exclusions that rest on regulation are confirmed with Legal and Compliance.', src:'RACI 1 rows 2 and 8'},
+  3: {intro:'Four questions settle how this journey behaves next to every other journey.', ai:['Audience agent', 'Flags over-contact and clashes with other journeys before a send goes out. A person decides what changes.'], comp:'Which messages always send is confirmed with Legal and Compliance.', src:'RACI 1 rows 6, 7 and 8'},
+  4: {intro:'Four questions settle what content the journey needs and how it gets approved.', ai:['Content agent and Compliance agent', 'The content agent suggests reuse and versions. The compliance agent checks drafts against disclosures before Compliance reviews them.'], comp:'Compliance and Legal approve content and disclosures. Approval is never removed.', src:'RACI 1 rows 9, 10 and 11'},
+  5: {intro:'Four questions settle the data, the build and what must pass before go-live.', ai:['Journey check agent', 'Checks consent, suppression, rules and links before go-live, and lists anything missing.'], comp:'Consent and data use are confirmed with Legal and Compliance and EDO.', src:'RACI 1 rows 5, 12, 13 and 14'},
+  6: {intro:'Four questions settle how we know it works, when Sales steps in, and who says go.', ai:['Signals agent', 'Watches the scorecard once live and raises what needs a decision, with the evidence.'], comp:'Go-live needs Compliance sign-off on content and consent.', src:'RACI 1 rows 15 to 18'}
+};
+// [question, proposed answer, open point, who decides, who informs]
+const STEP_Q = {
+  u2k: {
+    2: [
+      ['Who is it for?', "US financial advisors who engage with CG's market outlook. That covers unknown web and paid-social visitors, where the goal is to make them known, and known advisors already in CRM, where the goal is consistent engagement. Segments to name in the brief: RIAs, wirehouse and broker-dealer advisors, and retirement plan advisors.", 'Alpha proposes these segments. CG confirms which are in scope.', 'Advisor audience team', 'I&A, Sales'],
+      ['Who is kept out, or sent elsewhere?', 'Institutional consultants and plan sponsors who register for CI Pro go to the institutional orientation (scenario 1). PCS contacts go wherever PCS decides. End investors are never targeted.', '', 'Advisor audience team', 'Institutional audience team, PCS, Compliance and Legal'],
+      ['Where do we find them?', 'Web and social behavior for unknown visitors. CI Pro registration for newly known advisors. CRM for existing ones.', '', 'Advisor audience team', 'TMT / MarTech, EDO'],
+      ['When do they enter and leave?', 'Enter: reads or downloads outlook content. Leave: finishes the nurture, opts out, or gets a Sales alert and moves to the sales-led journey.', '', 'Advisor audience team', 'Sales, MAP Ops']],
+    3: [
+      ['Which journey wins when someone qualifies for two?', 'A live product launch comes first. After a logged sales touch, the sales-led journey leads. This journey runs whenever neither applies.', '', 'Advisor audience team', 'MAP Ops, Marketing Enablement'],
+      ['How many messages can one person get?', 'One marketing email a week across all journeys, set as a global rule [to confirm].', 'If every audience needs the same cap, it is a global rule and Marketing leadership decides.', 'Marketing leadership', 'MAP Ops, TMT / MarTech, Audience teams'],
+      ['Who is held back?', 'Anyone who opted out, anyone in the sales-led journey for 30 days after a touch [to confirm], and PCS contacts.', '', 'Advisor audience team', 'Sales, EDO'],
+      ['Which messages always send?', 'The CI Pro registration confirmation and welcome send outside the cap. Consent still applies.', '', 'Compliance and Legal', 'MAP Ops, Advisor audience team']],
+    4: [
+      ['What does each stage need?', 'The quarterly outlook and a five-minute summary to draw people in. A registration prompt. Three nurture emails on what the outlook means for client conversations. A model-fit one-pager.', '', 'Content teams', 'Advisor audience team, Sales'],
+      ['What do we reuse, and what is new?', 'Reuse the outlook modules each quarter. The registration prompt and nurture emails are new, built from pre-approved modules where possible.', '', 'Advisor audience team', 'Content teams'],
+      ['Who approves, and how fast?', 'New pieces get a full review. Pre-approved modules are reviewed once and reused. Target turnaround [to define].', '', 'Compliance and Legal', 'MAP Ops, Content teams'],
+      ['Do we need versions by segment?', 'One version for RIAs, one for wirehouse and broker-dealer advisors, one for retirement plan advisors [to confirm].', 'Alpha would start with one version and add segments once the data shows a gap.', 'Advisor audience team', 'Content teams, I&A']],
+    5: [
+      ['What data and consent do we need?', 'Web and social behavior in AEP for unknown visitors. CI Pro registration linked to the profile. CRM for known advisors. Consent captured once at registration.', '', 'Advisor audience team', 'TMT / MarTech, EDO, I&A'],
+      ['Where is it built, and in which channels?', 'Built in AJO. Email and web first. Paid social later.', '', 'Advisor audience team', 'TMT / MarTech, Marketing Enablement'],
+      ['How fast does a signal reach the journey?', 'Email and web behavior arrives in near real time. Profile attributes update nightly.', '', 'TMT / MarTech', 'EDO, Advisor audience team'],
+      ['What must pass before go-live?', 'Consent, suppression, rules and links tested. A holdout group set up for measurement.', '', 'Advisor audience team', 'TMT / MarTech, Compliance and Legal']],
+    6: [
+      ['What does success look like?', 'Unknown-to-known rate, reach, consistent engagement and meetings booked. Lift against a holdout. Targets set with I&A.', '', 'Advisor audience team', 'I&A, TMT / MarTech, Marketing Enablement'],
+      ['When does Sales get the lead, and what do they get?', 'At a set engagement level. The wholesaler gets a short summary of what the advisor read, in Salesforce.', 'What engagement level triggers the alert is still open.', 'Advisor audience team', 'Sales, I&A'],
+      ['Which AI agents are switched on?', 'Briefing, audience, content and sales signal agents, each at its set level. A person approves anything client-facing.', '', 'Marketing leadership', 'Advisor audience team, TMT / MarTech, Compliance and Legal'],
+      ['Who says go?', 'The audience team approves go-live once the journey check passes and Compliance has signed off.', '', 'Advisor audience team', 'MAP Ops, TMT / MarTech']]
+  },
+  event: {
+    2: [
+      ['Who is it for?', 'Top plan sponsors and their investment consultants, both clients and prospects, from NACG and EACG coverage. A small named invite list built jointly by the Institutional audience team and Institutional Sales.', '', 'Institutional audience team', 'Institutional Sales'],
+      ['Who is kept out, or sent elsewhere?', 'Advisors, and SRG firm contacts, unless CG decides otherwise (scenario 3). Accounts in an active RFP are held back if Sales asks.', '', 'Institutional audience team', 'Institutional Sales, Advisor and SRG audience teams, Compliance and Legal'],
+      ['Where do we find them?', 'The named list from Sales and the audience team. There is no open self-registration.', '', 'Institutional audience team', 'Institutional Sales'],
+      ['When do they enter and leave?', 'Enter: on the invite list. People are then classified as sponsor or consultant, and client or prospect. Leave: declines, finishes the post-event track, or Sales takes the relationship over (RFP or due diligence).', '', 'Institutional audience team', 'Institutional Sales, I&A']],
+    3: [
+      ['Which journey wins when someone qualifies for two?', 'During the Summit window, the Summit track leads for invitees. An active RFP or due diligence overrides it, and Sales takes over.', '', 'Institutional audience team', 'Institutional Sales, MAP Ops'],
+      ['How many messages can one person get?', 'The invite and logistics sequence counts toward the weekly cap. Personal notes from relationship managers do not [to confirm].', '', 'Marketing leadership', 'MAP Ops, Institutional audience team'],
+      ['Who is held back?', 'Anyone who declined, and accounts in an active RFP if Sales asks.', '', 'Institutional audience team', 'Institutional Sales, Compliance and Legal'],
+      ['Which messages always send?', 'Registration confirmations and event logistics.', '', 'Compliance and Legal', 'MAP Ops']],
+    4: [
+      ['What does each stage need?', 'Invitation and agenda. Logistics. Recordings and session recaps after the event. A consultant summary. A note template for relationship managers.', '', 'Content teams', 'Institutional audience team, Institutional Sales'],
+      ['What do we reuse, and what is new?', 'Event templates and the post-event track are reused each year. Session content and recaps are new each time.', '', 'Institutional audience team', 'Content teams, Events team'],
+      ['Who approves, and how fast?', 'Speaker content and recaps need a fresh review before they go out [to confirm]. Templates are reviewed once.', '', 'Compliance and Legal', 'MAP Ops, Content teams'],
+      ['Do we need versions for sponsors and consultants?', 'Yes. Consultants get a plan-level summary, sponsors get the session recap.', '', 'Institutional audience team', 'Content teams, Institutional Sales']],
+    5: [
+      ['What data and consent do we need?', 'The named list from Salesforce, Cvent registration and attendance, and fields for sponsor or consultant and client or prospect.', 'EACG is not on Party ID yet [to confirm].', 'Institutional audience team', 'TMT / MarTech, EDO, Institutional Sales'],
+      ['Where is it built, and in which channels?', 'Invites and logistics in Cvent. The post-event track in AJO, by email.', '', 'Institutional audience team', 'TMT / MarTech, Events team'],
+      ['How fast does a signal reach the journey?', 'Attendance from Cvent lands within a day of the event [to confirm].', '', 'TMT / MarTech', 'Events team, EDO'],
+      ['What must pass before go-live?', 'The invite list is de-duplicated, the RFP hold flag works, and recordings link correctly.', '', 'Institutional audience team', 'TMT / MarTech, Compliance and Legal']],
+    6: [
+      ['What does success look like?', "Registered to attended. Time to first follow-up. Meetings booked after the event. Feeds next year's invite list.", '', 'Institutional audience team', 'I&A, Institutional Sales'],
+      ['When does Sales get the lead, and what do they get?', 'Relationship managers get a summary of who attended what, within a week of the event.', '', 'Institutional audience team', 'Institutional Sales'],
+      ['Which AI agents are switched on?', 'Briefing, content and signals agents, each at its set level. A person approves anything client-facing.', '', 'Marketing leadership', 'Institutional audience team, Compliance and Legal'],
+      ['Who says go?', 'The audience team approves go-live with Institutional Sales, once the list and the journey check pass.', '', 'Institutional audience team', 'Institutional Sales, MAP Ops']]
+  },
+  sales: {
+    2: [
+      ['Who is it for?', "Known advisors with a wholesaler meeting or call logged in CRM in the last X days, limited to Sales' coverage priorities.", 'Every touch, or only priority-tier advisors? Alpha would start with priority tiers, so the content library and Sales capacity stay manageable.', 'Advisor audience team', 'Sales, I&A'],
+      ['Who is kept out, or sent elsewhere?', 'Advisors the wholesaler flags "do not contact", and mega-teams where an EGM owns the relationship (scenario 5).', '', 'Sales', 'Advisor audience team, Compliance and Legal'],
+      ['Where do we find them?', 'The CRM activity log, with the meeting topic classified, for example model portfolios.', '', 'Advisor audience team', 'Sales, I&A, TMT / MarTech'],
+      ['When do they enter and leave?', 'Enter: a logged touch with a usable topic. Leave: next meeting booked, no engagement after X weeks, or the wholesaler asks to stop.', '', 'Advisor audience team', 'Sales']],
+    3: [
+      ['Which journey wins when someone qualifies for two?', 'After a logged touch, this journey leads for X days. Other marketing nurture pauses for that advisor.', '', 'Advisor audience team', 'Sales, MAP Ops'],
+      ['How many messages can one person get?', "One marketing email a week. The wholesaler's own follow-up sits outside the cap [to confirm].", '', 'Marketing leadership', 'MAP Ops, Sales'],
+      ['Who is held back?', 'Advisors flagged do not contact, and EGM-owned mega-teams.', '', 'Sales', 'Advisor audience team, Compliance and Legal'],
+      ['Which messages always send?', 'Service emails only.', '', 'Compliance and Legal', 'MAP Ops']],
+    4: [
+      ['What does each stage need?', 'A meeting recap template, then a topic library matched to the meeting topic, for example model portfolios. Pieces the wholesaler can forward.', '', 'Content teams', 'Advisor audience team, Sales'],
+      ['What do we reuse, and what is new?', 'Reuse existing topic pieces. The recap template and topic mapping are new.', '', 'Advisor audience team', 'Content teams, Sales'],
+      ['Who approves, and how fast?', 'Topic pieces are pre-approved and reused. Anything new gets a full review.', '', 'Compliance and Legal', 'MAP Ops, Content teams'],
+      ['Do we need versions by firm?', 'Wirehouse and broker-dealer advisors may need firm-approved versions [to confirm with Legal and Compliance].', '', 'Advisor audience team', 'Content teams, Compliance and Legal']],
+    5: [
+      ['What data and consent do we need?', 'The CRM activity log with the meeting topic classified, and consent on the advisor record.', '', 'Advisor audience team', 'TMT / MarTech, EDO, Sales'],
+      ['Where is it built, and in which channels?', 'Built in AJO, by email. Results go back to Salesforce.', '', 'Advisor audience team', 'TMT / MarTech, Marketing Enablement'],
+      ['How fast does a signal reach the journey?', 'As fast as the touch is logged. Logging often lags by days, which is the main risk.', 'How quickly Sales logs touches decides how well this works.', 'TMT / MarTech', 'Sales, EDO'],
+      ['What must pass before go-live?', 'The topic mapping works, do-not-contact flags hold, and results reach Salesforce.', '', 'Advisor audience team', 'TMT / MarTech, Sales']],
+    6: [
+      ['What does success look like?', 'Time to first follow-up, content engaged, next meeting booked, and won and lost results returned.', '', 'Advisor audience team', 'I&A, Sales'],
+      ['When does Sales get the lead, and what do they get?', 'Sales already has the relationship. The wholesaler gets results back in Salesforce, with what the advisor engaged with.', '', 'Sales', 'Advisor audience team, I&A'],
+      ['Which AI agents are switched on?', 'Content and sales signal agents, each at its set level. A person approves anything client-facing.', '', 'Marketing leadership', 'Advisor audience team, Compliance and Legal'],
+      ['Who says go?', 'The audience team approves go-live with Sales, once the journey check passes.', '', 'Advisor audience team', 'Sales, MAP Ops']]
+  }
+};
+const DECIDERS = ['Advisor audience team', 'Institutional audience team', 'SRG audience team', 'Content teams', 'Marketing leadership', 'Compliance and Legal', 'Sales', 'Institutional Sales', 'TMT / MarTech', 'MAP Ops', 'Marketing Enablement', 'I&A', 'EDO'];

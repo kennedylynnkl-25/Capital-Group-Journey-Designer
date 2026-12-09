@@ -73,7 +73,7 @@ PAGES.setup = {
     return header('setup') + `<div class="wrap" style="padding-top:26px">
       <div class="eyebrow">SET IT UP · ${esc(j.name)}</div>
       <h1 class="title">Set Up</h1>
-      <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps. Click a step to see what your table completes and who does it, then agree or challenge.</div>
+      <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps, four questions each. Agree our proposed answers, or edit them for your table.</div>
       ${region('stepper', () => stepper(j, v))}
       ${region('stepbody', () => stepBody(j, v))}
       <div class="row between" style="margin-top:26px;border-top:1px solid #D9DEE5;padding-top:18px">
@@ -113,6 +113,7 @@ const agentLevel = a => (S.agents && S.agents[a.id] != null) ? S.agents[a.id] : 
 function stepPanel(j, v){
   const s = SETUP_STEPS.find(x => x.n === v.selStep);
   if (!s) return `<div class="card empty" style="padding:40px">Pick a step to see what you complete, who decides, and to agree or challenge it.</div>`;
+  if (s.n > 1) return qPanel(j, v, s);
   const st = v.steps[s.n]; const b = brief(j.id); const tier = TIERS.find(t => t.id === b.tier);
   const head = `<div style="background:#0B2E59;color:#fff;padding:16px 18px;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;gap:12px">
     <div style="flex:1"><div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#7BD0E2">STEP ${s.n} · ${s.n === 1 ? `JOINT BRIEF · TIER ${tier.id} ${tier.name.toUpperCase()}` : s.t.toUpperCase()} · ${esc(AL(S.aud).toUpperCase())}</div>
@@ -282,3 +283,63 @@ ACT.briefChal = () => openChallenge({row:'r1-3', back:'the brief', screen:'Brief
 
 ACT.audSeg = t => { const v = curV(); v.segs = v.segs || []; const x = t.dataset.v; v.segs = J(S.cur).segOne ? [x] : v.segs.includes(x) ? v.segs.filter(y => y !== x) : v.segs.concat(x);
   markChanged(v, 2); save(); refresh('panel', 'cards'); };
+
+/* ---------- Set it up: question cards (steps 2 to 6) ---------- */
+const stepQs = (j, n) => ((STEP_Q[j.from || j.id] || STEP_Q[j.id] || STEP_Q.u2k)[n]) || [];
+function qVal(j, v, n, i){
+  const base = stepQs(j, n)[i]; const o = (v.qa || {})[n + '.' + i] || {};
+  return {q: base[0], a: o.a != null ? o.a : base[1], open: base[2], dec: o.dec || base[3], inf: o.inf != null ? o.inf : base[4], st: o.st, editing: o.editing,
+    edited: (o.a != null && o.a !== base[1]) || (o.dec && o.dec !== base[3]) || (o.inf != null && o.inf !== base[4]), base};
+}
+const qMark = t => esc(t).replace(/\[(to [^\]]+)\]/g, '<span class="qtbc">$1</span>');
+function qStatus(j, v, n){
+  const qs = stepQs(j, n).map((_, i) => qVal(j, v, n, i)); const st = v.steps[n];
+  st.status = qs.length && qs.every(x => x.st === 'agreed') ? 'agreed' : qs.some(x => x.edited) ? 'changed' : 'notyet';
+  st.checks = qs.map(x => x.st === 'agreed' || x.edited);
+  return qs;
+}
+function qPanel(j, v, s){
+  const meta = STEP_Q_META[s.n]; const qs = qStatus(j, v, s.n); const done = qs.filter(x => x.st === 'agreed').length;
+  const head = `<div style="background:#0B2E59;color:#fff;padding:16px 18px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:12px">
+    <div style="flex:1"><div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#7BD0E2">STEP ${s.n} · ${esc(AL(S.aud).toUpperCase())} TABLE</div>
+      <div style="font-size:20px;font-weight:700;margin-top:4px">${esc(s.t)}</div><div style="font-size:14px;color:#DCE6F2;margin-top:2px">${esc(meta.intro)}</div></div>
+    <div style="text-align:right"><div style="font-size:22px;font-weight:700">${done} of ${qs.length}</div><div style="font-size:12px;color:#BFD3EA">agreed</div></div>
+    <button class="lnk" style="color:#fff;font-size:18px;margin-left:8px" data-act="selStep" data-n="0" aria-label="Close">×</button></div>
+    <div class="qhint">Each answer is our proposal. Agree it, or edit the answer and who decides.</div>`;
+  const cards = qs.map((x, i) => {
+    const id = s.n + '.' + i;
+    const who = `<div class="qwho"><span class="qlbl">Decides</span><span class="wp dec">${esc(x.dec)}</span><span class="qlbl" style="margin-left:10px">Informs</span>${x.inf.split(/,\s*/).filter(Boolean).map(t => `<span class="wp say">${esc(t)}</span>`).join('')}</div>`;
+    const body = x.editing
+      ? `<div class="field" style="margin-top:10px"><label>Our answer</label><textarea class="ta" style="min-height:84px" data-act-change="qaSet" data-id="${id}" data-f="a">${esc(x.a)}</textarea></div>
+         <div style="display:grid;grid-template-columns:240px 1fr;gap:12px;margin-top:10px"><div class="field"><label>Who decides</label><select class="sel" data-act-change="qaSet" data-id="${id}" data-f="dec">${[...new Set([x.dec, ...DECIDERS])].map(d => `<option ${d === x.dec ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
+         <div class="field"><label>Who informs · separate with commas</label><input class="in" data-act-change="qaSet" data-id="${id}" data-f="inf" value="${esc(x.inf)}"></div></div>
+         <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm" data-act="qaDone" data-id="${id}">Save</button>${x.edited ? `<button class="lnk" data-act="qaReset" data-id="${id}">Back to our proposal</button>` : ''}</div>`
+      : `<div class="qans">${qMark(x.a)}</div>${x.open ? `<div class="qopen"><b>Open:</b> ${qMark(x.open)}</div>` : ''}${who}
+         <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm agree ${x.st === 'agreed' ? 'on' : ''}" data-act="qaAgree" data-id="${id}">${x.st === 'agreed' ? '✓ Agreed' : 'Agree'}</button><button class="btn sm ghost" data-act="qaEdit" data-id="${id}">${ic('edit', 12)} Edit</button></div>`;
+    return `<div class="qcard ${x.st === 'agreed' ? 'ok' : x.edited ? 'ed' : ''}"><div class="row" style="gap:10px;align-items:flex-start"><span class="qnum">${i + 1}</span><div style="flex:1">
+      <div class="row between" style="gap:10px"><div class="qq">${esc(x.q)}</div>${x.edited ? '<span class="badge st-changed">Edited by your table</span>' : x.st === 'agreed' ? '<span class="badge st-agreed">Agreed</span>' : '<span class="badge st-notyet">Our proposal</span>'}</div>
+      ${body}</div></div></div>`;
+  }).join('');
+  const ag = AGENTS.find(a => a.id === s.agent);
+  const foot = `<div class="qfoot"><div class="ainote small" style="margin:0"><b>✦ ${esc(meta.ai[0])}.</b> ${esc(meta.ai[1])}</div>
+    <div class="row small muted" style="gap:16px;margin-top:10px;flex-wrap:wrap"><span>${ic('shield', 12)} ${esc(meta.comp)}</span><span>Proposed owners from ${esc(meta.src)}.</span></div>
+    <div class="row" style="gap:10px;margin-top:14px"><button class="btn agree" data-act="qaAgreeAll" data-n="${s.n}">${done === qs.length ? '✓ All agreed' : 'Agree all ' + qs.length}</button><button class="btn ghost" data-go="journey/${j.id}">Open the journey</button>${s.see ? `<a class="lnk green" style="margin-left:auto" data-see="${s.see}">See an example</a>` : ''}</div></div>`;
+  return `<div class="card" style="padding:0;overflow:hidden;box-shadow:0 8px 30px rgba(11,46,89,.12)">${head}<div style="padding:8px 18px 4px">${cards}</div>${foot}</div>`;
+}
+const qObj = id => { const v = curV(); v.qa = v.qa || {}; return v.qa[id] = v.qa[id] || {}; };
+const qRefresh = () => { save(); refresh('panel', 'cards', 'stepper'); };
+const qInfo = id => { const [n, i] = id.split('.').map(Number); const j = J(S.cur); return {n, i, j, x: qVal(j, curV(), n, i)}; };
+ACT.qaEdit = t => { qObj(t.dataset.id).editing = true; qRefresh(); };
+ACT.qaSet = t => { const o = qObj(t.dataset.id); o[t.dataset.f] = t.value; save(); };
+ACT.qaDone = t => { const id = t.dataset.id; const o = qObj(id); o.editing = false; const {n, j, x} = qInfo(id);
+  if (x.edited) { o.st = undefined; const b = x.base; const parts = []; if (x.dec !== b[3]) parts.push(x.dec + ' decides (was ' + b[3] + ')'); if (x.a !== b[1]) parts.push('answer: ' + x.a); if (x.inf !== b[4]) parts.push('informs: ' + x.inf);
+    record({screen:'Set it up', what:`Step ${n} · ${x.q}`, choice:'Changed: ' + parts.join(' · '), type:'Set-up edit'}); toast('Saved to What we decided'); }
+  qRefresh(); };
+ACT.qaReset = t => { const v = curV(); delete v.qa[t.dataset.id]; qRefresh(); };
+ACT.qaAgree = t => { const id = t.dataset.id; const o = qObj(id); const {n, x} = qInfo(id);
+  if (o.st === 'agreed') { o.st = undefined; toast('Agreement undone'); }
+  else { o.st = 'agreed'; record({screen:'Set it up', what:`Step ${n} · ${x.q}`, choice:'Agree: ' + x.dec + ' decides', type:'Set-up step'}); toast('Saved to What we decided'); }
+  qRefresh(); };
+ACT.qaAgreeAll = t => { const n = +t.dataset.n; const j = J(S.cur); const v = curV(); let c = 0;
+  stepQs(j, n).forEach((_, i) => { const o = qObj(n + '.' + i); if (o.st !== 'agreed' && !qVal(j, v, n, i).edited) { o.st = 'agreed'; c++; const x = qVal(j, v, n, i); record({screen:'Set it up', what:`Step ${n} · ${x.q}`, choice:'Agree: ' + x.dec + ' decides', type:'Set-up step'}); } });
+  toast(c ? 'Agreed ' + c + ', saved to What we decided' : 'Nothing left to agree'); qRefresh(); };
