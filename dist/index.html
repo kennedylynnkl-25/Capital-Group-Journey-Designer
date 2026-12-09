@@ -471,7 +471,7 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .od-sechd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
 .od-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5B6472}
 .od-h{font-size:18px;font-weight:700;color:#0B2E59;margin-top:2px}
-.od-prog{font-size:12px;color:#5B6472;display:flex;align-items:center;gap:8px}.od-prog b{color:#0B2E59;font-size:14px}
+.od-prog{font-size:12px;color:#5B6472;display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap;margin-left:24px}.od-prog b{color:#0B2E59;font-size:14px}
 .od-prog span{width:120px;height:6px;border-radius:3px;background:#E5E9EF;overflow:hidden;display:block}.od-prog i{display:block;height:100%;background:#1D6B4F}
 .od-tbl{border:1px solid #DDE2E9;border-radius:10px;overflow:hidden}
 .od-row{display:grid;grid-template-columns:44px 300px 1fr;gap:14px;align-items:start;padding:14px 16px;border-top:1px solid #EEF1F5;background:#fff}
@@ -548,6 +548,21 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .ho-when{font-size:11px;color:#5B6472;margin-top:2px}
 .ho-ex{font-size:12px;line-height:18px;color:#4B5563;background:#fff;border:1px dashed #C9D1DC;border-radius:8px;padding:8px 10px;margin-top:8px}
 .ho-ex b{color:#0B2E59}
+.od-step{display:flex;align-items:center;gap:10px;margin:16px 0 8px}
+.od-step .od-n.set{background:#1D6B4F;border-color:#1D6B4F;color:#fff}
+.od-st{font-size:14px;font-weight:700;color:#0B2E59}
+.od-hint{font-size:12px;font-weight:500;color:#5B6472;margin-left:6px}
+.od-cards{display:grid;gap:10px}
+.od-card{font:inherit;text-align:left;background:#fff;border:1.5px solid #D9DEE5;border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:border-color .12s,box-shadow .12s}
+.od-card:hover{border-color:#0A63B0}
+.od-card b{font-size:14px;color:#0B2E59;line-height:19px}
+.od-card span{font-size:12.5px;line-height:18px;color:#4B5563}
+.od-card em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5B6472;margin-top:auto;padding-top:4px}
+.od-card.on{border-color:#0B2E59;background:#F2F6FB;box-shadow:inset 0 0 0 1px #0B2E59}
+.od-card.on em{color:#0A63B0}
+.od-cards.sm .od-card{padding:9px 12px}
+.od-cards.sm .od-card b{font-size:13px}.od-cards.sm .od-card span{font-size:12px}
+.ov-it.added,.ow-msg.added{box-shadow:0 0 0 2px #1D6B4F}
 
 </style>
 </head>
@@ -1226,6 +1241,55 @@ const MEASURE_HOW = {
   'Next step booked':'Second meeting booked within 30 days · Salesforce',
   'Won and lost returned':'Opportunities closed with a result · Salesforce'
 };
+
+/* The decision at each overlap. ask: the one strategic call. opts: distinct choices, each with what happens,
+   the rule it becomes, and its effect on the person's week (messages held, messages added). owners: who makes the call. */
+const OV_DEC = {
+  1:{ask:'A consultant has landed in the advisor journey. Which experience should they get?',
+    opts:[
+      {t:'Route them to the institutional version', d:'Swap the advisor welcome and nurture for the institutional ones. The plan sponsor webinar invite still goes.', rule:'Audience routing', hold:['Advisor welcome email','Outlook nurture email'], add:[['Tue','u2k','Institutional welcome email']]},
+      {t:'Keep them in the advisor journey', d:'They chose CI Pro, so treat them as an advisor. Hold the plan sponsor webinar invite.', rule:'Journey priority', hold:['Invitation to a plan sponsor webinar']},
+      {t:'Hand them to Institutional Sales', d:'No marketing emails this week. The consultant relationship lead reaches out first.', rule:'Suppression', hold:['Advisor welcome email','Outlook nurture email','Invitation to a plan sponsor webinar'], add:[['Wed','sales','Institutional Sales reaches out']]}],
+    owners:[['Institutional audience team','Owns the consultant relationship in marketing'],['Advisor audience team','Owns CI Pro and the advisor journey'],['Institutional Sales','Owns the live relationship'],['Leadership forum','Cross-audience: escalate']]},
+  2:{ask:'Sales is mid-conversation and the person just registered for CI Pro. Whose messages go out this week?',
+    opts:[
+      {t:'Sales follow-up leads', d:'The welcome still confirms the registration. The outlook nurture and event invite wait until follow-up ends.', rule:'Journey priority', hold:['Outlook nurture email','Event invitation']},
+      {t:'Unknown to Known leads', d:'Welcome and nurture send. Sales follow-up pauses for the week.', rule:'Journey priority', hold:['Follow-up content, second email','Event invitation']},
+      {t:'Fold it into Sales follow-up', d:'One message: the second Sales follow-up confirms the registration. No separate welcome or nurture.', rule:'Suppression', hold:['Welcome email','Outlook nurture email','Follow-up content, second email','Event invitation'], add:[['Thu','sales','Follow-up with CI Pro welcome']]},
+      {t:'Cap at one email a week', d:'Both journeys keep running, but only the top send each week goes. The welcome is exempt as a confirmation.', rule:'Frequency cap', hold:['Outlook nurture email','Follow-up content, second email','Event invitation']}],
+    owners:[['Sales','Owns the live conversation'],['Advisor audience team','Owns the journey the person just joined'],['MAP Ops','Runs orchestration across journeys'],['Leadership forum','Sets cross-journey priority']]},
+  3:{ask:'The firm is mid-conversation with its SRG lead. Does event follow-up still go out?',
+    opts:[
+      {t:'The SRG lead controls follow-up', d:'The thank-you sends. The recording and nurture wait until the SRG lead says go.', rule:'Suppression', hold:['Recording email','Topic nurture 1']},
+      {t:'Follow-up runs, the SRG lead is told first', d:'Everything sends as planned. The SRG lead gets a heads-up the day before.', rule:'Notify, no hold', hold:[], add:[['Mon','sales','Heads-up to the SRG lead']]},
+      {t:'The SRG lead sends the recap personally', d:'Marketing drafts the recap and it goes out in the SRG lead’s name. The nurture waits.', rule:'Journey priority', hold:['Recording email','Topic nurture 1','Follow-up content from the SRG lead'], add:[['Thu','sales','Recap and follow-up from the SRG lead']]}],
+    owners:[['SRG relationship lead','Owns the firm relationship'],['Institutional audience team','Owns the event journey'],['MAP Ops','Runs orchestration across journeys'],['Leadership forum','Cross-audience: escalate']]},
+  4:{ask:'Advisors attended, but the recording is cleared for institutional use only. What do advisors get?',
+    opts:[
+      {t:'A written recap instead', d:'A recap cleared for advisors goes out now. No recording.', rule:'Content eligibility', hold:['Recording email (institutional)'], add:[['Wed','event','Advisor recap (cleared)']]},
+      {t:'Build and clear an advisor version', d:'Advisors wait about two weeks for clips Compliance clears for them. A short note says it is coming.', rule:'Content eligibility', hold:['Recording email (institutional)'], add:[['Thu','event','“Advisor version coming” note']]},
+      {t:'The wholesaler follows up personally', d:'No marketing email. The wholesaler sends a note and offers a call.', rule:'Hand to Sales', hold:['Recording email (institutional)'], add:[['Thu','sales','Note from the wholesaler']]}],
+    owners:[['Compliance and Legal','Decides what is cleared for whom'],['Advisor audience team','Owns the advisor experience'],['Content teams','Would build the advisor version'],['Leadership forum','Funding or policy call']]},
+  5:{ask:'Two Sales teams met the same contact this week. Whose follow-up goes out?',
+    opts:[
+      {t:'The first meeting leads', d:'Team A’s recap sends. Team B is told and adds its topics to the next touch.', rule:'Journey priority', hold:['Recap from team B']},
+      {t:'The account owner leads', d:'The team that owns the account in Salesforce sends. The other team is copied.', rule:'Account ownership', hold:['Recap from team A']},
+      {t:'One combined recap', d:'One email covers both meetings, signed by both teams.', rule:'Merge', hold:['Recap from team A','Recap from team B'], add:[['Thu','sales','One combined recap']]}],
+    owners:[['Account owner in Salesforce','Owns the relationship of record'],['Sales leadership','Sets rules across Sales teams'],['MAP Ops','Runs the follow-up sends'],['Leadership forum','Cross-team: escalate']]},
+  6:{ask:'The meeting was logged six days late. What should the person get?',
+    opts:[
+      {t:'Send the recap anyway', d:'Late but complete. It may feel stale a week on.', rule:'No change', hold:[]},
+      {t:'Skip to the first topic piece', d:'Drop the recap and start with the first topic piece.', rule:'Time window', hold:['Recap email, a week late'], add:[['Mon','sales','Topic piece 1']]},
+      {t:'The Sales contact sends a short note', d:'Drop the automated recap. Prompt the Sales contact to send a personal note instead.', rule:'Time window', hold:['Recap email, a week late'], add:[['Mon','sales','Personal note from Sales']]}],
+    owners:[['Sales','Owns the meeting and the log'],['Sales-led journey owner','Owns the follow-up'],['MAP Ops','Runs the sends'],['Leadership forum','Sets the logging standard']]},
+  7:{ask:'One person is in all three journeys this week. What decides what they get?',
+    opts:[
+      {t:'A fixed order: Sales, then event, then outlook', d:'The Sales recap and event thank-you send. The outlook nurture and recording wait. The welcome is exempt.', rule:'Journey priority', hold:['Outlook nurture email','Recording email']},
+      {t:'One email a week, highest priority wins', d:'A global cap. The welcome confirms registration; everything else rolls into one weekly email.', rule:'Frequency cap', hold:['Thank-you note','Recap email','Outlook nurture email','Recording email'], add:[['Fri','sales','One weekly email from all three']]},
+      {t:'Their latest action leads', d:'Whatever they did last (the meeting) drives the week. The other journeys pause.', rule:'Recency', hold:['Thank-you note','Outlook nurture email','Recording email']}],
+    owners:[['MAP Ops','Runs orchestration across journeys'],['Leadership forum','Sets global rules'],['Lead audience team','Owns the person’s main journey'],['Sales','Owns the live relationship']]}
+};
+const OV_SCOPE = [['Every journey','A global rule, applied everywhere'],['These journeys only','Applies whenever these journeys meet'],['Decide each time','No standing rule; the owner calls it']];
 
 /* MAP Journey Designer · core: state, RACI logic, routing, shell */
 'use strict';
@@ -2038,7 +2102,7 @@ function popover(j, v, a){
   return `<div class="abs popover ${done ? 'done' : ''}" style="left:1124px;top:572px;width:184px;min-height:196px">
     <div style="font-size:10px;font-weight:700;letter-spacing:.06em;color:${done ? '#1D6B4F' : '#A3195B'}">${done ? '✓ OVERLAP · DECIDED' : `${ic('bolt', 10)} OVERLAP · JUST HAPPENED`}</div>
     <div style="font-size:13px;font-weight:700;color:#0B2E59;line-height:17px;margin:6px 0">${esc(a.pop || OVERLAPS.find(x => x.id === j.overlap).head)}</div>
-    <div class="small muted" style="font-size:11px;line-height:15px">${done ? `Your table: ${esc(o.q1 || '—')} leads, ${esc(o.q2 || '—').toLowerCase()} decides.` : 'Two journeys want to send this week. Resolve it before you move on.'}</div>
+    <div class="small muted" style="font-size:11px;line-height:15px">${done ? `Your table: ${esc(o.q1 || '—')}. ${esc(o.q2 || '—')} makes the call.` : 'Two journeys want to send this week. Resolve it before you move on.'}</div>
     <button class="btn sm block" style="margin-top:10px;background:${done ? '#fff' : '#A3195B'};border-color:${done ? '#C9D1DC' : '#A3195B'};color:${done ? '#0B2E59' : '#fff'}" data-act="openOverlap" data-ov="${j.overlap}">${done ? 'Review it' : 'Resolve now'}</button></div>`;
 }
 function nodePanel(j, v){
@@ -2106,7 +2170,8 @@ MODALS.Overlap = {
     const a = (S.ov[S.aud] = S.ov[S.aud] || {}); const ans = a[o.id] = a[o.id] || {};
     const fromJ = J(S.cur); const pop = ((fromJ.aud || {})[S.aud] || {}).pop;
     const more = (opts.queue || []).length;
-    const done = [ans.q1, ans.q2, ans.q3, ans.tier && ans.rule].filter(Boolean).length;
+    const D = OV_DEC[o.id]; const pick = D.opts.find(x => x.t === ans.q1);
+    const done = [ans.q1, ans.q2, ans.scope].filter(Boolean).length;
     const dq = (n, t, why, opts, q, val, extra = '') => `<div class="od-row ${val ? 'set' : ''}">
         <div class="od-n">${val ? '✓' : n}</div>
         <div class="od-q"><div class="od-t">${t}${n < 3 ? ' <span class="od-req">Required</span>' : ''}</div><div class="od-why">${why}</div></div>
@@ -2120,13 +2185,13 @@ MODALS.Overlap = {
       </div>
       ${ovVisual(o, ans)}
       <div class="od-sec">
-        <div class="od-sechd"><div><div class="od-lbl">Decision needed</div><div class="od-h">Four calls settle this overlap</div></div><div class="od-prog"><b>${done}</b> of 4 decided<span><i style="width:${done * 25}%"></i></span></div></div>
-        <div class="od-tbl">
-          ${dq(1, 'Which journey leads this week?', 'Only one journey speaks first. The other waits or steps aside.', ch('q1', o.q1, ans.q1), 'q1', ans.q1)}
-          ${dq(2, 'Which one team makes the call?', 'One owner, so the overlap does not stall between teams.', ch('q2', Q2, ans.q2), 'q2', ans.q2)}
-          ${dq(3, 'What does the person get this week?', 'What actually lands in their inbox.', ch('q3', o.q3, ans.q3), 'q3', ans.q3)}
-          ${dq(4, 'What rule settles it next time?', 'Pick where the rule lives and what kind of rule it is.', `<div class="od-sub">Level</div>${ch('tier', Q4_TIER, ans.tier)}<div class="od-sub">Type</div>${ch('rule', Q4_RULE, ans.rule)}`, 'q4', ans.tier && ans.rule)}
-        </div>
+        <div class="od-sechd"><div><div class="od-lbl">The decision</div><div class="od-h">${esc(D.ask)}</div></div><div class="od-prog"><b>${done}</b> of 3 decided<span><i style="width:${done / 3 * 100}%"></i></span></div></div>
+        <div class="od-step"><div class="od-n ${ans.q1 ? 'set' : ''}">${ans.q1 ? '✓' : 1}</div><div class="od-st">Choose the approach <span class="od-req">Required</span></div></div>
+        <div class="od-cards" style="grid-template-columns:repeat(${D.opts.length},1fr)">${D.opts.map(x => `<button class="od-card ${ans.q1 === x.t ? 'on' : ''}" data-act="ovPick" data-q="q1" data-v="${esc(x.t)}"><b>${esc(x.t)}</b><span>${esc(x.d)}</span><em>${esc(x.rule)}</em></button>`).join('')}</div>
+        <div class="od-step"><div class="od-n ${ans.q2 ? 'set' : ''}">${ans.q2 ? '✓' : 2}</div><div class="od-st">Who makes this call when it happens? <span class="od-req">Required</span></div></div>
+        <div class="od-cards sm" style="grid-template-columns:repeat(${D.owners.length},1fr)">${D.owners.map(([t, d]) => `<button class="od-card ${ans.q2 === t ? 'on' : ''}" data-act="ovPick" data-q="q2" data-v="${esc(t)}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</div>
+        <div class="od-step"><div class="od-n ${ans.scope ? 'set' : ''}">${ans.scope ? '✓' : 3}</div><div class="od-st">Make it a standing rule?${pick ? ` <span class="od-hint">This would be a ${esc(pick.rule.toLowerCase())} rule.</span>` : ''}</div></div>
+        <div class="od-cards sm" style="grid-template-columns:repeat(3,1fr)">${OV_SCOPE.map(([t, d]) => `<button class="od-card ${ans.scope === t ? 'on' : ''}" data-act="ovPick" data-q="scope" data-v="${esc(t)}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</div>
       </div>
       <div class="od-also">
         <div><div class="od-lbl">Also discuss</div><div class="od-at">${esc(o.lens)}</div><input class="in" style="margin-top:8px;width:100%" placeholder="Your table's view, one line" value="${esc(ans.note || '')}" data-act-change="ovNote"></div>
@@ -2134,7 +2199,7 @@ MODALS.Overlap = {
       </div>
       <details class="od-week" ${S.showWeek ? 'open' : ''} ontoggle="S.showWeek=this.open"><summary>See the week day by day</summary>${weekView(o, ans)}</details>
       <div class="od-ft">
-        <div class="od-sum">${ans.q1 && ans.q2 ? `<b>Our decision:</b> ${esc(ans.q1)} leads · ${esc(ans.q2)} decides${ans.q3 ? ' · they get: ' + esc(ans.q3.toLowerCase()) : ''}${ans.tier && ans.rule ? ' · next time: ' + esc(ans.tier.toLowerCase() + ' ' + ans.rule.toLowerCase()) + ' rule' : ''}` : `<span class="muted">Answer 1 and 2 to save. ${esc(o.feeds)}</span>`}</div>
+        <div class="od-sum">${ans.q1 && ans.q2 ? `<b>Our decision:</b> ${esc(ans.q1)} · ${esc(ans.q2)} makes the call${ans.scope ? ' · ' + esc(ans.scope === 'Decide each time' ? 'no standing rule' : pick.rule.toLowerCase() + ' rule for ' + ans.scope.toLowerCase()) : ''}` : `<span class="muted">Choose the approach and who makes the call to save.</span>`}</div>
         <div class="row" style="gap:8px;flex:none"><button class="btn ghost" data-act="ovLater">Later</button><button class="btn ghost" data-act="ovForum" data-id="${o.id}">${ans.status === 'forum' ? '✓ Sent to the forum' : 'Send to the forum'}</button><button class="btn" data-act="ovSave" data-id="${o.id}" ${ans.q1 && ans.q2 ? '' : 'disabled title="Answer questions 1 and 2 first"'}>${more ? 'Save and see the next overlap' : 'Save decision'}</button></div>
       </div>
     </div>`;
@@ -2142,30 +2207,27 @@ MODALS.Overlap = {
 };
 /* Visual at the top of an overlap: the journeys converging on one person this week, before and after the table's answer. */
 function ovCalc(o, ans, apply){
-  const names = Object.fromEntries(['u2k', 'event', 'sales'].map(x => [J(x).name.toLowerCase(), x]));
-  const leadJ = names[(ans.q1 || '').toLowerCase()]; const merge = ans.q1 === 'Merge into one touch'; const pause = ans.q1 === 'Pause one';
-  const sends = o.week.filter(w => !OV_ACTION.test(w[2])); const held = new Set();
-  if (apply && ans.q1) {
-    if (leadJ) sends.forEach(w => { if (w[1] !== leadJ && !/^Welcome|Thank-you/.test(w[2])) held.add(w); });
-    if (merge) { const byDay = {}; sends.forEach(w => { (byDay[w[0]] = byDay[w[0]] || []).push(w); }); Object.values(byDay).forEach(arr => arr.slice(1).forEach(w => held.add(w))); }
-    if (pause) { const other = o.journeys[1] || o.journeys[0]; sends.forEach(w => { if (w[1] === other) held.add(w); }); }
-  }
-  return {sends, held, live: sends.filter(w => !held.has(w)), leadJ};
+  const pick = apply && ans.q1 && (OV_DEC[o.id].opts.find(x => x.t === ans.q1));
+  const sends = o.week.filter(w => !OV_ACTION.test(w[2]));
+  const held = new Set(pick ? sends.filter(w => pick.hold.includes(w[2])) : []);
+  const added = pick && pick.add ? pick.add.map(w => Object.assign(w.slice(), {added:true})) : [];
+  const live = sends.filter(w => !held.has(w)).concat(added);
+  return {sends, held, added, live, pick, week: o.week.concat(added)};
 }
 function ovVisual(o, ans){
-  const c = ovCalc(o, ans, true); const lanes = [...new Set(o.week.map(w => w[1]))];
+  const c = ovCalc(o, ans, true); const lanes = [...new Set(c.week.map(w => w[1]))];
   const has = !!ans.q1;
   return `<div class="ov-vis">
-    <div class="ov-lanes">${lanes.map(l => { const col = JCOL[l] || JCOL.sales; const items = o.week.filter(w => w[1] === l);
-      return `<div class="ov-lane"><div class="ov-jn" style="background:${col[1]}">${esc(J(l).name)}${has && c.leadJ === l ? '<em>Leads</em>' : ''}</div>
+    <div class="ov-lanes">${lanes.map(l => { const col = JCOL[l] || JCOL.sales; const items = c.week.filter(w => w[1] === l);
+      return `<div class="ov-lane"><div class="ov-jn" style="background:${col[1]}">${esc(J(l).name)}</div>
         <div class="ov-items">${items.map(w => { const act = OV_ACTION.test(w[2]); const h = c.held.has(w);
-          return `<div class="ov-it ${act ? 'act' : ''} ${h ? 'held' : ''}" style="${act ? `border-color:${col[2]};color:${col[1]}` : `background:${h ? '#fff' : col[0]};border-color:${col[2]};color:${col[1]}`}"><small>${w[0]}</small>${ic(act ? 'user' : 'mail', 11)}<span>${esc(w[2])}</span></div>`; }).join('<i class="ov-sep"></i>')}</div>
+          return `<div class="ov-it ${act ? 'act' : ''} ${h ? 'held' : ''} ${w.added ? 'added' : ''}" style="${act ? `border-color:${col[2]};color:${col[1]}` : `background:${h ? '#fff' : col[0]};border-color:${col[2]};color:${col[1]}`}"><small>${w.added ? 'New · ' : ''}${w[0]}</small>${ic(act ? 'user' : 'mail', 11)}<span>${esc(w[2])}</span></div>`; }).join('<i class="ov-sep"></i>')}</div>
         <div class="ov-arrow" style="border-color:${col[2]}"><b style="border-left-color:${col[2]}"></b></div></div>`; }).join('')}</div>
     <div class="ov-person">
       <div class="ov-av">${ic('user', 22)}</div>
       <div class="ov-pn">One person, one week</div>
       <div class="ov-big ${has ? 'good' : 'bad'}">${has ? c.live.length : c.sends.length}</div>
-      <div class="ov-cap">${has ? `messages with your answer<br><s>${c.sends.length} with no rule</s>` : `messages from ${new Set(c.sends.map(w => w[1])).size} journeys<br>with no rule deciding`}</div>
+      <div class="ov-cap">${has ? `message${c.live.length === 1 ? '' : 's'} with your answer<br><s>${c.sends.length} with no decision</s>` : `messages from ${new Set(c.sends.map(w => w[1])).size} journeys<br>with no rule deciding`}</div>
     </div>
   </div>`;
 }
@@ -2179,40 +2241,33 @@ function qCard(t, opts, val, q){ return `<div class="card"><div class="h3" style
 const JCOL = {u2k:['#DCEBFA', '#0B4F8A', '#2F74C0'], event:['#E1F3EA', '#1D6B4F', '#2E9467'], sales:['#EFE8F7', '#5B3591', '#7C55B5']};
 const OV_ACTION = /^(Meets|Reads|Registers|Attends|Advisor attends|Wholesaler meeting|SRG lead meeting|SRG lead meets|Meeting logged|Advisor asks)/;
 function weekView(o, ans){
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter(d => d !== 'Sat' || o.week.some(w => w[0] === 'Sat'));
-  const lanes = [...new Set(o.journeys.concat(o.week.map(w => w[1])))].filter(x => o.week.some(w => w[1] === x));
-  const names = Object.fromEntries(['u2k', 'event', 'sales'].map(x => [J(x).name.toLowerCase(), x]));
-  const leadJ = names[(ans.q1 || '').toLowerCase()]; const merge = ans.q1 === 'Merge into one touch'; const pause = ans.q1 === 'Pause one';
   const canRule = !!ans.q1; const withRule = canRule && S.showRule !== false;
-  const sends = o.week.filter(w => !OV_ACTION.test(w[2]));
-  const held = new Set();
-  if (withRule) {
-    if (leadJ) sends.forEach(w => { if (w[1] !== leadJ && !/^Welcome|Thank-you/.test(w[2])) held.add(w); });
-    if (merge) { const byDay = {}; sends.forEach(w => { (byDay[w[0]] = byDay[w[0]] || []).push(w); }); Object.values(byDay).forEach(arr => arr.slice(1).forEach(w => held.add(w))); }
-    if (pause) { const other = o.journeys[1] || o.journeys[0]; sends.forEach(w => { if (w[1] === other) held.add(w); }); }
-  }
-  const live = sends.filter(w => !held.has(w)); const perDay = d => live.filter(w => w[0] === d).length;
+  const c = ovCalc(o, ans, withRule); const sends = c.sends; const held = c.held; const week = c.week;
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter(d => d !== 'Sat' || week.some(w => w[0] === 'Sat'));
+  const lanes = [...new Set(week.map(w => w[1]))];
+  const leadJ = null;
+  const live = c.live; const perDay = d => live.filter(w => w[0] === d).length;
   const clashDays = days.filter(d => new Set(live.filter(w => w[0] === d).map(w => w[1])).size > 1 || perDay(d) > 1).length;
   const js = new Set(live.map(w => w[1]));
   const before = {n: sends.length, j: new Set(sends.map(w => w[1])).size};
-  const chip = w => { const c = JCOL[w[1]] || JCOL.sales; const act = OV_ACTION.test(w[2]); const h = held.has(w);
+  const chip = w => { const c = JCOL[w[1]] || JCOL.sales; const act = OV_ACTION.test(w[2]); const h = held.has(w); const nw = w.added;
     return act ? `<div class="ow-act" style="border-color:${c[2]};color:${c[1]}">${ic('user', 12)}<span>${esc(w[2])}</span></div>`
-      : `<div class="ow-msg ${h ? 'held' : ''}" style="background:${h ? '#fff' : c[0]};border-color:${c[2]};color:${c[1]}">${ic('mail', 12)}<span>${esc(w[2])}</span>${h ? '<em>Held by your rule</em>' : ''}</div>`; };
+      : `<div class="ow-msg ${h ? 'held' : ''} ${nw ? 'added' : ''}" style="background:${h ? '#fff' : c[0]};border-color:${c[2]};color:${c[1]}">${ic('mail', 12)}<span>${esc(w[2])}</span>${h ? '<em>Held</em>' : nw ? '<em>New</em>' : ''}</div>`; };
   return `<div class="ow">
     <div class="ow-top">
       <div><div class="ow-title">One person's week</div><div class="ow-sub">Each row is a journey. ${ic('user', 11)} is something the person did. ${ic('mail', 11)} is a message we send.</div></div>
-      <div class="ow-seg"><button class="${withRule ? '' : 'on'}" data-act="ruleView" data-v="0">No rule yet</button><button class="${withRule ? 'on' : ''}" data-act="ruleView" data-v="1" ${canRule ? '' : 'disabled title="Answer question 1 first"'}>With our answer</button></div></div>
+      <div class="ow-seg"><button class="${withRule ? '' : 'on'}" data-act="ruleView" data-v="0">No decision yet</button><button class="${withRule ? 'on' : ''}" data-act="ruleView" data-v="1" ${canRule ? '' : 'disabled title="Answer question 1 first"'}>With our decision</button></div></div>
     <div class="ow-stats">
       <div class="${withRule ? 'good' : 'bad'}"><b>${live.length}</b><span>message${live.length === 1 ? '' : 's'} in their inbox</span></div>
       <div><b>${js.size}</b><span>journey${js.size === 1 ? '' : 's'} sending</span></div>
       <div class="${clashDays ? 'bad' : 'good'}"><b>${clashDays}</b><span>day${clashDays === 1 ? '' : 's'} with more than one send</span></div>
-      ${withRule ? `<div class="good"><b>${before.n - live.length}</b><span>held by your rule</span></div>` : `<div><b>${canRule ? '→' : '?'}</b><span>${canRule ? 'switch to see your answer' : 'answer question 1 to apply a rule'}</span></div>`}</div>
+      ${withRule ? `<div class="good"><b>${before.n - live.length}</b><span>fewer messages with your decision</span></div>` : `<div><b>${canRule ? '→' : '?'}</b><span>${canRule ? 'switch to see your answer' : 'choose the approach to see the effect'}</span></div>`}</div>
     <div class="ow-grid" style="grid-template-columns:150px repeat(${days.length},1fr)">
       <div></div>${days.map(d => { const n = perDay(d); return `<div class="ow-day ${n > 1 ? 'clash' : ''}"><span>${d}</span>${n ? `<i>${n} send${n === 1 ? '' : 's'}</i>` : ''}</div>`; }).join('')}
-      ${lanes.map(l => { const c = JCOL[l] || JCOL.sales; return `<div class="ow-lane" style="border-left-color:${c[2]}"><b style="color:${c[1]}">${esc(J(l).name)}</b><span>${withRule && leadJ === l ? 'Leads this week' : withRule && sends.some(w => w[1] === l && held.has(w)) ? 'Held back' : ''}</span></div>` +
-        days.map(d => `<div class="ow-cell ${perDay(d) > 1 ? 'clash' : ''}">${o.week.filter(w => w[0] === d && w[1] === l).map(chip).join('')}</div>`).join(''); }).join('')}
+      ${lanes.map(l => { const c = JCOL[l] || JCOL.sales; return `<div class="ow-lane" style="border-left-color:${c[2]}"><b style="color:${c[1]}">${esc(J(l).name)}</b><span>${withRule && sends.some(w => w[1] === l && held.has(w)) ? 'Some sends held' : ''}</span></div>` +
+        days.map(d => `<div class="ow-cell ${perDay(d) > 1 ? 'clash' : ''}">${week.filter(w => w[0] === d && w[1] === l).map(chip).join('')}</div>`).join(''); }).join('')}
     </div>
-    <div class="ow-note">${withRule ? `With your answer, ${before.n - live.length ? 'the person gets ' + live.length + ' message' + (live.length === 1 ? '' : 's') + ' instead of ' + before.n + '.' : 'nothing is held yet. Try a different answer to question 1.'}` : `With no rule, ${before.j} journeys send ${before.n} messages in ${days.length} days, and nobody decides which one matters most.`}</div>
+    <div class="ow-note">${withRule ? `With your decision, ${before.n - live.length ? 'the person gets ' + live.length + ' message' + (live.length === 1 ? '' : 's') + ' instead of ' + before.n + '.' : 'nothing is held. Everything still sends.'}` : `With no decision, ${before.j} journeys send ${before.n} messages in ${days.length} days, and nobody decides which one matters most.`}</div>
   </div>`;
 }
 const curOv = () => { const id = MODAL && MODAL.opts.id || 2; S.ov[S.aud] = S.ov[S.aud] || {}; return S.ov[S.aud][id] = S.ov[S.aud][id] || {}; };
@@ -2224,8 +2279,8 @@ ACT.ovLater = () => ovNext();
 ACT.ovForum = t => { const a = curOv(); const o = OVERLAPS.find(x => x.id === +t.dataset.id);
   if (a.status === 'forum') { a.status = a.q1 ? 'saved' : undefined; save(); rerender(); rerenderModal(); toast('Taken back from the forum'); return; }
   a.status = 'forum'; record({screen:'Overlap', what:'Overlap ' + o.id + ': ' + o.t, choice:'Sent to the forum', type:'Overlap', j:o.journeys.map(x => J(x).name).join(' × ')}); toast('Sent to the leadership forum'); rerender(); rerenderModal(); };
-ACT.ovSave = t => { const a = curOv(); const o = OVERLAPS.find(x => x.id === +t.dataset.id); if (a.status !== 'forum') a.status = 'saved';
-  record({screen:'Overlap', what:'Overlap ' + o.id + ': ' + o.t, choice:`${a.q1} leads · ${a.q2} decides${a.q3 ? ' · they see: ' + a.q3.toLowerCase() : ''}${a.tier && a.rule ? ' · next time: ' + a.tier.toLowerCase() + ' ' + a.rule.toLowerCase() + ' rule' : ''}`, type:'Overlap', j:o.journeys.map(x => J(x).name).join(' × ')});
+ACT.ovSave = t => { const a = curOv(); const o = OVERLAPS.find(x => x.id === +t.dataset.id); if (a.status !== 'forum') a.status = 'saved'; const pk = OV_DEC[o.id].opts.find(x => x.t === a.q1) || {rule:''};
+  record({screen:'Overlap', what:'Overlap ' + o.id + ': ' + o.t, choice:`${a.q1} · ${a.q2} makes the call${a.scope ? ' · ' + (a.scope === 'Decide each time' ? 'no standing rule' : pk.rule.toLowerCase() + ' rule for ' + a.scope.toLowerCase()) : ''}`, type:'Overlap', j:o.journeys.map(x => J(x).name).join(' × ')});
   save(); toast('Overlap decision saved'); ovNext(); };
 
 /* =================== FACILITATOR COMPARE =================== */
@@ -2241,8 +2296,8 @@ function compareRows(){
   OVERLAPS.forEach(o => {
     const as = AUDS.map(a => (S.ov[a] || {})[o.id]);
     if (!as.some(x => x && x.q1)) return;
-    [['q1', 'which journey leads'], ['q2', 'who decides'], ['rule', 'rule for next time']].forEach(([q, lab]) => {
-      const key = 'ov' + o.id + '-' + q; const vals = as.map(x => x && (q === 'rule' ? (x.tier && x.rule ? (x.tier === 'Global' && x.rule === 'Frequency cap' ? 'Global frequency cap' : x.tier + ' ' + x.rule.toLowerCase()) : '') : x[q]));
+    [['q1', 'the approach'], ['q2', 'who makes the call'], ['scope', 'standing rule']].forEach(([q, lab]) => {
+      const key = 'ov' + o.id + '-' + q; const vals = as.map(x => x && x[q]);
       const got = vals.filter(Boolean); const uniq = new Set(got); const f = S.forum[key];
       let st;
       if (f && f.mode === 'rule') st = {t:'Ruled by the forum', c:'st-forum'}; else if (f && f.mode === 'park') st = {t:'Parked · Day 2', c:'st-parked'}; else if (f && f.mode === 'data') st = {t:'Needs data first', c:'st-parked'};

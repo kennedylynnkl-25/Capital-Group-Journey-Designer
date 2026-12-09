@@ -653,3 +653,52 @@ const MEASURE_HOW = {
   'Next step booked':'Second meeting booked within 30 days · Salesforce',
   'Won and lost returned':'Opportunities closed with a result · Salesforce'
 };
+
+/* The decision at each overlap. ask: the one strategic call. opts: distinct choices, each with what happens,
+   the rule it becomes, and its effect on the person's week (messages held, messages added). owners: who makes the call. */
+const OV_DEC = {
+  1:{ask:'A consultant has landed in the advisor journey. Which experience should they get?',
+    opts:[
+      {t:'Route them to the institutional version', d:'Swap the advisor welcome and nurture for the institutional ones. The plan sponsor webinar invite still goes.', rule:'Audience routing', hold:['Advisor welcome email','Outlook nurture email'], add:[['Tue','u2k','Institutional welcome email']]},
+      {t:'Keep them in the advisor journey', d:'They chose CI Pro, so treat them as an advisor. Hold the plan sponsor webinar invite.', rule:'Journey priority', hold:['Invitation to a plan sponsor webinar']},
+      {t:'Hand them to Institutional Sales', d:'No marketing emails this week. The consultant relationship lead reaches out first.', rule:'Suppression', hold:['Advisor welcome email','Outlook nurture email','Invitation to a plan sponsor webinar'], add:[['Wed','sales','Institutional Sales reaches out']]}],
+    owners:[['Institutional audience team','Owns the consultant relationship in marketing'],['Advisor audience team','Owns CI Pro and the advisor journey'],['Institutional Sales','Owns the live relationship'],['Leadership forum','Cross-audience: escalate']]},
+  2:{ask:'Sales is mid-conversation and the person just registered for CI Pro. Whose messages go out this week?',
+    opts:[
+      {t:'Sales follow-up leads', d:'The welcome still confirms the registration. The outlook nurture and event invite wait until follow-up ends.', rule:'Journey priority', hold:['Outlook nurture email','Event invitation']},
+      {t:'Unknown to Known leads', d:'Welcome and nurture send. Sales follow-up pauses for the week.', rule:'Journey priority', hold:['Follow-up content, second email','Event invitation']},
+      {t:'Fold it into Sales follow-up', d:'One message: the second Sales follow-up confirms the registration. No separate welcome or nurture.', rule:'Suppression', hold:['Welcome email','Outlook nurture email','Follow-up content, second email','Event invitation'], add:[['Thu','sales','Follow-up with CI Pro welcome']]},
+      {t:'Cap at one email a week', d:'Both journeys keep running, but only the top send each week goes. The welcome is exempt as a confirmation.', rule:'Frequency cap', hold:['Outlook nurture email','Follow-up content, second email','Event invitation']}],
+    owners:[['Sales','Owns the live conversation'],['Advisor audience team','Owns the journey the person just joined'],['MAP Ops','Runs orchestration across journeys'],['Leadership forum','Sets cross-journey priority']]},
+  3:{ask:'The firm is mid-conversation with its SRG lead. Does event follow-up still go out?',
+    opts:[
+      {t:'The SRG lead controls follow-up', d:'The thank-you sends. The recording and nurture wait until the SRG lead says go.', rule:'Suppression', hold:['Recording email','Topic nurture 1']},
+      {t:'Follow-up runs, the SRG lead is told first', d:'Everything sends as planned. The SRG lead gets a heads-up the day before.', rule:'Notify, no hold', hold:[], add:[['Mon','sales','Heads-up to the SRG lead']]},
+      {t:'The SRG lead sends the recap personally', d:'Marketing drafts the recap and it goes out in the SRG lead’s name. The nurture waits.', rule:'Journey priority', hold:['Recording email','Topic nurture 1','Follow-up content from the SRG lead'], add:[['Thu','sales','Recap and follow-up from the SRG lead']]}],
+    owners:[['SRG relationship lead','Owns the firm relationship'],['Institutional audience team','Owns the event journey'],['MAP Ops','Runs orchestration across journeys'],['Leadership forum','Cross-audience: escalate']]},
+  4:{ask:'Advisors attended, but the recording is cleared for institutional use only. What do advisors get?',
+    opts:[
+      {t:'A written recap instead', d:'A recap cleared for advisors goes out now. No recording.', rule:'Content eligibility', hold:['Recording email (institutional)'], add:[['Wed','event','Advisor recap (cleared)']]},
+      {t:'Build and clear an advisor version', d:'Advisors wait about two weeks for clips Compliance clears for them. A short note says it is coming.', rule:'Content eligibility', hold:['Recording email (institutional)'], add:[['Thu','event','“Advisor version coming” note']]},
+      {t:'The wholesaler follows up personally', d:'No marketing email. The wholesaler sends a note and offers a call.', rule:'Hand to Sales', hold:['Recording email (institutional)'], add:[['Thu','sales','Note from the wholesaler']]}],
+    owners:[['Compliance and Legal','Decides what is cleared for whom'],['Advisor audience team','Owns the advisor experience'],['Content teams','Would build the advisor version'],['Leadership forum','Funding or policy call']]},
+  5:{ask:'Two Sales teams met the same contact this week. Whose follow-up goes out?',
+    opts:[
+      {t:'The first meeting leads', d:'Team A’s recap sends. Team B is told and adds its topics to the next touch.', rule:'Journey priority', hold:['Recap from team B']},
+      {t:'The account owner leads', d:'The team that owns the account in Salesforce sends. The other team is copied.', rule:'Account ownership', hold:['Recap from team A']},
+      {t:'One combined recap', d:'One email covers both meetings, signed by both teams.', rule:'Merge', hold:['Recap from team A','Recap from team B'], add:[['Thu','sales','One combined recap']]}],
+    owners:[['Account owner in Salesforce','Owns the relationship of record'],['Sales leadership','Sets rules across Sales teams'],['MAP Ops','Runs the follow-up sends'],['Leadership forum','Cross-team: escalate']]},
+  6:{ask:'The meeting was logged six days late. What should the person get?',
+    opts:[
+      {t:'Send the recap anyway', d:'Late but complete. It may feel stale a week on.', rule:'No change', hold:[]},
+      {t:'Skip to the first topic piece', d:'Drop the recap and start with the first topic piece.', rule:'Time window', hold:['Recap email, a week late'], add:[['Mon','sales','Topic piece 1']]},
+      {t:'The Sales contact sends a short note', d:'Drop the automated recap. Prompt the Sales contact to send a personal note instead.', rule:'Time window', hold:['Recap email, a week late'], add:[['Mon','sales','Personal note from Sales']]}],
+    owners:[['Sales','Owns the meeting and the log'],['Sales-led journey owner','Owns the follow-up'],['MAP Ops','Runs the sends'],['Leadership forum','Sets the logging standard']]},
+  7:{ask:'One person is in all three journeys this week. What decides what they get?',
+    opts:[
+      {t:'A fixed order: Sales, then event, then outlook', d:'The Sales recap and event thank-you send. The outlook nurture and recording wait. The welcome is exempt.', rule:'Journey priority', hold:['Outlook nurture email','Recording email']},
+      {t:'One email a week, highest priority wins', d:'A global cap. The welcome confirms registration; everything else rolls into one weekly email.', rule:'Frequency cap', hold:['Thank-you note','Recap email','Outlook nurture email','Recording email'], add:[['Fri','sales','One weekly email from all three']]},
+      {t:'Their latest action leads', d:'Whatever they did last (the meeting) drives the week. The other journeys pause.', rule:'Recency', hold:['Thank-you note','Outlook nurture email','Recording email']}],
+    owners:[['MAP Ops','Runs orchestration across journeys'],['Leadership forum','Sets global rules'],['Lead audience team','Owns the person’s main journey'],['Sales','Owns the live relationship']]}
+};
+const OV_SCOPE = [['Every journey','A global rule, applied everywhere'],['These journeys only','Applies whenever these journeys meet'],['Decide each time','No standing rule; the owner calls it']];
