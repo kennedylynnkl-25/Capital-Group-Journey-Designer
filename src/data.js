@@ -1,0 +1,362 @@
+/* MAP Journey Designer · data
+   Everything the screens show comes from here plus the saved state. Illustrative content. */
+'use strict';
+
+const TEAMS = ['Audience team','Content teams','MAP Ops','TMT / MarTech','Marketing leadership','Marketing Enablement','Sales','I&A','EDO','Compliance and Legal'];
+const AUDS = ['Advisor','Institutional','SRG'];
+const AUD_LABEL = {Advisor:'Advisor',Institutional:'Institutional',SRG:'Strategic Relationship Group'};
+const REASONS = ['Decision right','Skills','Capacity','Tool access','Not how it works today'];
+
+const STAGES = [
+  {n:0,name:'Set it up',long:'Set it up · once per journey',color:'#5B6472'},
+  {n:1,name:'Identify and segment',sub:'Who matters, and why',color:'#0B2E59'},
+  {n:2,name:'Qualify and classify',sub:'Intent and the right journey',color:'#0A63B0'},
+  {n:3,name:'Activate and execute',sub:'Launch the journey',color:'#0F7D8C'},
+  {n:4,name:'Engage and deepen',sub:'Personalize, Sales gets the lead',color:'#0D7F6B'},
+  {n:5,name:'Measure and learn',sub:'Feed outcomes back',color:'#6D1F5F'}
+];
+
+/* RACI: letters in TEAMS order, then the AI agents column. dec8 = cells updated on Dec 8 (was). */
+const RACI = {
+  r1: {title:'RACI 1 · Set up a journey', rows:[
+    {t:'Set the big idea, goals and success measures', l:['A/R','R','I','I','C','C','C','C','C','I',''], step:1},
+    {t:'Define the audience and entry and exit rules', l:['A/R','C','I','C','I','C','C','R','C','C','R'], step:2},
+    {t:'Write the joint brief', l:['A/R','R','R','C','I','C','C','C','I','C','R'], step:1},
+    {t:'Intake, prioritize and schedule in Workfront', l:['A','C','R','C','C','C','C','I','I','I','R'], step:1},
+    {t:'Confirm data readiness and consent', l:['A','I','I','R','I','R','I','R','C','C',''], dec8:{8:'R'}, step:5},
+    {t:'Set global rules in the platform', l:['C','C','R','R','A','R','C','C','C','C',''], step:3},
+    {t:'Set journey rules (priority, exclusions, calendar)', l:['A/R','C','R','C','I','R','I','I','I','C',''], step:3},
+    {t:'Set audience rules (suppression, cross-audience entry and exit)', l:['A/R','C','C','C','I','R','C','C','C','C',''], step:2},
+    {t:'Plan and create source content (modular)', l:['C','A/R','C','I','I','I','C','I','','C','R'], step:4},
+    {t:'Create journey content and audience variants', l:['A/R','C','C','I','I','I','C','I','','C','R'], step:4},
+    {t:'Review and approve content and disclosures', l:['C','C','R','I','I','I','I','I','','A/R','R'], step:4},
+    {t:'Design the journey flow and decision logic', l:['A/R','C','C','R','I','C','C','C','','C',''], step:5},
+    {t:'Build and integrate in AEP, AJO, SFMC, etc.', l:['A','I','C','R','I','R','I','C','C','I','R'], step:5},
+    {t:'Test and QA (links, consent, suppression, rules)', l:['A','I','C','R','I','C','I','I','','C','R'], step:5},
+    {t:'Agree the Sales hand-off and SLA', l:['A/R','I','I','C','I','I','R','C','','I',''], step:6},
+    {t:'Define KPIs and build the scorecard', l:['A','C','C','R','I','R','C','R','C','I',''], step:6},
+    {t:'Register and approve AI agents for this journey', l:['R','I','C','R','A','C','I','C','C','C',''], step:6, ai:true},
+    {t:'Approve go-live', l:['A/R','C','R','R','I','C','I','I','I','C',''], step:6}
+  ]},
+  r2: {title:'RACI 2 · Run and refine', rows:[
+    {t:'Watch data quality, consent and delivery health', st:'Stage 1 · merged Dec 8', l:['I','I','R','R','I','A/R','I','C','I','I','R'], dec8:{7:'R',8:'A/R'}},
+    {t:'Monitor journey health, daily and weekly', st:'Stage 1', l:['A/R','I','C','R','I','C','I','C','I','I','R']},
+    {t:'Apply rules on every send: cap, priority, suppression', st:'Stage 2', l:['A','I','R','R','I','R','I','I','I','I','R']},
+    {t:'Tune the dials: entry and exit, cadence, timing', st:'Stage 2', l:['A/R','C','C','R','I','C','C','C','I','C','R']},
+    {t:'Refresh or swap content and test variants', st:'Stage 3', l:['A','R','C','R','I','I','C','C','','C','R']},
+    {t:'Review changed content and disclosures', st:'Stage 3', l:['C','C','R','I','I','I','I','I','','A/R','R']},
+    {t:'Follow up Sales hand-offs and return won and lost results', st:'Stage 4', l:['C','I','I','I','I','I','A/R','C','','I','R']},
+    {t:'Read the scorecard and learn, monthly', st:'Stage 5', l:['A/R','C','C','I','I','I','C','C','I','I','R'], dec8:{7:'R'}},
+    {t:'Reuse and evolve a journey for a new audience', st:'Stage 5', l:['A/R','C','C','R','I','C','C','C','C','C','R']},
+    {t:'Scale, merge or retire a journey', st:'Stage 5', l:['A','C','C','I','C','C','C','C','I','I','R']},
+    {t:'Review AI agent performance and autonomy', st:'Stage 5', l:['R','I','C','R','A','R','I','C','I','C',''], dec8:{8:'C'}, ai:true},
+    {t:'Settle disputes and exceptions, add a rule if needed', st:'All stages', l:['R','C','R','I','A','C','C','I','I','C','']}
+  ]}
+};
+
+/* Agents. level: 0 drafts, 1 recommends, 2 acts with approval */
+const LEVELS = ['Drafts','Recommends','Acts with approval'];
+const AGENTS = [
+  {id:'meeting', name:'Meeting assistant', stage:0, does:'Hands kickoff notes to the briefing agent', owner:'The person using it', level:0},
+  {id:'briefing', name:'Briefing', stage:0, does:'Drafts the brief and raises the work requests', owner:'Audience team', level:0},
+  {id:'compliance', name:'Compliance', stage:0, does:'Checks drafts against disclosures', owner:'Compliance and Legal', level:1},
+  {id:'check', name:'Journey check', stage:0, does:'Checks consent, rules and links before go-live', owner:'TMT / MarTech', level:1},
+  {id:'audience1', name:'Audience', stage:1, does:'Proposes who to add or hold', owner:'Audience team', level:1},
+  {id:'audience2', name:'Audience', stage:2, does:'Flags over-contact and overlap', owner:'Audience team', level:1},
+  {id:'content', name:'Content', stage:3, does:'Suggests versions and reuse', owner:'Content teams', level:0},
+  {id:'tagging', name:'Tagging', stage:3, does:'Tags content to the shared taxonomy', owner:'Content teams', level:1},
+  {id:'salessignal', name:'Sales signal', stage:4, does:'Passes ready advisors to Sales', owner:'Audience team with Sales', level:2},
+  {id:'signals', name:'Signals', stage:5, does:'Raises what needs a decision, with evidence', owner:'Audience team', level:1}
+];
+
+/* Brief template */
+const BRIEF_SECTIONS = [
+  {k:'business', t:'Business Context', o:'ML'},
+  {k:'objective', t:'Communication Objective', o:'ML'},
+  {k:'audience', t:'Audience Context', o:'ML'},
+  {k:'learnings', t:'Prior Key Learnings', o:'ML'},
+  {k:'design', t:'Journey and Test Design', o:'JM/CM'},
+  {k:'milestones', t:'Milestones/Schedule', o:'DL'},
+  {k:'reporting', t:'Reporting Requirements', o:'JM/CM'},
+  {k:'rules', t:'Rules, data and consent', o:''},
+  {k:'creative', t:'Creative Requirements', o:'Writer/Designer'}
+];
+/* What each tier needs. full = write it, short = a line or two, inherit = from the parent, none = not required */
+const TIERS = [
+  {id:1, name:'Nurture', sub:'Tier 1 · full brief', kind:'push', need:{business:['full','Full'],objective:['full','Full'],audience:['full','Full'],learnings:['full','Full'],design:['full','Full'],milestones:['full','Full'],reporting:['full','Full'],rules:['full','Full'],creative:['full','Full']}, reviewers:'All teams, plus Sales'},
+  {id:2, name:'Transactional', sub:'Tier 2 · core sections', kind:'pull', need:{business:['short','One line'],objective:['short','One line'],audience:['short','Short'],learnings:['none','Not required'],design:['full','Trigger and steps'],milestones:['short','Short'],reporting:['short','Operating metrics'],rules:['short','Exceptions only'],creative:['short','Template, reviewed once']}, reviewers:'Audience team, content, build team, Compliance'},
+  {id:3, name:'Journey update', sub:'Tier 3 · short form', kind:'update', need:{business:['inherit','Parent brief'],objective:['inherit','Parent brief'],audience:['inherit','Inherits'],learnings:['none','Not required'],design:['full','What changes'],milestones:['short','Dates'],reporting:['inherit','Parent brief'],rules:['inherit','Inherits'],creative:['full','What changes']}, reviewers:'Audience team and Compliance'}
+];
+
+/* Set-up steps (same six for every journey) */
+const SETUP_STEPS = [
+  {n:1, t:'Define the brief', complete:['Goal and KPI','Big idea and key messages','Channels and assets'], rows:['r1-1','r1-3','r1-4'], primary:'r1-1', agent:'briefing', label:'RACI 1 rows 1.1–1.4'},
+  {n:2, t:'Define the audience', complete:['Who enters, and the signal','Who leaves, and when','Who is kept out'], rows:['r1-2','r1-8'], primary:'r1-2', agent:'audience1', label:'Rows 1.2, 1.8'},
+  {n:3, t:'Set the rules', complete:['Priority against other journeys','Contact cap per channel','Suppressions'], rows:['r1-6','r1-7'], primary:'r1-7', agent:'audience2', label:'Rows 1.6–1.7'},
+  {n:4, t:'Content and approvals', complete:['Assets to write or reuse','Approved modules to use','Disclosures and review'], rows:['r1-9','r1-10','r1-11'], primary:'r1-9', agent:'compliance', check:'Compliance check', label:'Rows 1.9–1.11'},
+  {n:5, t:'Data, build and test', complete:['Consent and data needed','Build in AEP and AJO','Test plan and sign-off'], rows:['r1-5','r1-12','r1-13','r1-14'], primary:'r1-13', agent:'check', check:'Consent check', see:'SeeBuild', label:'Rows 1.5, 1.12–1.14'},
+  {n:6, t:'Measures, Sales and go-live', complete:['KPIs and targets','Sales alert threshold','Go-live check'], rows:['r1-15','r1-16','r1-17','r1-18'], primary:'r1-16', agent:'signals', see:'SeeScorecard', label:'Rows 1.15–1.18'}
+];
+const BUILD_STAGES = ['Consent','AEP profile','AJO journey','Test','Go-live'];
+const ASSET_STATES = ['To write','In review','Approved module'];
+
+/* The flow is the same shape in every journey. Positions are on the 1776-wide journey canvas. */
+const FLOW = {
+  nodes: [
+    {id:'n1', x:272, y:272, w:160, h:112, stage:1},
+    {id:'n2', x:488, y:448, w:160, h:96, stage:2},
+    {id:'n3', x:704, y:448, w:160, h:96, stage:3},
+    {id:'n4', x:920, y:448, w:160, h:96, stage:4},
+    {id:'n7', x:704, y:632, w:160, h:96, stage:3, added:true},
+    {id:'n5', x:920, y:784, w:160, h:96, stage:4},
+    {id:'n6', x:1136, y:784, w:160, h:96, stage:5}
+  ],
+  order: ['n1','n2','n3','n7','n4','n5','n6'],
+  diamonds: [ {id:'d1', x:480, y:268, w:176, h:120}, {id:'d2', x:912, y:600, w:176, h:128} ],
+  /* polyline connectors [points], color, dashed, arrow */
+  edges: [
+    {p:[[432,328],[478,328]]},
+    {p:[[568,268],[568,250],[352,250],[352,270]], label:['No',580,251]},
+    {p:[[568,388],[568,446]], label:['Yes',580,409]},
+    {p:[[648,496],[702,496]]},
+    {p:[[864,480],[918,480]]},
+    {p:[[1000,544],[1000,598]]},
+    {p:[[912,664],[888,664],[888,512],[918,512]], label:['Not yet',816,600]},
+    {p:[[1000,728],[1000,782]], label:['$reached',1012,747]},
+    {p:[[1080,832],[1134,832]]},
+    {p:[[1080,496],[1134,496]], color:'#A3195B', dash:true, label:['$tactic',1086,468]},
+    {p:[[784,544],[784,630]], color:'#1D6B4F', dash:true}
+  ],
+  checks: [ {x:480,y:440,node:'n2'}, {x:696,y:440,node:'n3'}, {x:912,y:440,node:'n4'} ],
+  bolts: [ {x:264,y:264,node:'n1'}, {x:506,y:440,node:'n2'}, {x:912,y:776,node:'n5'} ],
+  see: [ {x:368,y:262,to:'SeeOutlook'}, {x:584,y:438,to:'SeeRegister'}, {x:800,y:438,to:'SeeWelcome'}, {x:1016,y:774,to:'SeeSalesAlert'}, {x:1232,y:774,to:'SeeScorecard'} ]
+};
+
+/* Node meta shared by every journey: the RACI rows and the agent behind each step */
+const NODE_META = {
+  n1:{tag:'OWNED', raci:'r1-2', also:'r2-2', agent:'audience1', line:'Audiences · Content'},
+  n2:{tag:'OWNED', raci:'r1-5', also:'r2-1', agent:'audience2', line:'Audiences · Consent'},
+  n3:{tag:'OWNED', raci:'r1-10', also:'r2-5', agent:'content', line:'Content · Approvals'},
+  n4:{tag:'RE-MARKET', raci:'r1-12', also:'r2-4', agent:'tagging', line:'Rules · Content'},
+  n7:{tag:'ADDED', raci:'r1-10', also:'r2-9', agent:'content', line:'Audience version'},
+  n5:{tag:'SALES', raci:'r2-7', also:'r1-15', agent:'salessignal', line:'Sales · Signals'},
+  n6:{tag:'LEARN', raci:'r1-16', also:'r2-8', agent:'signals', line:'Measures · Learning'}
+};
+
+/* The worked journeys */
+const JOURNEYS = {
+  u2k: {
+    id:'u2k', num:1, session:1, name:'Unknown to known', badge:'Reach', icon:'users', kind:'Pull',
+    blurb:'People engage with content, register to become known (for example, for CI Pro), and move into a follow-up nurture. Sales is alerted once engagement reaches a set level.',
+    tests:['What changes once AEP runs it','How rules handle audience overlap'],
+    example:'Example: market outlook and CI Pro', briefTitle:'Unknown to known: market outlook to CI Pro',
+    kpis:['Time from brief to live','Reach: identified people','Unknown to known, time to qualification','Entries, how fast we notice a signal','Progression, filtered engagement, meetings booked','Lift against a holdout, conversion'],
+    diamonds:['Registers for CI Pro?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
+    tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 2'}, overlap:2,
+    nodes:{
+      n1:{t:'Engage with market outlook content', d:'Outlook articles on the web and paid social bring readers in. Nobody is known yet.', kind:'Pull', status:'agreed'},
+      n2:{t:'Becomes known', d:"The new profile is matched to the visitor's earlier behavior.", kind:'Pull', status:'changed'},
+      n3:{t:'Orientation journey starts', d:'A same-day welcome, then a short orientation to CI Pro.', kind:'Push', status:'notyet'},
+      n4:{t:'Outlook nurture', d:'Three nurture emails on what the outlook means for client conversations.', kind:'Push', status:'notyet'},
+      n5:{t:'Sales gets an alert', d:'Once engagement reaches the agreed level, Sales gets an alert with what the person read.', kind:'Push', status:'changed'},
+      n6:{t:'Measure and learn', d:'Results against a holdout feed the next brief.', kind:'Push', status:'notyet'},
+      n7:{t:'Audience step', d:'A step only this audience adds.', kind:'Push', status:'notyet'}
+    },
+    aud:{
+      Institutional:{setup:'Outlook readers not yet known. Institutional readers get our version.', n5:'Institutional Sales gets an alert', n7:'Consultant gets a plan-level summary', n7d:'Consultants who advise several plan sponsors get a plan-level summary instead of the nurture.', n2d:"The new profile is matched to a plan sponsor or consultant firm and the visitor's earlier behavior.", pop:'Someone who met their Sales contact last week just registered'},
+      Advisor:{setup:'Advisors reading the outlook who are not yet known', n5:'Wholesaler gets an alert', n7:'CI Pro For You tile shows the next piece', n7d:'The CI Pro For You tile shows the next piece the advisor should read.', n2d:"The new CI Pro profile is matched to the advisor's firm and earlier reading.", pop:'Someone who met their Sales contact last week just registered'},
+      SRG:{setup:'Outlook readers at enterprise clients: dealers, broker-dealers and platforms', n5:'SRG relationship lead gets a firm summary', n7:'Home office gets a platform-level view', n7d:'The home office sees a platform-level view of engagement across its advisors.', n2d:'The new profile is matched to the enterprise client firm, so SRG sees engagement across the firm.', pop:'Someone who met their Sales contact last week just registered'}
+    },
+    setup:{goal:'Known contacts who register for CI Pro', out:'In Sales follow-up or opted out', rules:'Ranks below a product launch. One email a week.', content:'Web promo, welcome email, three nurture emails', channels:'Email and web first', measures:'Unknown to known, reach, engagement, meetings booked', sales:'Alerted at a set engagement level', approves:'Audience team'},
+    enters:'Reads outlook content, not yet known', leaves:'Books a meeting or opts out', keptOut:'Already in Sales follow-up',
+    clash:['Live product launch','Sales follow-up','This journey'], cap:1,
+    assets:[['Web promo',2],['Welcome email',2],['Nurture 1',1],['Nurture 2',0],['Nurture 3',0]],
+    buildNote:'Email and web first. Paid social later.',
+    measures:['Unknown to known','Reach','Consistent engagement','Meetings booked'],
+    brief:{
+      business:'About 90% of site visitors are unknown today. Why now: the LTSP milestone is at least 20% growth in engagement with known audiences by YE 2027 [CG to confirm].',
+      objective:'Turn outlook readers into known contacts who register for CI Pro, then nurture them until Sales can have a useful conversation. Measure: unknown-to-known rate and meetings booked.',
+      audience:'People reading outlook content on capitalgroup.com who are not yet known. Out: anyone in Sales follow-up or opted out. For Institutional: these readers go to the institutional version.',
+      learnings:"What we know: reach and consistent engagement are today's leading KPIs. What we don't know: [to fill with I&A].",
+      design:'Outlook content, then CI Pro registration (pull), then a short nurture (push) until Sales is alerted. Test against a holdout. Sales follow-up leads after a sales touch.',
+      milestones:'', reporting:'Unknown-to-known rate, reach, consistent engagement, meetings booked. Lift against a holdout.',
+      rules:'Exit on booking a meeting or opting out. Weekly email cap. Consent captured once at registration.'
+    },
+    creative:[['Web promo','Register to keep your outlook current','Register for CI Pro'],['Welcome email','You are in, here is what is next','Explore CI Pro'],['Nurture emails (3)','What it means for client conversations','Book a meeting']]
+  },
+  event: {
+    id:'event', num:2, session:2, name:'Event follow-up', badge:'Consistency', icon:'building', kind:'Pull',
+    blurb:'One always-on journey that every event plugs into. Registering or attending is the way in, then months of follow-up alongside Sales. The Global Investment Summit is one campaign burst inside it.',
+    tests:['Any event feeding one follow-up journey','A campaign burst inside always-on'],
+    example:'Example: Global Investment Summit', briefTitle:'Event follow-up: Global Investment Summit',
+    kpis:['Time from brief to live','Invited and registered','Registered to attended','Time to first follow-up','Engagement after the event, meetings booked',"Attendee to meeting, next year's invite list"],
+    diamonds:['Attended or watched?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
+    tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 3'}, overlap:3,
+    nodes:{
+      n1:{t:'Registers for any event', d:'Registration for any CG event or webinar is the way in.', kind:'Pull', status:'agreed'},
+      n2:{t:'Joins event follow-up', d:'Attendance from Cvent lands in the profile and starts follow-up. Non-attendees get the recording.', kind:'Pull', status:'changed'},
+      n3:{t:'Thank-you and recording', d:'A thank-you note within a day, then the recording and session recap.', kind:'Push', status:'notyet'},
+      n4:{t:'Topic nurture', d:'Two topic emails on the sessions the person attended.', kind:'Push', status:'notyet'},
+      n5:{t:'Relationship manager gets a summary', d:'Sales gets a summary of what the person attended and read.', kind:'Push', status:'changed'},
+      n6:{t:'Measure and learn', d:"Attendance to meeting rate feeds next year's invite list.", kind:'Push', status:'notyet'},
+      n7:{t:'Audience step', d:'A step only this audience adds.', kind:'Push', status:'notyet'}
+    },
+    aud:{
+      Institutional:{setup:'Anyone who registers for or attends a CG event', n5:'Relationship manager gets a summary', n7:'Consultant gets the session recap', n7d:'Consultants get a session recap they can pass to the plan sponsors they advise.', pop:'An SRG contact just registered for the Summit'},
+      Advisor:{setup:'Advisors who register for any CG event or webinar', n5:'Wholesaler gets a summary', n7:"Recap for the advisor's team", n7d:"A recap the advisor can share with their team.", pop:'An advisor in Sales follow-up just registered for a webinar'},
+      SRG:{setup:'Enterprise client contacts who register for any CG event', n5:'SRG relationship lead gets a firm summary', n7:'Home office gets a firm attendance recap', n7d:'The home office gets a recap of who from the firm attended.', pop:'Advisors at the same enterprise client also registered'}
+    },
+    setup:{goal:'Follow up within a week, then nurture to a meeting', out:'In Sales follow-up or opted out', rules:'Below a product launch. One email a week.', content:'Thank-you, recording, recap, topic nurture', channels:'Email and web. Each event is a campaign burst', measures:'Attended, time to follow-up, meetings', sales:'Alerted at a set engagement level', approves:'Audience team'},
+    enters:'Registers for or attends any event', leaves:'Books a meeting, opts out, or 90 days pass', keptOut:'Already in Sales follow-up',
+    clash:['Live product launch','Sales follow-up','This journey'], cap:1,
+    assets:[['Thank-you note',2],['Recording email',2],['Session recap',1],['Topic nurture 1',0],['Topic nurture 2',0]],
+    buildNote:'Attendance comes in from Cvent. Email and web first.',
+    measures:['Registered to attended','Time to follow-up','Consistent engagement','Meetings booked'],
+    brief:{
+      business:'Events cost a lot and the follow-up is uneven. Attendees who hear from us within a week are more likely to meet Sales [CG to confirm].',
+      objective:'Turn every event attendee into an ongoing conversation. Follow up within a week, then nurture on the topics they attended.',
+      audience:'Anyone who registers for or attends a CG event. Out: anyone in Sales follow-up or opted out. For Institutional: plan sponsors and consultants, with RM personal invites first.',
+      learnings:"Attendance and follow-up time are tracked today, unevenly by event. What we don't know: the best follow-up window [to fill with I&A].",
+      design:'Registration or attendance (pull) starts it. Recap and recording, then topic nurture (push). Each event is a campaign burst inside it.',
+      milestones:'', reporting:'Registered to attended, time to follow-up, meetings booked after the event.',
+      rules:'Exit on a meeting, opting out or 90 days. RMs can send a personal note first. Consent captured at registration.'
+    },
+    creative:[['Thank-you note','Thanks for joining us','Watch the recording'],['Session recap','The three ideas worth keeping','Read the recap'],['Topic nurture (2)','More on what you came for','Book a meeting']]
+  },
+  sales: {
+    id:'sales', num:3, session:3, name:'Sales follow-up', badge:'Sales-ready', icon:'calendar', kind:'Pull',
+    blurb:'After a sales touch, marketing follows up with relevant content, and results flow back to Sales.',
+    tests:['How Marketing supports a sales conversation','Results flowing back to Sales'],
+    example:'Example: after a meeting with a Sales contact', briefTitle:'Sales follow-up: after a meeting',
+    kpis:['Time from brief to live','Meetings logged','Time from meeting to log','Time to first follow-up','Content engaged, next step booked','Won and lost returned to Sales'],
+    diamonds:['Meeting logged in Salesforce?','Next step booked?'], reached:'Booked', tacticIf:'if in J1',
+    tactic:{t:'Also in Unknown to known?', s:'Pops up as overlap 5'}, overlap:5,
+    nodes:{
+      n1:{t:'Meets their Sales contact', d:'A meeting with a Sales contact is where it starts.', kind:'Pull', status:'agreed', tag:'SALES'},
+      n2:{t:'Enters sales follow-up', d:'A logged meeting in Salesforce starts follow-up. The Sales contact picks the topics.', kind:'Pull', status:'changed'},
+      n3:{t:'Recap and follow-up content', d:'A meeting recap within two days, with the content the Sales contact picked.', kind:'Push', status:'notyet'},
+      n4:{t:'Topic pieces', d:'Two topic pieces until the next step is booked.', kind:'Push', status:'notyet'},
+      n5:{t:'Results go back to Sales', d:'What the person read and did goes back to Sales, with won and lost results.', kind:'Push', status:'changed'},
+      n6:{t:'Measure and learn', d:'Next step booked and won and lost results feed the next brief.', kind:'Push', status:'notyet'},
+      n7:{t:'Audience step', d:'A step only this audience adds.', kind:'Push', status:'notyet'}
+    },
+    aud:{
+      Institutional:{setup:'Anyone a Sales contact met and logged', n5:'Results go back to Sales', n7:'Consultant gets a plan-level recap', n7d:'Consultants get a plan-level recap of the meeting.', pop:'A second Sales team just logged a meeting with the same contact'},
+      Advisor:{setup:'Advisors a wholesaler met and logged', n1:'Meets their wholesaler', n5:'Results go back to the wholesaler', n7:"Advisor's team gets the recap", n7d:"The advisor's team gets the recap too.", n2d:'A logged meeting in Salesforce starts follow-up. The wholesaler picks the topics.', pop:'A second wholesaler just logged a meeting with the same advisor'},
+      SRG:{setup:'Enterprise client contacts an SRG lead met', n1:'Meets their SRG relationship lead', n5:'Results go back to the SRG lead', n7:'Home office gets a firm-level recap', n7d:'The home office gets a firm-level recap.', n2d:'A logged meeting in Salesforce starts follow-up. The SRG lead picks the topics.', pop:'A wholesaler just logged a meeting with an advisor at the same firm'}
+    },
+    setup:{goal:'A warmer next conversation', out:'Opted out or in an RFP quiet period', rules:'Leads after a sales touch. One email a week.', content:'Recap, follow-up content, topic pieces', channels:'Email. Meetings come from Salesforce', measures:'Time to follow-up, next step booked', sales:'Gets results back', approves:'Audience team'},
+    enters:'A meeting is logged in Salesforce', leaves:'Next step booked, opts out, or 60 days pass', keptOut:'In an RFP quiet period [to confirm]',
+    clash:['This journey after a sales touch','Event follow-up','Unknown to known nurture'], cap:1,
+    assets:[['Meeting recap',2],['Follow-up content',2],['Topic piece 1',1],['Topic piece 2',0],['Results to Sales',0]],
+    buildNote:'Meetings come in from Salesforce. Email first.',
+    measures:['Time to follow-up','Content engaged','Next step booked','Won and lost returned'],
+    brief:{
+      business:'Sales meetings end without consistent follow-up, and Marketing rarely hears what happened next [CG to confirm].',
+      objective:'Follow every logged meeting with relevant content within two days, and send results back so the next conversation starts warmer.',
+      audience:'Anyone a Sales contact met and logged in Salesforce. Out: opted out, or in an RFP quiet period [to confirm]. For Institutional: the relationship manager picks the topics.',
+      learnings:"Meetings are logged in Salesforce, often days late. What we don't know: how fast follow-up has to land [to fill with I&A].",
+      design:'A logged meeting (pull) starts it. A recap and follow-up content, then topic pieces (push) until the next step is booked. Results go back to Sales.',
+      milestones:'', reporting:'Time to follow-up, content engaged, next step booked, won and lost returned.',
+      rules:'Leads after a sales touch. Exit on a booked next step, opting out or 60 days. Consent applies.'
+    },
+    creative:[['Meeting recap','What we covered, and what is next','Reply to your Sales contact'],['Follow-up content','The pieces you asked about','Read more'],['Topic pieces (2)','Going deeper on your topics','Book the next step']]
+  }
+};
+
+/* Overlaps. q1 and q3 options are specific; q2 and q4 are the same everywhere */
+const Q2 = ['Lead audience team','CI Pro / programs','MAP Ops','Sales','Leadership forum'];
+const Q4_TIER = ['Global','Journey','Audience'];
+const Q4_RULE = ['Priority','Suppression','Frequency cap','Exclusion'];
+const OVERLAPS = [
+  {id:1, t:'Institutional consultant registers for CI Pro', at:'Engage with outlook content', journeys:['u2k','event'],
+   head:'A consultant who advises several plan sponsors registers for CI Pro',
+   sub:'CI Pro is built for advisors. The consultant now qualifies for the advisor welcome and the institutional outlook nurture.',
+   week:[['Mon','u2k','Reads the outlook'],['Tue','u2k','Registers for CI Pro'],['Tue','u2k','Advisor welcome email'],['Wed','event','Invitation to a plan sponsor webinar'],['Thu','u2k','Outlook nurture email']],
+   q1:['Unknown to known','Event follow-up','Merge into one touch','Pause one'], q3:['Institutional welcome only','Advisor welcome only','Plan-level summary','No email this week'],
+   lens:'Would the answer change if the consultant only advises one plan sponsor?', ai:'Should the audience agent route consultants to the institutional version on its own, or suggest it for a person to approve?', feeds:'Feeds on-site open questions #4 (AEP, CCE and SFMC) and #8 (cross-audience lead).'},
+  {id:2, t:'Someone already in sales follow-up registers', at:'Becomes known', journeys:['u2k','sales'],
+   head:'Someone met their Sales contact last week, then reads the outlook and registers for CI Pro',
+   sub:'Sales follow-up is already running. Registration now starts the welcome and the outlook nurture. Both land in the same week.',
+   week:[['Mon','sales','Meets their Sales contact'],['Tue','sales','Follow-up email: topics from the meeting'],['Wed','u2k','Registers for CI Pro'],['Wed','u2k','Welcome email'],['Thu','u2k','Outlook nurture email'],['Thu','sales','Follow-up content, second email'],['Fri','event','Event invitation']],
+   q1:['Unknown to known','Sales follow-up','Merge into one touch','Pause one','Sales decides'], q3:['Welcome only','Follow-up only','Welcome now, nurture after','Sales call, no email'],
+   lens:'Would the answer change for a consultant who advises several plan sponsors?', ai:'An audience agent flags the overlap before either send. Should it hold one send on its own, or only suggest, with a person approving?', feeds:'Feeds on-site open questions #8 (who leads cross-audience journeys) and #2 (global rules).'},
+  {id:3, t:'SRG contact attends the Summit', at:'Event follow-up starts', journeys:['event','sales'],
+   head:'A contact at an enterprise client attends the Summit while their firm is in an SRG conversation',
+   sub:'Event follow-up wants to send the recap and topic nurture. The SRG lead is mid-conversation with the firm.',
+   week:[['Mon','event','Attends the Summit'],['Tue','event','Thank-you note'],['Wed','sales','SRG lead meets the home office'],['Wed','event','Recording email'],['Thu','sales','Follow-up content from the SRG lead'],['Fri','event','Topic nurture 1']],
+   q1:['Event follow-up','Sales follow-up','Merge into one touch','Pause one'], q3:['Thank-you only','SRG lead sends the recap','Recap now, nurture after','Nothing until the SRG lead says'],
+   lens:'Would the answer change if the contact were an advisor at the firm, not the home office?', ai:'Should the sales signal agent tell the SRG lead before the event follow-up sends?', feeds:'Feeds on-site open questions #8 (cross-audience lead) and #5 (first channels).'},
+  {id:4, t:'Recording cleared for institutional only', at:'Session content goes out', journeys:['event'],
+   head:'The Summit recording is cleared for institutional audiences only',
+   sub:'Advisors who attended expect the recording. Compliance cleared it for institutional use only.',
+   week:[['Mon','event','Advisor attends the Summit'],['Tue','event','Thank-you note'],['Wed','event','Recording email (institutional)'],['Thu','event','Advisor asks for the recording']],
+   q1:['Build an advisor version','Send the recap instead','Hold the recording','Merge into one touch'], q3:['Recap only','Advisor-cleared clips','Nothing until cleared','Wholesaler sends a note'],
+   lens:'Who pays for the advisor version, and how fast can Compliance clear it?', ai:'Should the compliance agent flag content cleared for one audience before it enters another journey?', feeds:'Feeds on-site open question #7 (Compliance turnaround).'},
+  {id:5, t:'Two Sales teams want the next touch', at:'Sales gets an alert', journeys:['sales','u2k'],
+   head:'Two Sales teams log a meeting with the same contact in the same week',
+   sub:'Both want their follow-up to send. The contact would get two recaps and two sets of topic pieces.',
+   week:[['Mon','sales','Wholesaler meeting logged'],['Tue','sales','Recap from team A'],['Wed','sales','SRG lead meeting logged'],['Thu','sales','Recap from team B'],['Fri','u2k','Outlook nurture email']],
+   q1:['First meeting leads','Latest meeting leads','Merge into one touch','Sales decides'], q3:['One recap, both topics','Two recaps','Recap from the first team only','Sales call, no email'],
+   lens:'Does the answer change if one of the teams is Institutional Sales?', ai:'Should the sales signal agent tell both teams before the second recap sends?', feeds:'Feeds on-site open question #8 (cross-audience lead).'},
+  {id:6, t:'Meeting logged days late', at:'Follow-up starts', journeys:['sales'],
+   head:'A meeting is logged in Salesforce six days after it happened',
+   sub:'The two-day follow-up window has passed. The recap would land a week late.',
+   week:[['Mon','sales','Meets their Sales contact'],['Sat','sales','Meeting logged'],['Mon','sales','Recap email, a week late']],
+   q1:['Send the recap anyway','Skip to topic pieces','Sales sends a personal note','Pause one'], q3:['Late recap','Topic piece only','Personal note from Sales','Nothing'],
+   lens:'What is the longest delay where a recap still helps?', ai:'Should the meeting assistant prompt the Sales contact to log the meeting the same day?', feeds:'Feeds on-site open question #9 (measures).'},
+  {id:7, t:'One person qualifies for all three', at:'Any entry, in session 3', journeys:['u2k','event','sales'],
+   head:'One person registers, attends an event and meets Sales in the same week',
+   sub:'All three journeys want to send. With no rule they would get seven messages in five days.',
+   week:[['Mon','u2k','Registers for CI Pro'],['Mon','u2k','Welcome email'],['Tue','event','Attends a webinar'],['Wed','event','Thank-you note'],['Wed','sales','Meets their Sales contact'],['Thu','sales','Recap email'],['Thu','u2k','Outlook nurture email'],['Fri','event','Recording email']],
+   q1:['Sales follow-up','Event follow-up','Unknown to known','Merge into one touch'], q3:['One weekly digest','Sales recap only','Welcome and recap only','Sales call, no email'],
+   lens:'Is a global frequency cap enough, or does this need a journey priority?', ai:'Should the audience agent hold sends over the cap on its own, with a person reviewing after?', feeds:'Feeds on-site open questions #2 (global rules) and #6 (consent).'}
+];
+
+const OPEN_QUESTIONS = [
+  ['#1 Governance forum','Answered'],['#2 Global rules','Partly'],['#3 MAP Ops and TMT / MarTech','Not covered'],['#4 AEP, CCE and SFMC','Not covered'],
+  ['#5 First channels','Partly'],['#6 Consent','Partly'],['#7 Compliance turnaround','Not covered'],['#8 Cross-audience lead','Answered'],
+  ['#9 Measures','Partly'],['#10 Shared language','Answered'],['#11 AI and Run and tune','Partly']
+];
+
+/* Seed: the sample state the room starts from. "Reset to sample" brings it back. */
+function seedState(){
+  const S = {v:3, aud:'Institutional', cur:'u2k', jv:{}, raci:{}, forum:{}, ov:{}, agents:{}, dec:[], parking:[], custom:{}, briefs:{}, created:Date.now()};
+  AUDS.forEach(a=>{S.raci[a]={}; S.ov[a]={}});
+  const agree=(row,auds)=>auds.forEach(a=>S.raci[a][row]={state:'agreed'});
+  agree('r1-2',AUDS); agree('r1-3',AUDS); agree('r1-18',AUDS); agree('r2-12',AUDS); agree('r2-3',AUDS);
+  agree('r1-8',['Advisor','SRG']); agree('r1-11',['Advisor','Institutional']); agree('r1-12',['Institutional','SRG']);
+  agree('r1-5',['Advisor','SRG']);
+  S.raci.Institutional['r1-5']={state:'challenged', decides:'Marketing Enablement', does:['TMT / MarTech','I&A','Audience team'], reason:'Decision right', note:'Once the data is in AEP, the platform team answers for it.'};
+  S.forum['r1-5']={mode:'rule', decides:'Marketing Enablement', text:'Marketing Enablement decides data readiness and consent once data is in AEP. The audience team does the work.'};
+  agree('r1-7',['Advisor']);
+  S.raci.Institutional['r1-7']={state:'challenged', decides:'Marketing leadership', reason:'Decision right', note:'CI Pro registration is a program-led step.'};
+  S.raci.SRG['r1-7']={state:'challenged', decides:'MAP Ops', reason:'Skills', note:''};
+  S.forum['r1-7']={mode:'park', text:'Who sets journey rules for a program-led step such as CI Pro registration.'};
+  agree('r2-7',['Institutional','SRG']);
+  S.raci.Advisor['r2-7']={state:'challenged', decides:'Audience team', reason:'Decision right', note:'The audience team should set the alert level with Sales.'};
+  S.raci.Advisor['r1-15']={state:'challenged', decides:'Sales', reason:'Not how it works today', note:''};
+  S.forum['r2-7']={mode:'park', text:'Who sets the Sales alert threshold: the audience team or Sales.'};
+  S.forum['r1-15']={mode:'park', text:'Who agrees the Sales hand-off and SLA.'};
+  // Overlap 2 answers by audience
+  S.ov.Advisor[2]={q1:'Sales follow-up', q2:'Lead audience team', q3:'Welcome now, nurture after', tier:'Journey', rule:'Priority', status:'saved'};
+  S.ov.Institutional[2]={q1:'Merge into one touch', q2:'Lead audience team', q3:'Welcome now, nurture after', tier:'Global', rule:'Frequency cap', status:'saved'};
+  S.ov.SRG[2]={q1:'Sales follow-up', q2:'Lead audience team', q3:'Follow-up only', tier:'Journey', rule:'Priority', status:'saved'};
+  AUDS.forEach(a=>S.ov[a][1]={q1:'Unknown to known', q2:'Lead audience team', q3:'Institutional welcome only', tier:'Audience', rule:'Exclusion', status:'saved'});
+  S.parking = [
+    {id:'p1', t:'Do PCS audiences need their own journey versions?', aud:'Advisor', j:'Unknown to known', at:'Day 2'},
+    {id:'p2', t:'Who funds requests for new data?', aud:'Institutional', j:'Event follow-up', at:'Sprint 5'},
+    {id:'p3', t:'Quiet hours for institutional contacts', aud:'Institutional', j:'Event follow-up', at:'Day 2'},
+    {id:'p4', t:'Dealer filing timing for advisor content', aud:'Advisor', j:'Sales follow-up', at:'Follow-up'},
+    {id:'p5', t:'Should Sales teams see Run and tune?', aud:'SRG', j:'Sales follow-up', at:'Day 2'},
+    {id:'p6', t:'Who maintains the shared content tags?', aud:'SRG', j:'All', at:'Follow-up'}
+  ];
+  const d=(what,type,j,by,status,aud)=>({id:'s'+Math.random().toString(36).slice(2,8), at:'Dec 14 · sample', aud:aud||'All', j, screen:'Sample', what, choice:status, type, by, sample:true});
+  S.dec = [
+    d('The audience agent may suggest holds. A person approves every hold before it applies.','AI decision','All journeys','2 of 3 audiences','Saved'),
+    d('Recording cleared for institutional only: content teams build an advisor version. Compliance approves.','Content and approval','Event follow-up','All 3 audiences','Saved'),
+    d('An SRG contact at the Summit stays in institutional follow-up. Advisor nurture waits until it ends.','Audience rule','Event follow-up','Forum ruling','Saved'),
+    d('Communication objective is missing from all three briefs.','Brief gap','All journeys','All 3 audiences','Action')
+  ];
+  return S;
+}

@@ -1,0 +1,46 @@
+# MAP Journey Designer
+
+Interactive workshop app for the Capital Group Marketing Activation Program. Tables (Advisor, Institutional, SRG) set up a journey, challenge who decides each step, answer the overlap questions, write the brief and log decisions. The facilitator view compares every table's answers.
+
+The whole app is one file: `dist/index.html`. Open it in a browser or host it anywhere static (GitHub Pages works).
+
+## Shared database: see each other's answers
+
+Without a database each laptop keeps its own answers in the browser. With a free Supabase project, every laptop that joins the same **workshop code** sees the other tables' answers within a few seconds: RACI challenges, forum rulings, overlap answers, briefs, AI agent levels, your own journeys, the decision log and the parking lot. Each table's answers stay under its own audience, so nothing overwrites another table's work.
+
+### One-time setup (about 5 minutes)
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. In the project, open **SQL editor**, paste `supabase/schema.sql`, and run it.
+3. In **Project Settings > API**, copy the **Project URL** and the **anon public** key.
+4. Either:
+   - **Bake them into the page:** copy `src/config.example.js` to `src/config.js`, fill in `supabaseUrl`, `supabaseAnonKey` and optionally a default `room`, then run `python3 build.py`. (`src/config.js` is git-ignored; the anon key is public by design, so it is fine in the built page.)
+   - **Or paste them in the app:** click **Not shared** in the header, enter the URL, key and a workshop code, and click **Join**.
+
+### On the day
+
+- The first laptop to join a code shares its answers as the starting point. Later laptops load the shared answers (their local answers are replaced).
+- Click the status pill in the header (**Live · code**) and **Copy invite link** to send the others a link that joins the same code directly (`?room=...`).
+- Each laptop picks its table's audience from the audience menu. Changes are sent half a second after they are made and other laptops check for changes every 2.5 seconds.
+- If the network drops, the pill shows **Offline · retrying** and changes are sent when it comes back.
+- **Reset to sample** and **Start blank** on *What we decided* apply to every table in the session.
+- To start a code over, use a new code, or delete its rows in Supabase: `delete from public.mapjd_events where room = 'your-code';`
+
+### How it works
+
+`src/sync.js` stores every change as a row in `mapjd_events` (workshop code, which answer, its new value, which table). Each laptop replays the rows in order, so the latest change to an answer wins. Row-level security lets the anon key read and add rows only; nobody can edit or delete history from the app.
+
+## Develop
+
+```
+src/
+  data.js        content: teams, journeys, RACI rows, overlaps, sample answers
+  core.js        state, RACI logic, routing, header, modals, challenge drawer
+  pages1-3.js    screens
+  sync.js        shared database
+  styles.css, fragments/, images.json
+build.py         bundles everything into dist/index.html
+supabase/schema.sql
+```
+
+Edit files in `src/`, then run `python3 build.py`.

@@ -1,0 +1,230 @@
+/* MAP Journey Designer · Journey, Overlaps, Facilitator compare */
+'use strict';
+
+/* =================== JOURNEY =================== */
+PAGES.journey = {
+  w: 1776, journey: true, title: p => 'Journey · ' + J(p[0]).name + ' · ' + S.aud,
+  render(p){
+    const j = J(p[0]); const v = jv(j.id);
+    if (p[1] && NODE_META[p[1]]) v.selNode = p[1];
+    if (!NODE_META[v.selNode]) v.selNode = 'n2';
+    const st = j.setup; const a = (j.aud || {})[S.aud] || {};
+    const counts = {agreed:0, challenged:0, changed:0, notyet:0}; FLOW.nodes.forEach(n => counts[v.nodes[n.id].status]++);
+    return `<div class="jc">${header('journey', {w:1776})}
+      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">Journey ${j.num || ''}${j.num ? ' · ' : ''}${esc(j.name)} · always on <span style="font-size:13px;font-weight:600;color:#0A63B0;margin-left:10px;vertical-align:middle">${esc(AL(S.aud))} version</span></div>
+      ${STAGES.map((s, i) => `<div class="abs stagehd" style="left:${36 + i * 216}px;top:128px;width:200px;height:32px;background:${s.color}">${i ? i + ' ' + s.name : s.long}</div>
+        <div class="abs kpi" style="left:${36 + i * 216}px;top:166px;width:200px;height:48px">${esc(j.kpis[i])}</div>`).join('')}
+      <div class="abs" style="left:40px;top:232px;width:192px;background:#fff;border:1px solid #D9DEE5;border-radius:10px;padding:14px">
+        <div class="lbl" style="font-size:11px">Set up once · Tab 1</div><div style="font-size:16px;font-weight:700;color:#0B2E59;margin:6px 0 10px">What we set up</div>
+        <ul style="margin:0;padding-left:16px;font-size:12px;line-height:17px;color:#1F2937">${[['Audience', a.setup || st.audience || ''], ['Goal', st.goal], ['Kept out', v.keptOut || st.out], ['Rules', `${v.clash.findIndex(c => /^This journey/.test(c)) === 0 ? 'Ranks first in a clash.' : 'Ranks below ' + v.clash[0].toLowerCase() + '.'} ${v.cap === 1 ? 'One email' : v.cap + ' emails'} a week.`], ['Content', v.assets.map(x => x[0]).join(', ')], ['Channels', st.channels], ['Measures', j.measures.filter((m, i) => v.measures[i]).join(', ')], ['Sales', st.sales], ['Approves', who('r1-18').decides]].map(([k, x]) => `<li style="margin-bottom:8px"><b>${k}:</b> ${esc(x)}</li>`).join('')}</ul>
+        <div style="margin-top:18px;display:flex;flex-direction:column;gap:6px"><a href="#/brief/${j.id}" style="font-weight:600;font-size:13px">Edit the brief</a><a href="#/setup/${j.id}" style="font-weight:600;font-size:13px">Open Set it up</a></div></div>
+      ${flowSVG(j)}
+      ${FLOW.diamonds.map((d, i) => `<div class="abs diamond" style="left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px">${esc(j.diamonds[i])}</div>`).join('')}
+      ${FLOW.nodes.map(n => flowNode(j, v, n)).join('')}
+      <div class="abs tactic" data-act="openOverlap" data-ov="${j.overlap}" style="left:1136px;top:440px;width:160px;height:112px"><span class="tag" style="background:#fff;color:#0B2E59">JOURNEY TACTIC</span><b style="display:block;color:#fff;font-size:13px;margin:8px 0 2px">${esc(j.tactic.t)}</b>${esc(j.tactic.s)}</div>
+      ${region('pop', () => popover(j, v, a))}
+      ${FLOW.checks.map(c => `<div class="abs dot g" title="Compliance checks here" style="left:${c.x}px;top:${c.y}px" data-act="selNode" data-n="${c.node}">${ic('shield', 11)}</div>`).join('')}
+      ${FLOW.bolts.map(c => `<div class="abs dot r" title="An overlap pops up here" style="left:${c.x}px;top:${c.y}px" data-act="openOverlap" data-ov="${j.overlap}">${ic('bolt', 11)}</div>`).join('')}
+      ${j.custom ? '' : FLOW.see.map(c => `<button class="abs seeit" style="left:${c.x}px;top:${c.y}px" data-see="${c.to}">${ic('eye', 11)} See it</button>`).join('')}
+      <div class="abs" style="left:36px;top:892px;width:1260px;background:#EEF9F5;border:1px solid #BDE5D6;border-radius:10px;padding:8px 16px 14px">
+        <div class="row" style="gap:10px;font-size:12px"><b style="letter-spacing:.06em;color:#0F4A43">AI AGENTS · GOVERNED · ILLUSTRATIVE</b><span class="muted">Each has a named owner and a set level. A person approves anything client-facing.</span>
+          <span style="margin-left:auto" class="row">${LEVELS.map((l, i) => `<span class="agent l${i}" style="cursor:default">${l}</span>`).join('')}<a href="#/ai" style="font-weight:600;margin-left:6px">See all agents</a></span></div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:10px">${STAGES.map(s => `<div><div class="row" style="gap:6px;flex-wrap:wrap">${AGENTS.filter(g => g.stage === s.n).map(g => `<span class="agent l${agentLevel(g)}" data-go="ai">${esc(g.name)}</span>`).join('')}</div>
+          ${s.n ? `<div class="small muted" style="margin-top:6px">${AGENTS.filter(g => g.stage === s.n).map(g => esc(g.does) + '.').join(' ')}</div>` : ''}</div>`).join('')}</div></div>
+      <div class="abs" style="left:56px;top:1048px;width:1240px">${region('legend', () => `<div class="row" style="gap:10px;flex-wrap:wrap;font-size:12px;color:#5B6472">${badge('agreed')} ${counts.agreed} <span>·</span> ${badge('challenged')} ${counts.challenged} <span>·</span> ${badge('changed')} ${counts.changed} <span>·</span> ${badge('notyet')} ${counts.notyet}
+        <span style="flex-basis:100%;line-height:18px">Status as this table left it. Proposed owners from the SteerCo 2 RACI with the Dec 8 updates, a draft to challenge. Shield: Compliance checks here. Bolt: an overlap pops up here. See it: an example screen. Dashed: enters another journey. Green: added for this audience. Click any step to agree or challenge who decides.</span></div>`)}</div>
+      <div class="abs" style="left:1328px;top:80px;width:400px">${region('jpanel', () => nodePanel(j, v))}
+        <button class="btn lg block" style="margin-top:16px" data-act="saveVersion">Save our version</button></div>
+    </div>`;
+  }
+};
+function flowSVG(j){
+  const lines = FLOW.edges.map((e, i) => {
+    const col = e.color || '#5B6472'; const pts = e.p.map(p => p.join(',')).join(' ');
+    let lab = '';
+    if (e.label) { let t = e.label[0]; if (t === '$reached') t = j.reached; if (t === '$tactic') t = j.tacticIf; lab = `<text x="${e.label[1]}" y="${e.label[2] + 12}" font-size="12" font-weight="600" fill="#5B6472" font-family="Inter,system-ui,sans-serif">${esc(t)}</text>`; }
+    return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" ${e.dash ? 'stroke-dasharray="5 4"' : ''} marker-end="url(#ah${col.slice(1)})"/>${lab}`;
+  }).join('');
+  const mk = c => `<marker id="ah${c.slice(1)}" orient="auto" markerWidth="8" markerHeight="8" refX="6" refY="4"><path d="M0 0 L8 4 L0 8 Z" fill="${c}"/></marker>`;
+  return `<svg class="abs" style="left:0;top:0;pointer-events:none" width="1320" height="900"><defs>${mk('#5B6472')}${mk('#A3195B')}${mk('#1D6B4F')}</defs>${lines}</svg>`;
+}
+function flowNode(j, v, n){
+  const nt = nodeText(j.id, n.id); const st = v.nodes[n.id].status; const m = NODE_META[n.id]; const w = who(m.raci);
+  const on = v.selNode === n.id;
+  return `<div class="abs node ${n.added ? 'added' : ''} ${on ? 'on' : ''}" data-act="selNode" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
+    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${n.added && st === 'notyet' ? '' : badge(st)}</div><b>${esc(nt.t)}</b>Decides: ${esc(w.decides)}</div>`;
+}
+function popover(j, v, a){
+  const o = (S.ov[S.aud] || {})[j.overlap]; const done = o && o.status;
+  return `<div class="abs popover ${done ? 'done' : ''}" style="left:1124px;top:572px;width:184px;min-height:196px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:.06em;color:${done ? '#1D6B4F' : '#A3195B'}">${done ? '✓ OVERLAP · DECIDED' : `${ic('bolt', 10)} OVERLAP · JUST HAPPENED`}</div>
+    <div style="font-size:13px;font-weight:700;color:#0B2E59;line-height:17px;margin:6px 0">${esc(a.pop || OVERLAPS.find(x => x.id === j.overlap).head)}</div>
+    <div class="small muted" style="font-size:11px;line-height:15px">${done ? `Your table: ${esc(o.q1 || '—')} leads, ${esc(o.q2 || '—').toLowerCase()} decides.` : 'Two journeys want to send this week. Resolve it before you move on.'}</div>
+    <button class="btn sm block" style="margin-top:10px;background:${done ? '#fff' : '#A3195B'};border-color:${done ? '#C9D1DC' : '#A3195B'};color:${done ? '#0B2E59' : '#fff'}" data-act="openOverlap" data-ov="${j.overlap}">${done ? 'Review it' : 'Resolve now'}</button></div>`;
+}
+function nodePanel(j, v){
+  const id = v.selNode; const n = FLOW.nodes.find(x => x.id === id); const m = NODE_META[id]; const nt = nodeText(j.id, id); const st = v.nodes[id].status;
+  const stage = STAGES[n.stage]; const w = who(m.raci); const e = (S.raci[S.aud] || {})[m.raci]; const e2 = (S.raci[S.aud] || {})[m.also]; const w2 = who(m.also);
+  const ag = AGENTS.find(g => g.id === m.agent); const editing = v.editNode === id;
+  const idx = FLOW.order.indexOf(id);
+  return `<div class="card" style="padding:20px;min-height:1040px;display:flex;flex-direction:column">
+    <div class="row" style="gap:6px"><span class="tag" style="background:${stage.color}">${stage.n} ${stage.name.toUpperCase()}</span><span class="tag ${nt.tag}">${nt.tag}</span><span class="badge st-notyet">${nt.kind}</span>${badge(st)}
+      <button class="lnk" style="margin-left:auto;color:#5B6472" data-act="editNode">${editing ? 'Done' : 'Edit'}</button></div>
+    ${editing ? `<input class="in" style="margin-top:14px;font-size:18px;font-weight:700;color:#0B2E59" data-act-change="nodeText" data-f="t" value="${esc(nt.t)}"><textarea class="ta" style="margin-top:8px;min-height:70px" data-act-change="nodeText" data-f="d">${esc(nt.d)}</textarea><div class="small muted" style="margin-top:4px">Changes save to the ${esc(AL(S.aud))} version and mark the step Changed.</div>`
+      : `<div style="font-size:22px;font-weight:700;color:#0B2E59;margin:14px 0 6px">${esc(nt.t)}</div><div style="font-size:15px;line-height:22px;color:#4B5563">${esc(nt.d)}</div>`}
+    <div class="small muted" style="margin-top:6px">At the line: <b style="color:#0B2E59">${esc(m.line)}</b></div>
+    <div class="hr"></div>
+    <div class="lbl">Who · proposed in the SteerCo RACI</div>
+    <div class="small muted" style="margin:4px 0 12px">${rowLabel(m.raci)} · ${esc(rowDef(m.raci).t)}${e && e.state === 'challenged' ? ` · <b style="color:#7A4F00">your table: ${esc(e.decides)}</b>` : ''}</div>
+    ${whoHTML(w, {inf:true})}
+    <div class="row" style="gap:10px;margin-top:16px"><button class="btn lg agree ${e && e.state === 'agreed' ? 'on' : ''}" style="flex:1;${e && e.state === 'agreed' ? '' : 'background:#0B2E59;color:#fff;border-color:#0B2E59'}" data-act="nodeAgree">${e && e.state === 'agreed' ? '✓ Agreed and saved' : 'Agree and save'}</button><button class="btn lg ghost" style="flex:1" data-act="nodeChal">Challenge</button></div>
+    <div class="small" style="margin-top:8px;color:#1D6B4F;font-weight:600;min-height:18px">${e ? (e.state === 'agreed' ? 'Saved to What we decided' : 'Challenge saved · ' + esc(e.reason || 'no reason given')) : ''}</div>
+    <div class="note" style="margin-top:10px">Also runs on <b>${rowLabel(m.also)}</b>, ${esc(rowDef(m.also).t.toLowerCase())}. Proposed: <b>${esc(w2.decides)}</b> decides${w2.does.length ? ', ' + esc(w2.does.slice(0, 2).join(' and ')) + ' do it' : ''}.
+      ${e2 ? `<b style="color:${e2.state === 'agreed' ? '#1D6B4F' : '#7A4F00'}">${e2.state === 'agreed' ? '✓ Agreed' : 'Challenged → ' + esc(e2.decides)}</b>` : `<a data-act="alsoAgree">Agree</a> · <a data-act="alsoChal">Challenge</a>`}</div>
+    <div class="ainote" style="margin-top:14px"><div class="lbl" style="color:#0F4A43">✦ AI agent at this step</div>
+      <div style="margin-top:6px;font-size:14px;line-height:21px"><b>${esc(ag.name)} agent</b> · ${LEVELS[agentLevel(ag)].toLowerCase()} · answers to ${esc(ag.owner.toLowerCase())}. ${esc(ag.does)}. A person approves anything client-facing.</div>
+      <div style="background:#fff;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:13px;line-height:19px">Illustrative and governed: registered before use, an owning team, every action logged. <a href="#/ai" style="font-weight:600">How agents are governed</a></div></div>
+    <div class="row between" style="margin-top:auto;padding-top:20px"><button class="lnk" data-act="stepNode" data-d="-1" ${idx > 0 ? '' : 'disabled style="opacity:.4"'}>Previous step</button><span class="small muted">${idx + 1} of ${FLOW.order.length}</span><button class="lnk" data-act="stepNode" data-d="1" ${idx < FLOW.order.length - 1 ? '' : 'disabled style="opacity:.4"'}>Next step</button></div></div>`;
+}
+const jRefresh = () => { rerender(); };
+ACT.selNode = t => { const v = curV(); v.selNode = t.dataset.n; v.editNode = null; save(); jRefresh(); };
+ACT.stepNode = t => { const v = curV(); const i = FLOW.order.indexOf(v.selNode) + +t.dataset.d; if (i < 0 || i >= FLOW.order.length) return; v.selNode = FLOW.order[i]; v.editNode = null; save(); jRefresh(); };
+ACT.editNode = () => { const v = curV(); v.editNode = v.editNode ? null : v.selNode; save(); jRefresh(); };
+ACT.nodeText = t => { const v = curV(); const n = v.nodes[v.selNode]; n[t.dataset.f] = t.value; if (n.status !== 'challenged') n.status = 'changed';
+  record({screen:'Journey', what:'Step: ' + nodeText(S.cur, v.selNode).t, choice:'Edited for ' + AL(S.aud) + (t.dataset.f === 't' ? ': renamed' : ': description changed'), type:'Audience version'}); save(); };
+ACT.nodeAgree = () => { const v = curV(); const id = v.selNode; const m = NODE_META[id]; const e = S.raci[S.aud][m.raci];
+  if (e && e.state === 'agreed') { delete S.raci[S.aud][m.raci]; v.nodes[id].status = 'notyet'; save(); toast('Agreement undone'); jRefresh(); return; }
+  agreeRow(m.raci, {screen:'Journey', what:'Step: ' + nodeText(S.cur, id).t}); v.nodes[id].status = 'agreed'; save(); toast('Saved to What we decided'); jRefresh(); };
+ACT.nodeChal = () => { const v = curV(); const id = v.selNode; const m = NODE_META[id]; const t = nodeText(S.cur, id).t;
+  openChallenge({row:m.raci, back:t, screen:'Journey', what:'Step: ' + t, onSave: () => { v.nodes[id].status = 'challenged'; }}); };
+ACT.alsoAgree = () => { const v = curV(); const m = NODE_META[v.selNode]; agreeRow(m.also, {screen:'Journey', what:'Step: ' + nodeText(S.cur, v.selNode).t}); toast('Saved to What we decided'); jRefresh(); };
+ACT.alsoChal = () => { const v = curV(); const m = NODE_META[v.selNode]; const t = nodeText(S.cur, v.selNode).t; openChallenge({row:m.also, back:t, screen:'Journey', what:'Step: ' + t}); };
+ACT.openOverlap = t => go('overlaps/' + t.dataset.ov);
+ACT.saveVersion = () => { const j = J(S.cur); const v = curV(); v.saved = now(); const c = {agreed:0, challenged:0, changed:0}; FLOW.nodes.forEach(n => { if (c[v.nodes[n.id].status] != null) c[v.nodes[n.id].status]++; });
+  record({screen:'Journey', what:j.name + ' · ' + AL(S.aud) + ' version', choice:`Saved our version · ${c.agreed} agreed, ${c.challenged} challenged, ${c.changed} changed`, type:'Journey version'}); toast('Version saved. Here is everything decided so far.'); go('decided'); };
+
+/* =================== OVERLAPS =================== */
+PAGES.overlaps = {
+  w: 1440, title: 'Overlap',
+  render(p){
+    const id = +(p[0] || 2); const o = OVERLAPS.find(x => x.id === id) || OVERLAPS[1];
+    const a = (S.ov[S.aud] = S.ov[S.aud] || {}); const ans = a[o.id] = a[o.id] || {};
+    const fromJ = J(S.cur); const pop = ((fromJ.aud || {})[S.aud] || {}).pop;
+    return header('journey') + `<div style="display:grid;grid-template-columns:300px 1fr;gap:24px;padding:28px 40px 48px">
+      <div><div class="lbl" style="font-size:12px;margin-bottom:12px">Overlaps · pop up as you reach the step</div>
+        ${OVERLAPS.map(x => { const s = (S.ov[S.aud] || {})[x.id]; const st = s && s.status; return `<a href="#/overlaps/${x.id}" class="card" style="display:block;padding:12px 14px;margin-bottom:10px;${x.id === o.id ? 'border:2px solid #0A63B0' : ''}">
+          <div style="font-size:13px;font-weight:700;color:#0B2E59;line-height:18px">${x.id} · ${esc(x.t)}</div>
+          <div class="small" style="margin-top:3px;color:${x.id === o.id ? '#0A63B0' : '#5B6472'}">${st === 'forum' ? '<b style="color:#A3195B">Sent to the forum</b> · ' : st ? '<b style="color:#1D6B4F">✓ Decided</b> · ' : x.id === o.id ? 'Live now · ' : ''}pops up at: ${esc(x.at)}</div></a>`; }).join('')}
+        <div class="small muted" style="margin-top:6px">Answers save to the ${esc(AL(S.aud))} table. Switch audience in the top right.</div></div>
+      <div>
+        <div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#A3195B">OVERLAP · POPPED UP AT "${esc(o.at.toUpperCase())}" · ${o.journeys.map(x => esc(J(x).name.toUpperCase())).join(' MEETS ')}</div>
+        <h1 class="title">${esc(o.id === fromJ.overlap && pop ? pop : o.head)}</h1><div class="sub" style="margin-top:6px">${esc(o.sub)}</div>
+        ${region('week', () => weekView(o, ans))}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+          ${qCard('1. Which journey leads this week?', o.q1, ans.q1, 'q1')}${qCard('2. Which one team decides?', Q2, ans.q2, 'q2')}
+          ${qCard('3. What does the person see this week?', o.q3, ans.q3, 'q3')}
+          <div class="card"><div class="h3" style="font-size:15px;margin-bottom:12px">4. What rule settles it next time?</div><div class="chips">${Q4_TIER.map(x => `<span class="chip ${ans.tier === x ? 'on' : ''}" data-act="ovPick" data-q="tier" data-v="${esc(x)}">${x}</span>`).join('')}<span class="muted" style="align-self:center">·</span>${Q4_RULE.map(x => `<span class="chip ${ans.rule === x ? 'on' : ''}" data-act="ovPick" data-q="rule" data-v="${esc(x)}">${x}</span>`).join('')}</div>
+            ${ans.tier && ans.rule ? `<div class="small" style="margin-top:10px;color:#0B2E59">Next time: a <b>${esc(ans.tier.toLowerCase())}</b> ${esc(ans.rule.toLowerCase())} rule settles it before anyone has to.</div>` : ''}</div>
+          <div class="card"><div class="h3" style="font-size:15px">Your lens</div><div style="font-size:14px;line-height:21px;color:#4B5563;margin:6px 0 10px">${esc(o.lens)}</div><textarea class="ta" style="min-height:60px" placeholder="Your table's answer, one line" data-act-change="ovNote">${esc(ans.note || '')}</textarea></div>
+          <div class="ainote"><div class="h3" style="font-size:15px;color:#0F4A43">✦ AI question</div><div style="font-size:14px;line-height:21px;margin:6px 0 10px">${esc(o.ai)}</div><div class="chips">${['Hold on its own', 'Suggest, a person approves', 'Not at this step'].map(x => `<span class="chip sm ${ans.ai === x ? 'on' : ''}" data-act="ovPick" data-q="ai" data-v="${esc(x)}">${x}</span>`).join('')}</div></div>
+        </div>
+        <div class="row between" style="margin-top:22px;border-top:1px solid #D9DEE5;padding-top:18px"><span class="small muted" style="font-size:13px;max-width:520px">${esc(o.feeds)}</span>
+          <div class="row"><button class="btn ghost lg" data-act="ovForum" data-id="${o.id}">${ans.status === 'forum' ? '✓ Sent to the forum' : 'Send to the forum'}</button><button class="btn lg" data-act="ovSave" data-id="${o.id}" ${ans.q1 && ans.q2 ? '' : 'disabled title="Answer questions 1 and 2 first"'}>Save our decision and go back to the journey</button></div></div>
+      </div></div>`;
+  }
+};
+function qCard(t, opts, val, q){ return `<div class="card"><div class="h3" style="font-size:15px;margin-bottom:12px">${t}</div><div class="chips">${opts.map(x => `<span class="chip ${val === x ? 'on' : ''}" data-act="ovPick" data-q="${q}" data-v="${esc(x)}">${esc(x)}</span>`).join('')}</div></div>`; }
+const JCOL = {u2k:['#DCEBFA', '#0B4F8A'], event:['#E3F2EA', '#1D6B4F'], sales:['#EEF1F5', '#4B5563']};
+function weekView(o, ans){
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].filter(d => d !== 'Sat' || o.week.some(w => w[0] === 'Sat'));
+  const names = Object.fromEntries(o.journeys.concat(['u2k', 'event', 'sales']).map(x => [J(x).name, x]));
+  const leadJ = names[ans.q1];
+  const merge = ans.q1 === 'Merge into one touch'; const pause = ans.q1 === 'Pause one';
+  const withRule = !!ans.q1 && S.showRule !== false;
+  const sends = o.week.filter(w => !/^(Meets|Reads|Registers|Attends|Advisor attends|Wholesaler meeting|SRG lead meeting|SRG lead meets|Meeting logged|Advisor asks)/.test(w[2]));
+  let held = new Set();
+  if (withRule) {
+    if (leadJ) sends.forEach(w => { if (w[1] !== leadJ && !/^Welcome|Thank-you/.test(w[2])) held.add(w); });
+    if (merge) { const byDay = {}; sends.forEach(w => { (byDay[w[0]] = byDay[w[0]] || []).push(w); }); Object.values(byDay).forEach(arr => arr.slice(1).forEach(w => held.add(w))); }
+    if (pause) { const other = o.journeys[1] || o.journeys[0]; sends.forEach(w => { if (w[1] === other) held.add(w); }); }
+  }
+  const total = sends.length - held.size; const js = new Set(sends.filter(w => !held.has(w)).map(w => w[1]));
+  return `<div class="card" style="margin-top:18px"><div class="row between"><div class="row" style="gap:8px"><span style="font-size:15px;font-weight:700;color:#0B2E59">Their week, ${withRule ? 'with your answer applied' : 'with no rule in place'}</span>
+      ${[...new Set(o.week.map(w => w[1]))].map(x => `<span class="legend" style="background:${JCOL[x][0]};color:${JCOL[x][1]}">${esc(J(x).name)}</span>`).join('')}</div>
+      <div class="row" style="gap:14px">${ans.q1 ? `<label class="check" style="margin:0"><input type="checkbox" ${withRule ? 'checked' : ''} data-act-change="toggleRule"><span>Apply our answer</span></label>` : ''}<b style="color:${withRule ? '#1D6B4F' : '#A3195B'};font-size:14px">${total} message${total === 1 ? '' : 's'} from ${js.size} journey${js.size === 1 ? '' : 's'} in ${days.length} days</b></div></div>
+    <div style="display:grid;grid-template-columns:repeat(${days.length},1fr);gap:12px;margin-top:12px">${days.map(d => `<div><div style="font-size:13px;font-weight:600;margin-bottom:6px">${d}</div>${o.week.filter(w => w[0] === d).map(w => `<div class="weekcell ${w[1]} ${held.has(w) ? 'held' : ''}" title="${held.has(w) ? 'Held by your rule' : ''}">${esc(w[2])}${held.has(w) ? ' · held' : ''}</div>`).join('')}</div>`).join('')}</div>
+    <div class="small muted" style="margin-top:8px">Illustrative. Advisors already get about 101 touches a month across asset managers (Cogent, cited in CG's Client Experiences deck, Sep 2024).</div></div>`;
+}
+const curOv = () => { const id = +(R.p[0] || 2); S.ov[S.aud] = S.ov[S.aud] || {}; return S.ov[S.aud][id] = S.ov[S.aud][id] || {}; };
+ACT.ovPick = t => { const a = curOv(); a[t.dataset.q] = a[t.dataset.q] === t.dataset.v ? undefined : t.dataset.v; save(); rerender(); };
+ACT.ovNote = t => { curOv().note = t.value; save(); };
+ACT.toggleRule = t => { S.showRule = t.checked; save(); refresh('week'); };
+ACT.ovForum = t => { const a = curOv(); const o = OVERLAPS.find(x => x.id === +t.dataset.id);
+  if (a.status === 'forum') { a.status = a.q1 ? 'saved' : undefined; save(); rerender(); toast('Taken back from the forum'); return; }
+  a.status = 'forum'; record({screen:'Overlap', what:'Overlap ' + o.id + ': ' + o.t, choice:'Sent to the forum', type:'Overlap', j:o.journeys.map(x => J(x).name).join(' × ')}); toast('Sent to the leadership forum'); rerender(); };
+ACT.ovSave = t => { const a = curOv(); const o = OVERLAPS.find(x => x.id === +t.dataset.id); if (a.status !== 'forum') a.status = 'saved';
+  record({screen:'Overlap', what:'Overlap ' + o.id + ': ' + o.t, choice:`${a.q1} leads · ${a.q2} decides${a.q3 ? ' · they see: ' + a.q3.toLowerCase() : ''}${a.tier && a.rule ? ' · next time: ' + a.tier.toLowerCase() + ' ' + a.rule.toLowerCase() + ' rule' : ''}`, type:'Overlap', j:o.journeys.map(x => J(x).name).join(' × ')});
+  const back = allJourneys().find(x => x.overlap === o.id && x.id === S.cur) ? S.cur : (o.journeys.includes(S.cur) ? S.cur : o.journeys[0]);
+  toast('Overlap decision saved'); go('journey/' + back); };
+
+/* =================== FACILITATOR COMPARE =================== */
+function compareRows(){
+  const rows = [];
+  allRows().forEach(k => {
+    const es = AUDS.map(a => (S.raci[a] || {})[k]);
+    if (!es.some(Boolean) && !S.forum[k]) return;
+    const prop = who(k, null).decides; const def = rowDef(k);
+    rows.push({key:k, t: compareName(k) + ' (RACI ' + rowShort(k) + ')', prop: TEAMS.find((x, i) => /A/.test(def.l[i])),
+      cells: es.map(e => !e ? {t:'—', m:true} : e.state === 'agreed' ? {t:'Agree'} : {t: e.decides + (e.reason ? ' · ' + e.reason.toLowerCase() : ''), hl:true}), st: rowStatus(k), kind:'raci'});
+  });
+  OVERLAPS.forEach(o => {
+    const as = AUDS.map(a => (S.ov[a] || {})[o.id]);
+    if (!as.some(x => x && x.q1)) return;
+    [['q1', 'which journey leads'], ['q2', 'who decides'], ['rule', 'rule for next time']].forEach(([q, lab]) => {
+      const key = 'ov' + o.id + '-' + q; const vals = as.map(x => x && (q === 'rule' ? (x.tier && x.rule ? (x.tier === 'Global' && x.rule === 'Frequency cap' ? 'Global frequency cap' : x.tier + ' ' + x.rule.toLowerCase()) : '') : x[q]));
+      const got = vals.filter(Boolean); const uniq = new Set(got); const f = S.forum[key];
+      let st;
+      if (f && f.mode === 'rule') st = {t:'Ruled by the forum', c:'st-forum'}; else if (f && f.mode === 'park') st = {t:'Parked · Day 2', c:'st-parked'}; else if (f && f.mode === 'data') st = {t:'Needs data first', c:'st-parked'};
+      else if (uniq.size > 1) st = {t:'Split · to forum', c:'st-split', split:true}; else if (got.length === 3) st = {t:'All agree', c:'st-agreed'}; else if (!got.length) st = {t:'Not answered yet', c:'st-notyet'}; else st = {t:got.length + ' of 3 answered', c:'st-notyet'};
+      rows.push({key, t:'Overlap ' + o.id + ': ' + lab, prop:'No proposal', cells: vals.map(x => x ? {t:x} : {t:'—', m:true}), st, kind:'ov', o, q});
+    });
+  });
+  return rows;
+}
+function compareName(k){ const map = {'r1-5':'Becomes known: who decides', 'r1-7':'Set journey rules: who decides', 'r2-7':'Sales gets an alert: who decides', 'r1-18':'Approve go-live: who decides', 'r1-15':'Sales hand-off and SLA: who decides'}; return map[k] || rowDef(k).t; }
+PAGES.compare = {
+  w: 1440, title: 'Facilitator compare',
+  render(){
+    const rows = compareRows(); const sel = rows.find(r => r.key === S.selCmp) || rows.find(r => r.st.split) || rows[0];
+    const reasons = {}; REASONS.forEach(r => reasons[r] = 0); AUDS.forEach(a => Object.values(S.raci[a] || {}).forEach(e => { if (e.state === 'challenged' && e.reason) reasons[e.reason]++; }));
+    const reporting = AUDS.filter(a => Object.keys(S.raci[a] || {}).length || Object.keys(S.ov[a] || {}).length).length;
+    const f = sel ? (S.forum[sel.key] || {}) : {}; const draft = S.forumDraft && S.forumDraft.key === (sel && sel.key) ? S.forumDraft : {key: sel && sel.key, mode: f.mode === 'sent' ? 'rule' : (f.mode || 'rule'), text: f.text || '', decides: f.decides || ''};
+    S.forumDraft = draft;
+    return `<div class="hdr"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span>
+      <span style="background:#C77B00;color:#fff;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px">Facilitator view</span><span style="color:#DCE6F2;font-size:14px">All sessions · ${allJourneys().length} journeys</span>
+      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audiences reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
+      <div class="wrap"><h1 class="title" style="margin:0">Where tables split is the decision-rights conversation, and the forum rules or parks each split</h1>
+      <div class="sub" style="margin-top:6px">Live from every table's saved answers. Rows the tables agree on drop out of the conversation. Splits go to the leadership forum. Click a row to rule on it.</div>
+      <table class="tbl" style="margin-top:18px"><thead><tr><th style="width:26%">Decision</th><th>Proposed</th>${AUDS.map(a => `<th>${esc(AL(a))}</th>`).join('')}<th>Status</th></tr></thead><tbody>
+        ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer overlaps, the rows appear here.</td></tr>`}</tbody></table>
+      <div style="display:grid;grid-template-columns:1fr 458px;gap:16px;margin-top:20px;align-items:start">
+        ${sel ? `<div class="card" style="border:2px solid #A3195B"><div class="h3">Forum ruling · ${esc(sel.t)}</div>
+          <div class="chips" style="margin:12px 0">${[['rule', 'Rule now'], ['park', 'Park for Day 2 leadership'], ['data', 'Needs data first']].map(([m, l]) => `<span class="chip ${draft.mode === m ? 'on' : ''}" data-act="fMode" data-m="${m}">${l}</span>`).join('')}</div>
+          ${draft.mode === 'rule' && sel.kind === 'raci' ? `<div class="lbl" style="margin-bottom:6px">Decides, for every audience</div><div class="chips" style="margin-bottom:12px">${TEAMS.map(t => `<span class="chip sm round ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${draft.mode === 'rule' && sel.kind === 'ov' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+          <textarea class="ta" style="min-height:60px;background:#F4F6F9" placeholder='Ruling, one line: "Sales follow-up leads after a sales touch. The welcome still sends." Rule: journey priority. Held by: [one team].' data-act-change="fText">${esc(draft.text)}</textarea>
+          <div class="row" style="margin-top:12px"><button class="btn lg" data-act="fSave" ${draft.mode === 'rule' && sel.kind === 'raci' && !draft.decides ? 'disabled' : ''}>Save ruling</button>${S.forum[sel.key] && S.forum[sel.key].mode !== 'sent' ? `<button class="btn ghost lg" data-act="fClear">Reopen</button>` : ''}<span class="small muted">${draft.mode === 'park' ? 'Parked rulings go to the Day 2 leadership readout.' : draft.mode === 'rule' && sel.kind === 'raci' ? 'The ruling rewrites the RACI row for every audience.' : ''}</span></div></div>` : '<div></div>'}
+        <div class="card"><div class="h3">Why tables challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
+          <div class="small muted" style="margin-top:8px">Decision-right challenges go to the RACI. Skills and capacity go to Sprint 5.</div></div></div></div>`;
+  }
+};
+ACT.selCmp = t => { S.selCmp = t.dataset.k; S.forumDraft = null; save(); rerender(); };
+ACT.fMode = t => { S.forumDraft.mode = t.dataset.m; rerender(); };
+ACT.fDec = t => { S.forumDraft.decides = S.forumDraft.decides === t.dataset.v ? '' : t.dataset.v; rerender(); };
+ACT.fText = t => { S.forumDraft.text = t.value; };
+ACT.fSave = () => { const d = S.forumDraft; const rows = compareRows(); const r = rows.find(x => x.key === d.key); if (!r) return;
+  const orig = r.kind === 'raci' ? who(d.key, null).decides : '';
+  S.forum[d.key] = {mode:d.mode, text:d.text, decides: d.mode === 'rule' ? (r.kind === 'raci' && d.decides === orig ? '' : d.decides) : ''};
+  record({screen:'Facilitator compare', aud:'All', what:r.t, choice: d.mode === 'rule' ? 'Forum ruling' + (d.decides ? ': ' + d.decides : '') + (d.text ? ' · ' + d.text : '') : d.mode === 'park' ? 'Parked for Day 2 leadership' : 'Needs data first', type: r.kind === 'raci' ? 'Forum · RACI' : 'Forum · overlap', by:'Forum ruling', row: r.kind === 'raci' ? d.key : ''});
+  S.forumDraft = null; save(); toast('Ruling saved'); rerender(); };
+ACT.fClear = () => { const d = S.forumDraft; delete S.forum[d.key]; S.forumDraft = null; save(); toast('Reopened'); rerender(); };
