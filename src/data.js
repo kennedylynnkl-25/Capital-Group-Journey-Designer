@@ -370,10 +370,17 @@ const OVERLAPS = [
 ];
 
 const OPEN_QUESTIONS = [
-  ['#1 Governance forum','Answered'],['#2 Global rules','Partly'],['#3 MAP Ops and TMT / MarTech','Not covered'],['#4 AEP, CCE and SFMC','Not covered'],
-  ['#5 First channels','Partly'],['#6 Consent','Partly'],['#7 Compliance turnaround','Not covered'],['#8 Cross-audience lead','Answered'],
-  ['#9 Measures','Partly'],['#10 Shared language','Answered'],['#11 AI and Run and tune','Partly']
+  ['#1 Governance forum','Not covered'],['#2 Global rules','Not covered'],['#3 MAP Ops and TMT / MarTech','Not covered'],['#4 AEP, CCE and SFMC','Not covered'],
+  ['#5 First channels','Not covered'],['#6 Consent','Not covered'],['#7 Compliance turnaround','Not covered'],['#8 Cross-audience lead','Not covered'],
+  ['#9 Measures','Not covered'],['#10 Shared language','Not covered'],['#11 AI and Run and tune','Not covered']
 ];
+
+/* Where each overlap pops up: journey -> step -> overlap ids. Reaching the step opens it. */
+const OV_AT = {
+  u2k:   {n1:[1], n2:[2], n4:[7], n5:[5]},
+  event: {n2:[3], n3:[4], n4:[7]},
+  sales: {n1:[5], n2:[6], n4:[7]}
+};
 
 /* Seed: the state the room starts from. "Clear all answers" brings it back. */
 function seedState(){

@@ -72,7 +72,7 @@ PAGES.setup = {
     const j = J(p[0]); const v = jv(j.id);
     return header('setup') + `<div class="wrap" style="padding-top:26px">
       <div class="eyebrow">SET IT UP · ${esc(j.name)}</div>
-      <h1 class="title">Set Up the Journey</h1>
+      <h1 class="title">Set Up</h1>
       <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps. Click a step to see what your table completes and who does it, then agree or challenge.</div>
       ${region('stepper', () => stepper(j, v))}
       ${region('stepbody', () => stepBody(j, v))}
@@ -204,7 +204,7 @@ PAGES.brief = {
     const j = J(p[0]); const b = brief(j.id); const tier = TIERS.find(t => t.id === b.tier);
     return header('setup') + `<div class="wrap" style="padding-top:24px">
       <a class="lnk green" href="#/setup/${j.id}">Set it up · step 1 · Define the brief</a>
-      <div class="row between" style="align-items:flex-end;margin-top:4px"><div><h1 class="title" style="margin:0">Joint Brief: ${esc(tc(j.name))}</h1><div class="sub">One brief per journey, on CG's template. Edit any section, then save. Changes save to your audience version.</div></div>
+      <div class="row between" style="align-items:flex-end;margin-top:4px"><div><h1 class="title" style="margin:0">Joint Brief</h1><div class="sub">One brief per journey, on CG's template. Edit any section, then save. Changes save to your audience version.</div></div>
         <div class="row" style="gap:12px">${region('bmeta', () => `<span class="small muted" style="font-size:13px">${esc(AL(S.aud))} version · draft ${b.draft} · ${b.savedAt ? 'saved ' + esc(b.savedAt) : 'not saved yet'}${briefDirty(b) ? ' · <b style="color:#C77B00">unsaved changes</b>' : ''}</span>`)}
           <button class="btn ghost lg" data-act="briefDiscard">Discard changes</button><button class="btn lg" data-act="briefSave">Save the brief</button></div></div>
       <div class="card row" style="margin-top:18px;padding:12px 14px;gap:16px"><span class="lbl">Type of journey</span>

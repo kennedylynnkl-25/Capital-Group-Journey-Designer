@@ -22,43 +22,107 @@ function raciTable(tk, aud){
 PAGES.decided = {
   w: 1440, title: 'What we decided',
   render(){
-    const f = F(); const k = kpis(); const list = decFiltered();
-    const jsel = f.j === 'All' ? J(S.cur) : allJourneys().find(x => x.name === f.j) || J(S.cur);
-    return header('decided') + `<div class="wrap">
-      <div class="card" style="border:2px solid #0A63B0">
-        <div class="row" style="gap:12px"><div class="h3" style="font-size:18px">Saved in This Session · ${S.dec.filter(d => !d.sample).length}</div><span class="small muted" style="font-size:13px">Every Agree, Challenge, choice and save lands here, in this browser.</span>
-          <span style="margin-left:auto" class="row"><button class="btn sm" data-act="decCopy">Copy as text</button><button class="btn sm ghost" data-act="decCsv">Download (.csv)</button><button class="btn sm ghost" data-act="decClear">Clear the log</button></span></div>
-        ${list.length ? `<div style="max-height:360px;overflow:auto;margin-top:12px"><table class="tbl" style="border-radius:8px"><thead><tr><th style="background:#F1F5FA;color:#5B6472">When</th><th style="background:#F1F5FA;color:#5B6472">Audience</th><th style="background:#F1F5FA;color:#5B6472">Journey</th><th style="background:#F1F5FA;color:#5B6472">Screen</th><th style="background:#F1F5FA;color:#5B6472">About</th><th style="background:#F1F5FA;color:#5B6472">Decision</th><th style="background:#F1F5FA"></th></tr></thead><tbody>
-          ${list.map(d => `<tr><td class="small muted" style="white-space:nowrap">${esc(d.at)}</td><td>${esc(d.aud === 'All' ? 'All' : AL(d.aud))}</td><td>${esc(d.j)}</td><td>${esc(d.screen)}</td><td>${esc(d.what)}${d.note ? `<div class="small muted">"${esc(d.note)}"</div>` : ''}</td><td><b>${esc(d.choice)}</b></td><td><button class="lnk" style="color:#9AA3B2" data-act="decDel" data-id="${d.id}" title="Remove">×</button></td></tr>`).join('')}</tbody></table></div>`
-          : '<div class="small muted" style="margin-top:10px;font-size:14px">Nothing matches the filters yet. Agree or challenge a step, answer an overlap, or save a brief, and it shows up here.</div>'}</div>
-      <h1 class="title" style="margin-top:26px">What We Decided</h1><div class="sub" style="margin-top:6px;font-size:16px">The RACI as the room left it, and every decision saved across tables and sessions.</div>
-      <div class="sub">Builds as tables save. Letters stay proposed until CG validates them.</div>
-      <div class="row" style="gap:18px;margin-top:16px;flex-wrap:wrap"><span class="row" style="gap:6px"><b style="font-size:13px;color:#0B2E59;margin-right:4px">Journey</b>${['All', ...allJourneys().map(x => x.name)].map(x => `<span class="chip sm round ${f.j === x ? 'on' : ''}" data-act="filt" data-k="j" data-v="${esc(x)}">${esc(x)}</span>`).join('')}</span>
-        <span class="row" style="gap:6px"><b style="font-size:13px;color:#0B2E59;margin-right:4px">Audience</b>${['All', ...AUDS].map(x => `<span class="chip sm round ${f.a === x ? 'on' : ''}" data-act="filt" data-k="a" data-v="${x}">${esc(x === 'All' ? 'All' : AL(x))}</span>`).join('')}</span></div>
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:16px">${[[k.saved, 'Decisions saved', '#0B2E59'], [k.agreedAll, 'RACI rows agreed by every audience', '#1D6B4F'], [k.forum, 'RACI rows changed or ruled by the forum', '#0A63B0'], [k.parked, 'Parked for Day 2 leadership', '#C77B00'], [k.notyet, 'RACI rows not yet discussed', '#5B6472']].map(([n, l, c]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:${c}">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
-      <div class="card" style="margin-top:16px;border-color:#0A63B0"><div class="h3" style="font-size:15px">Starting RACI: SteerCo 2 Appendix, Updated Dec 8</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 30px;font-size:13px;line-height:19px;margin-top:8px"><div>• RACI 1, row 5: EDO moves from R to C on data readiness and consent.</div><div>• RACI 2: data quality, consent and delivery health become one row. Marketing Enablement holds it.</div><div>• EDO in the run phase drops to I, except C on reusing a journey for a new audience.</div><div>• I&A in the run phase drops from R to C until CG decides whether I&A sits in the cross-functional pod.</div><div>• Models and decision engines sit in set-up and the measurement lead, not in live running.</div><div>• RACI 3 (product management: intake, new data, models) is being redrafted.</div></div>
-        <div class="small muted" style="margin-top:8px">These letters are the proposed owners every table sees at each step. Tables agree or challenge. Nothing here is CG-validated yet.</div></div>
-      <div class="row between" style="margin-top:22px"><div class="h3" style="font-size:18px">Full RACI${f.a !== 'All' ? ': As the ' + esc(AL(f.a)) + ' Table Sees It' : ': As the Room Left It'}</div>
-        <div class="row small" style="gap:8px"><span class="rc AR">A/R</span><span class="rc A">A</span><span class="rc R">R</span><span class="rc C">C</span><span class="rc">I</span><span class="rc dec8" style="margin:0 4px">Dec 8</span>updated Dec 8 <span class="rc room" style="margin:0 4px">X</span>changed by ${f.a !== 'All' ? 'the table or ' : ''}the forum</div></div>
+    const k = kpis(); const ro = readoutData(); const heard = heardGroups();
+    const saved = S.dec.filter(d => !d.sample);
+    const tables = AUDS.filter(a => saved.some(d => d.aud === a));
+    const oqOpen = OPEN_QUESTIONS.filter(([q, s]) => ((S.oq || {})[q] || s) !== 'Answered');
+    const openCount = ro.lead.length + oqOpen.length;
+    const total = allRows().length;
+    return header('decided') + `<div class="wrap ro2">
+      <div class="row between" style="align-items:flex-end;gap:24px">
+        <div><div class="eyebrow">Session Readout</div><h1 class="title" style="margin-top:6px">What We Decided</h1>
+          <div class="sub" style="margin-top:6px;font-size:16px">${saved.length ? `What we heard, what is still open, and what we parked.` : 'This fills in as tables agree, challenge and save. Nothing has been saved yet.'}</div></div>
+        <div class="row" style="gap:10px;flex-shrink:0"><button class="btn" data-modal="Raci">${ic('users')} View the Full RACI</button><button class="btn ghost" data-go="readout">Day 2 Readout</button></div></div>
+      <div class="ro2-stats">${[[saved.length, 'Answers saved', '#0B2E59'], [k.agreedAll + ro.ruled.length, 'RACI rows settled', '#1D6B4F'], [openCount, 'Open questions', '#A3195B'], [S.parking.length, 'In the parking lot', '#C77B00']].map(([n, l, c]) => `<div class="ro2-stat"><b style="color:${c}">${n}</b><span>${l}</span></div>`).join('')}</div>
+
+      <div class="ro2-h"><span class="ro2-num">1</span>What We Heard</div>
+      ${heard.length ? `<div class="ro2-heard">${heard.map(g => `<div class="card ro2-card" style="border-top:4px solid ${g.c}">
+          <div class="row between"><div class="h3" style="font-size:16px">${g.t}</div><span class="ro2-count" style="color:${g.c}">${g.items.length}</span></div>
+          <div class="small muted" style="margin:2px 0 10px">${g.d}</div>
+          ${g.items.slice(0, 4).map(it => `<div class="ro2-item"><div class="ro2-what">${esc(it.what)}</div>${it.lines.map(l => `<div class="ro2-line"><span class="ro2-aud">${esc(l.aud)}</span>${esc(l.text)}</div>`).join('')}</div>`).join('')}
+          ${g.items.length > 4 ? `<button class="lnk" style="margin-top:8px;font-weight:600" data-act="openLog" data-type="${esc(g.key)}">See ${g.items.length - 4} more</button>` : ''}</div>`).join('')}</div>`
+        : '<div class="card ro2-empty">Nothing heard yet. Agree or challenge a step, answer an overlap, save a brief or pick hub features, and it shows up here.</div>'}
+
+      <div class="ro2-two">
+        <div><div class="ro2-h"><span class="ro2-num" style="background:#A3195B">2</span>Open Questions</div>
+          <div class="card" style="border-left:4px solid #A3195B">
+            ${ro.lead.length ? `<div class="small" style="font-weight:700;color:#A3195B;text-transform:uppercase;letter-spacing:.06em">Needs leadership</div>${ro.lead.map(l => `<div class="ro2-item"><div class="row between" style="gap:10px"><div class="ro2-what">${esc(l.t)}</div><span class="badge ${l.st === 'Split' ? 'st-split' : 'st-parked'}">${esc(l.st)}</span></div>${l.said ? `<div class="small muted" style="margin-top:3px">${esc(l.said)}</div>` : ''}</div>`).join('')}` : '<div class="small muted">No splits or parked RACI rows yet. Anything the tables disagree on lands here.</div>'}
+            <div class="small" style="font-weight:700;color:#5B6472;text-transform:uppercase;letter-spacing:.06em;margin-top:16px">On-site questions still open · ${oqOpen.length} of ${OPEN_QUESTIONS.length}</div>
+            <div class="ro2-oq">${OPEN_QUESTIONS.map(([q, s]) => { const v = (S.oq || {})[q] || s; return `<span class="ro2-oqi ${v === 'Answered' ? 'done' : ''}" data-act="cycleOq" data-q="${esc(q)}" title="Click to change"><span>${esc(q)}</span><span class="badge ${v === 'Answered' ? 'st-agreed' : v === 'Partly' ? 'st-challenged' : 'st-notyet'}">${v}</span></span>`; }).join('')}</div>
+            <div class="small muted" style="margin-top:8px">All start open. Click one to mark it Partly or Answered.</div></div></div>
+        <div><div class="ro2-h"><span class="ro2-num" style="background:#C77B00">3</span>Parking Lot<a data-modal="Parking" style="margin-left:auto;font-size:14px;font-weight:600">Open the parking lot</a></div>
+          <div class="card" style="border-left:4px solid #C77B00">
+            ${S.parking.length ? ['Day 2', 'Sprint 5', 'Follow-up', 'Confirm with Legal and Compliance'].filter(at => S.parking.some(p => p.at === at)).map(at => `<div class="small" style="font-weight:700;color:#7A4F00;text-transform:uppercase;letter-spacing:.06em;margin-top:6px">${at === 'Day 2' ? 'Raise at Day 2 leadership' : at === 'Sprint 5' ? 'Raise at Sprint 5' : at}</div>${S.parking.filter(p => p.at === at).map(p => `<div class="ro2-item"><div class="ro2-what" style="font-weight:600">${esc(p.t)}</div><div class="small muted">${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>`).join('')}`).join('')
+              : '<div class="small muted">Nothing parked. Use the Park it button on any screen to hold a point for later.</div>'}</div></div></div>
+
+      <div class="ro2-h"><span class="ro2-num" style="background:#0A63B0">4</span>The RACI</div>
+      <div class="card ro2-raci"><div style="flex:1"><div style="font-size:17px;font-weight:700;color:#fff">${k.agreedAll} agreed by every table · ${k.forum} changed or ruled by the forum · ${k.parked} parked · ${k.notyet} not yet discussed</div>
+          <div class="ro2-bar">${[[k.agreedAll, '#4CC38A'], [k.forum, '#7BD0E2'], [k.parked, '#F2B544'], [Math.max(0, total - k.agreedAll - k.forum - k.parked - k.notyet), '#C9A0E0'], [k.notyet, 'rgba(255,255,255,.18)']].map(([n, c]) => n ? `<span style="flex:${n};background:${c}"></span>` : '').join('')}</div>
+          <div class="row small" style="gap:14px;color:#BFD3EA;margin-top:8px">${[['#4CC38A', 'Agreed'], ['#7BD0E2', 'Forum'], ['#F2B544', 'Parked'], ['#C9A0E0', 'In discussion'], ['rgba(255,255,255,.3)', 'Not yet']].map(([c, l]) => `<span class="row" style="gap:5px"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span>${l}</span>`).join('')}</div><div class="small" style="color:#BFD3EA;margin-top:6px">${total} rows across both RACI tables. Letters stay proposed until CG validates them.</div></div>
+        <div class="grid" style="gap:8px;width:260px"><button class="btn" style="background:#7BD0E2;color:#061937;border-color:#7BD0E2" data-modal="Raci">View the Full RACI</button><button class="btn ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.45)" data-modal="Versions">Compare Audience Versions</button></div></div>
+
+      <div class="ro2-foot"><span class="small muted" style="font-weight:600">Take it with you</span>
+        <button class="btn sm ghost" data-act="expWord">${ic('download')} Word</button><button class="btn sm ghost" data-act="expRaci">${ic('download')} RACI (.csv)</button><button class="btn sm ghost" data-act="expMd">${ic('download')} Markdown for agents</button><button class="btn sm ghost" data-act="openLog">Every saved answer</button>
+        <span style="margin-left:auto"><button class="btn sm ghost" data-act="resetBlank">Clear all answers</button></span></div></div>`;
+  }
+};
+/* What we heard: the latest answer per table, grouped into plain themes. */
+const HEARD = [
+  {key:'agree', t:'Where Tables Agreed', d:'Owners the tables accepted as proposed.', c:'#1D6B4F', m: d => /^(RACI agree|Set-up step)$/.test(d.type)},
+  {key:'challenge', t:'Where Tables Pushed Back', d:'Owners a table wants changed, and why.', c:'#C77B00', m: d => d.type === 'RACI challenge'},
+  {key:'forum', t:'Forum Rulings', d:'What the facilitator settled for every table.', c:'#0A63B0', m: d => /^Forum/.test(d.type || '')},
+  {key:'overlap', t:'Where Journeys Overlap', d:'Who leads when one person is in two journeys.', c:'#7A3FA0', m: d => d.type === 'Overlap'},
+  {key:'journey', t:'Journeys, Versions and Briefs', d:'What each table saved for its audience.', c:'#0B2E59', m: d => /^(Journey version|Audience version|Brief saved|Set-up saved|Journey created)$/.test(d.type)},
+  {key:'tools', t:'AI and the Marketing Hub', d:'Agent levels and the hub features teams want.', c:'#0E7C86', m: d => /^(AI decision|Hub features)$/.test(d.type)}
+];
+function heardGroups(){
+  const saved = S.dec.filter(d => !d.sample);
+  return HEARD.map(g => {
+    const seen = new Set(); const by = new Map();
+    saved.filter(g.m).forEach(d => { const id = d.what + '|' + d.aud; if (seen.has(id)) return; seen.add(id); // newest first, so the first one wins
+      if (!by.has(d.what)) by.set(d.what, {what: d.what, lines: []});
+      by.get(d.what).lines.push({aud: d.aud === 'All' ? 'Room' : AL(d.aud), text: d.choice}); });
+    return Object.assign({}, g, {items: [...by.values()]});
+  }).filter(g => g.items.length);
+}
+ACT.openLog = t => openModal('Log', {type: t.dataset.type || ''});
+
+MODALS.Raci = {
+  w: 1360,
+  render(){
+    const f = F();
+    return `<div style="padding:28px 30px"><div class="eyebrow">The RACI</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Full RACI</div>
+      <div class="small muted" style="font-size:14px">Proposed owners, with every table's challenges and the forum's rulings applied. Nothing here is CG-validated yet.</div>
+      <div class="row between" style="margin-top:14px;flex-wrap:wrap;gap:10px"><span class="row" style="gap:6px"><b style="font-size:13px;color:#0B2E59;margin-right:4px">Show</b>${['All', ...AUDS].map(x => `<span class="chip sm round ${f.a === x ? 'on' : ''}" data-act="filt" data-k="a" data-v="${x}">${esc(x === 'All' ? 'The room' : AL(x) + ' table')}</span>`).join('')}</span>
+        <span class="row small" style="gap:8px"><span class="rc AR">A/R</span><span class="rc A">A</span><span class="rc R">R</span><span class="rc C">C</span><span class="rc">I</span><span class="rc dec8" style="margin:0 4px">Dec 8</span>updated Dec 8 <span class="rc room" style="margin:0 4px">X</span>changed by ${f.a !== 'All' ? 'the table or ' : ''}the forum</span></div>
+      <details class="ro2-det"><summary>What changed in the starting RACI (SteerCo 2 appendix, updated Dec 8)</summary>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 30px;font-size:13px;line-height:19px;margin-top:8px"><div>• RACI 1, row 5: EDO moves from R to C on data readiness and consent.</div><div>• RACI 2: data quality, consent and delivery health become one row. Marketing Enablement holds it.</div><div>• EDO in the run phase drops to I, except C on reusing a journey for a new audience.</div><div>• I&amp;A in the run phase drops from R to C until CG decides whether I&amp;A sits in the run team.</div></div></details>
       ${raciTable('r1', f.a)}${raciTable('r2', f.a)}
-      <div class="small muted" style="margin-top:6px">Exactly one A per row. ${f.a === 'All' ? 'Pick an audience above to see that table\'s challenges applied.' : 'Forum rulings apply to every audience and override a table\'s challenge.'}</div>
-      <div class="row between" style="margin-top:26px"><div class="h3" style="font-size:18px">Audience Versions: ${esc(tc(jsel.name))}</div><span class="small muted">Purple: changed for that audience. Green: added.</span></div>
+      <div class="small muted" style="margin-top:6px">Exactly one A per row. ${f.a === 'All' ? 'Pick a table above to see its challenges applied.' : 'Forum rulings apply to every table and override a table\'s challenge.'}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px;gap:8px"><button class="btn ghost" data-act="expRaci">${ic('download')} Download (.csv)</button><button class="btn" data-act="closeModal">Done</button></div></div>`;
+  }
+};
+MODALS.Versions = {
+  w: 1240,
+  render(){
+    const f = F(); const jsel = f.j === 'All' ? J(S.cur) : allJourneys().find(x => x.name === f.j) || J(S.cur);
+    return `<div style="padding:28px 30px"><div class="eyebrow">Audience versions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Audience Versions</div>
+      <div class="small muted" style="font-size:14px">Purple: changed for that audience. Green: added.</div>
+      <div class="row" style="gap:6px;margin-top:14px">${allJourneys().map(x => `<span class="chip sm round ${jsel.id === x.id ? 'on' : ''}" data-act="filt" data-k="j" data-v="${esc(x.name)}">${esc(x.name)}</span>`).join('')}</div>
       ${audVersions(jsel)}
-      <div style="display:grid;grid-template-columns:1fr 330px;gap:18px;margin-top:26px;align-items:start">
-        <div><div class="h3" style="font-size:18px;margin-bottom:10px">Everything Else We Decided</div>${everythingElse(list)}</div>
-        <div class="grid">
-          <div class="card"><div class="h3" style="font-size:15px">On-Site Open Questions</div>${OPEN_QUESTIONS.map(([q, s]) => { const v = (S.oq || {})[q] || s; return `<div class="row between" style="font-size:13px;margin-top:7px"><span>${q}</span><span class="badge ${v === 'Answered' ? 'st-agreed' : v === 'Partly' ? 'st-challenged' : 'st-notyet'} clickable" data-act="cycleOq" data-q="${esc(q)}" title="Click to change">${v}</span></div>`; }).join('')}</div>
-          <div class="card"><div class="row between"><div class="h3" style="font-size:15px">Parking Lot · ${S.parking.length}</div><a data-modal="Parking" style="font-weight:600;font-size:13px">Open</a></div>${S.parking.slice(0, 4).map(p => `<div class="small" style="margin-top:6px;font-size:13px">${esc(p.t)}</div>`).join('')}</div>
-          <div class="card" style="background:#0B2E59;border:0;color:#fff"><div class="h3" style="color:#fff;font-size:15px">Export</div>
-            <button class="btn ghost block" style="margin-top:10px;justify-content:flex-start;text-align:left;white-space:normal" data-act="expWord">${ic('download')} Word: base journeys, each audience version, decisions and RACI</button>
-            <button class="btn ghost block" style="margin-top:8px;justify-content:flex-start" data-act="expRaci">${ic('download')} RACI with the room's changes (.csv)</button>
-            <button class="btn ghost block" style="margin-top:8px;justify-content:flex-start" data-act="expMd">${ic('download')} Markdown for agents</button>
-            <button class="btn block" style="margin-top:8px;background:#7BD0E2;color:#061937;border-color:#7BD0E2" data-go="readout">Open the Day 2 leadership readout</button>
-            <div class="small" style="margin-top:8px;color:#BFD3EA">Feeds Day 2 leadership and SteerCo 3 on Dec 17.</div></div>
-          <div class="card"><div class="h3" style="font-size:15px">Session Data</div><div class="small muted" style="margin:6px 0 10px">Saved in this browser only. Reset brings back the sample answers.</div>
-            <div class="row"><button class="btn sm ghost" data-act="resetBlank">Clear all answers</button></div></div>
-        </div></div></div>`;
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="closeModal">Done</button></div></div>`;
+  }
+};
+MODALS.Log = {
+  w: 1240,
+  render(o){
+    const g = HEARD.find(x => x.key === o.type); const list = S.dec.filter(d => !d.sample && (!g || g.m(d)));
+    return `<div style="padding:28px 30px"><div class="eyebrow">Saved answers</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">${g ? g.t : 'Every Saved Answer'} · ${list.length}</div>
+      <div class="row between" style="margin-top:6px"><span class="small muted" style="font-size:14px">Newest first. Every Agree, Challenge, choice and save lands here.</span>
+        <span class="row" style="gap:8px">${g ? '<button class="btn sm ghost" data-act="openLog">Show everything</button>' : ''}<button class="btn sm ghost" data-act="decCopy">Copy as text</button><button class="btn sm ghost" data-act="decCsv">Download (.csv)</button><button class="btn sm ghost" data-act="decClear">Clear the log</button></span></div>
+      ${list.length ? `<div style="margin-top:12px"><table class="tbl"><thead><tr><th>When</th><th>Table</th><th>Journey</th><th>About</th><th>Answer</th><th></th></tr></thead><tbody>
+        ${list.map(d => `<tr><td class="small muted" style="white-space:nowrap">${esc(d.at)}</td><td>${esc(d.aud === 'All' ? 'Room' : AL(d.aud))}</td><td class="small">${esc(d.j)}</td><td>${esc(d.what)}${d.note ? `<div class="small muted">"${esc(d.note)}"</div>` : ''}</td><td><b>${esc(d.choice)}</b></td><td><button class="lnk" style="color:#9AA3B2" data-act="decDel" data-id="${d.id}" title="Remove">×</button></td></tr>`).join('')}</tbody></table></div>`
+        : '<div class="empty" style="margin-top:12px">Nothing saved yet.</div>'}</div>`;
   }
 };
 function audVersions(j){
@@ -67,19 +131,14 @@ function audVersions(j){
     ${ids.map(id => { const base = (j.nodes[id] || {}).t; return `<tr><td style="font-weight:600;color:#0B2E59">${esc(id === 'n7' ? 'Audience step (added)' : base)}</td>${AUDS.map(a => { const nt = nodeText(j.id, id, a); const v = jv(j.id, a); const st = v.nodes[id].status; const changed = id === 'n7' || nt.t !== base || v.nodes[id].t;
       return `<td style="background:${id === 'n7' ? '#F1FAF5' : changed ? '#F5EEFA' : ''}">${changed ? esc(nt.t) : '<span class="muted">Same as base</span>'}<div style="margin-top:4px">${badge(st)}</div></td>`; }).join('')}</tr>`; }).join('')}</tbody></table>`;
 }
-function everythingElse(list){
-  const rows = list.filter(d => !/RACI agree/.test(d.type || ''));
-  if (!rows.length) return '<div class="empty">No decisions yet for these filters.</div>';
-  return `<table class="tbl"><thead><tr><th>#</th><th>Decision</th><th>Type</th><th>Journey</th><th>Decided by</th><th>Status</th></tr></thead><tbody>${rows.slice(0, 40).map((d, i) => `<tr><td>${i + 1}</td><td>${esc(d.what)}${d.sample ? '' : `<div class="small" style="color:#0B2E59;font-weight:600">${esc(d.choice)}</div>`}</td><td class="small">${esc(d.type || '')}</td><td class="small">${esc(d.j)}</td><td class="small">${esc(d.by || (d.aud === 'All' ? 'All tables' : AL(d.aud) + ' table'))}</td><td><span class="badge ${/Park/.test(d.choice) ? 'st-parked' : /Action/.test(d.choice) ? 'st-action' : /Challenge/.test(d.choice) ? 'st-challenged' : 'st-agreed'}">${/Park/.test(d.choice) ? 'Parked · Day 2' : /Action/.test(d.choice) ? 'Action' : /Challenge/.test(d.choice) ? 'Challenged' : 'Saved'}</span></td></tr>`).join('')}</tbody></table>`;
-}
-ACT.filt = t => { F()[t.dataset.k] = t.dataset.v; save(); rerender(); };
+ACT.filt = t => { F()[t.dataset.k] = t.dataset.v; save(); if (MODAL) rerenderModal(); else rerender(); };
 ACT.cycleOq = t => { S.oq = S.oq || {}; const cur = S.oq[t.dataset.q] || OPEN_QUESTIONS.find(x => x[0] === t.dataset.q)[1]; const order = ['Not covered', 'Partly', 'Answered']; S.oq[t.dataset.q] = order[(order.indexOf(cur) + 1) % 3]; save(); rerender(); };
-ACT.decDel = t => { S.dec = S.dec.filter(d => d.id !== t.dataset.id); save(); rerender(); };
+ACT.decDel = t => { S.dec = S.dec.filter(d => d.id !== t.dataset.id); save(); rerender(); rerenderModal(); };
 const decText = () => S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice].join(' | ')).join('\n');
 ACT.decCopy = () => navigator.clipboard.writeText(decText()).then(() => toast('Copied ' + S.dec.length + ' decisions'), () => download('decisions.txt', decText()));
 const csv = rows => rows.map(r => r.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\r\n');
 ACT.decCsv = () => download('MAP decisions.csv', '﻿' + csv([['When', 'Audience', 'Journey', 'Screen', 'About', 'Decision', 'Type', 'Note'], ...S.dec.map(d => [d.at, d.aud, d.j, d.screen, d.what, d.choice, d.type, d.note])]), 'text/csv');
-ACT.decClear = () => { if (!confirm('Clear the decisions log? RACI answers, briefs and overlaps stay.')) return; S.dec = []; save(); rerender(); toast('Log cleared'); };
+ACT.decClear = () => { if (!confirm('Clear the decisions log? RACI answers, briefs and overlaps stay.')) return; S.dec = []; save(); rerender(); rerenderModal(); toast('Log cleared'); };
 ACT.resetBlank = () => { if (!confirm(SYNC.active() ? 'Clear every answer, brief and decision for EVERY table in shared session ' + SYNC.conf.room + '?' : 'Clear every answer, brief and decision saved in this browser?')) return; const a = S.aud; S = seedState(); S.aud = a; save(); rerender(); toast('All answers cleared'); };
 ACT.expRaci = () => {
   const out = [['Table', 'Row', 'Activity', ...TEAMS, 'AI agents', 'Across tables', ...AUDS.map(a => AL(a) + ' table'), 'Forum']];
@@ -150,9 +209,9 @@ PAGES.ai = {
   render(){
     return header('ai') + `<div class="wrap">
       <div style="background:linear-gradient(120deg,#0B2E59,#0F4A43);border-radius:18px;padding:34px 36px;color:#fff;display:flex;gap:30px;align-items:center">
-        <div style="flex:1"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#7BD0E2">✦ AI IN THE JOURNEYS</div><div style="font-size:32px;line-height:40px;font-weight:700;margin:10px 0">AI Agents Across the Journey</div><div style="font-size:16px;color:#DCE6F2">Each agent is owned and governed. Agents draft, check and recommend. People decide, and a person approves before anything reaches a client.</div></div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#7BD0E2">✦ AI IN THE JOURNEYS</div><div style="font-size:32px;line-height:40px;font-weight:700;margin:10px 0">AI Agents</div><div style="font-size:16px;color:#DCE6F2">Each agent is owned and governed. Agents draft, check and recommend. People decide, and a person approves before anything reaches a client.</div></div>
         <div style="text-align:right"><span style="border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">Illustrative · none is built or approved yet</span><div class="small" style="color:#BFD3EA;margin-top:12px">Source: SteerCo 2, slides 17 to 19 and 23</div></div></div>
-      <div class="row between" style="margin-top:28px"><div class="row" style="gap:12px"><span style="font-size:22px;font-weight:700;color:#0B2E59">AI Use Cases by Stage</span><span class="muted">Click a level to raise or lower an agent. The change is saved as a decision for the ${esc(AL(S.aud))} table.</span></div>
+      <div class="row between" style="margin-top:28px"><div class="row" style="gap:12px"><span style="font-size:22px;font-weight:700;color:#0B2E59">Use Cases by Stage</span><span class="muted">Click a level to raise or lower an agent. The change is saved as a decision for the ${esc(AL(S.aud))} table.</span></div>
         <span class="row">${LEVELS.map((l, i) => `<span class="agent l${i}" style="cursor:default">${l}</span>`).join('')}</span></div>
       <div class="card" style="margin-top:14px"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px">${STAGES.map(s => `<div><div class="stagehd" style="background:${s.color};height:32px;font-size:13px">${s.n ? s.n + ' ' + s.name : 'Set it up'}</div>
           <div style="background:#E3F4EE;border-radius:8px;padding:8px;margin-top:8px;min-height:430px">${AGENTS.filter(g => g.stage === s.n).map(g => { const lv = agentLevel(g); return `<div style="background:#fff;border:1px solid #BDE5D6;border-radius:8px;padding:10px;margin-bottom:8px">
@@ -207,7 +266,7 @@ PAGES.run = {
     return header('run') + `<div class="wrap" style="padding-top:24px">
       <div class="row between" style="align-items:flex-start;gap:24px">
         <div><div class="eyebrow">RUN AND TUNE · ILLUSTRATIVE EXAMPLE</div>
-          <h1 class="title">Explore the Marketing Hub</h1>
+          <h1 class="title">Marketing Hub</h1>
           <div class="sub" style="margin-top:6px;font-size:16px;max-width:900px">Three months after go-live, this is where teams see what is working and what needs a decision. Click around freely: nothing here changes your journey. Then pick the features your table would use most.</div></div>
         <div class="row" style="gap:10px;flex:none;padding-top:18px"><button class="btn ghost lg" data-act="hubSave">${mine.savedAt ? '✓ Saved' : 'Save'}</button><button class="btn lg" data-act="hubNext">Next: What we decided →</button></div>
       </div>
@@ -225,7 +284,7 @@ PAGES.run = {
         <div style="position:sticky;top:12px">
           <div class="card" style="padding:18px">
             <div class="eyebrow" style="font-size:11px">YOUR TABLE · ${esc(AL(S.aud).toUpperCase())}</div>
-            <div class="h3" style="font-size:18px;margin:4px 0 2px">Which Features Would Your Team Use Most?</div>
+            <div class="h3" style="font-size:18px;margin:4px 0 2px">Pick Your Top Features</div>
             <div class="small muted" style="font-size:13px">Pick up to three. "Show me" opens it in the hub.</div>
             ${region('hubpicks', hubPicks)}
             <div class="field" style="margin-top:12px"><label>Anything missing, or that you would change?</label><textarea class="ta" style="min-height:64px" data-bind="hub||note" placeholder="Optional">${esc(mine.note || '')}</textarea></div>
@@ -305,7 +364,7 @@ PAGES.create = {
   render(){
     const d = draft();
     return header('setup') + `<div class="wrap" style="max-width:1100px;margin:0 auto">
-      <div class="eyebrow">Set it up · your own journey</div><h1 class="title">Create Your Own Journey</h1><div class="sub" style="margin-top:4px">Deciders start from RACI 1 (SteerCo 2 with the Dec 8 updates). Change one and it is saved as a challenge.</div>
+      <div class="eyebrow">Set it up · your own journey</div><h1 class="title">New Journey</h1><div class="sub" style="margin-top:4px">Deciders start from RACI 1 (SteerCo 2 with the Dec 8 updates). Change one and it is saved as a challenge.</div>
       <div class="card row" style="margin-top:18px;gap:16px;flex-wrap:wrap"><div class="field" style="flex:1;min-width:300px"><label>Journey name</label><input class="in" data-bind="create||name" data-live="cfoot" placeholder="For example: New plan sponsor onboarding" value="${esc(d.name)}"></div>
         <div class="field"><label>Kind of journey</label><div class="chips">${['Pull', 'Push', 'Individualized (later)'].map(k => `<span class="chip ${d.kind === k ? 'on' : ''}" data-act="cPick" data-k="kind" data-v="${k}">${k}</span>`).join('')}</div></div>
         <div class="field"><label>Start from a worked journey</label><select class="sel" data-act-change="cFrom"><option value="">Start empty</option>${Object.values(JOURNEYS).map(j => `<option value="${j.id}">${esc(j.name)}</option>`).join('')}</select></div></div>

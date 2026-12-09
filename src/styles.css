@@ -277,3 +277,35 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .tl-step.sel{border-color:#0A63B0;border-left-width:4px}
 .tl-step.fire{background:#FFF7E0;box-shadow:0 0 0 2px #F5B83D;transform:translateY(-1px)}
 .simcap{margin-top:12px;font-size:14px;line-height:21px;color:#1F2937;background:#F4F6F9;border-radius:8px;padding:10px 14px;min-height:42px}
+
+/* What We Decided: session readout */
+.ro2-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.ro2-stat{background:#fff;border:1px solid #E5E9EF;border-radius:12px;padding:16px 20px;display:flex;align-items:baseline;gap:12px}
+.ro2-stat b{font-size:34px;line-height:1}
+.ro2-stat span{font-size:14px;color:#5B6472;font-weight:600}
+.ro2-h{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;color:#0B2E59;margin:34px 0 12px}
+.ro2-num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0B2E59;color:#fff;font-size:14px}
+.ro2-heard{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.ro2-count{font-size:22px;font-weight:700}
+.ro2-item{padding:9px 0;border-top:1px solid #EEF1F5}
+.ro2-what{font-size:14px;color:#0B2E59;font-weight:600;line-height:19px}
+.ro2-line{font-size:13px;line-height:18px;color:#374151;margin-top:3px}
+.ro2-aud{display:inline-block;font-size:11px;font-weight:700;color:#5B6472;background:#EEF1F5;border-radius:4px;padding:0 6px;margin-right:6px}
+.ro2-empty{font-size:15px;color:#5B6472;text-align:center;padding:28px}
+.ro2-two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.ro2-two .ro2-h{margin-top:34px}
+.ro2-oq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ro2-oqi{display:inline-flex;align-items:center;gap:8px;font-size:13px;border:1px solid #E5E9EF;border-radius:8px;padding:5px 8px;cursor:pointer;background:#fff}
+.ro2-oqi:hover{border-color:#0A63B0}
+.ro2-oqi.done{opacity:.55}
+.ro2-raci{background:#0B2E59;border:0;display:flex;align-items:center;gap:30px;padding:22px 26px}
+.ro2-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:12px;gap:2px}
+.ro2-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:28px;padding-top:16px;border-top:1px solid #E5E9EF}
+.ro2-det{margin-top:14px;background:#F4F6F9;border-radius:8px;padding:10px 14px}
+.ro2-det summary{cursor:pointer;font-weight:600;color:#0B2E59;font-size:14px}
+
+/* Overlap markers on journey steps */
+.ovchip{display:inline-flex;align-items:center;gap:2px;margin-left:auto;font-size:10px;font-weight:700;color:#fff;background:#A3195B;border-radius:999px;padding:1px 6px;cursor:pointer}
+.ovchip svg{stroke:#fff}
+.ovchip.done{background:#1D6B4F}
+.ovnote{margin-top:14px;border:1.5px solid #A3195B;background:#FDF5F9;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
