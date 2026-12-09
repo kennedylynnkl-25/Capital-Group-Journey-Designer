@@ -510,3 +510,21 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .rr-opt.on{background:#0B2E59;border-color:#0B2E59;color:#fff}
 .rr-st{font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:4px;padding:1px 7px;text-transform:none}
 .rr-st.ok{background:#E3F4EC;color:#1D6B4F}.rr-st.ch{background:#FFF1D6;color:#7A4F00}
+/* What we set up card on the journey page */
+.sc{background:#fff;border:1px solid #D9DEE5;border-radius:10px;padding:14px}
+.sc-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5B6472}
+.sc-per{display:flex;align-items:center;gap:10px;margin-top:10px}
+.sc-av{width:38px;height:38px;border-radius:50%;background:#0B2E59;color:#fff;display:grid;place-items:center;flex:none}
+.sc-pn{font-size:15px;font-weight:700;color:#0B2E59;line-height:19px}
+.sc-pa{font-size:11px;color:#5B6472}
+.sc-who{font-size:12px;line-height:17px;color:#4B5563;margin-top:8px;padding-bottom:12px;border-bottom:1px solid #EEF1F5}
+.sc-sec{margin-top:12px}
+.sc-h{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#0A63B0}
+.sc-goal{font-size:14px;font-weight:700;line-height:19px;color:#0B2E59;margin-top:4px}
+.sc-chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.sc-chs span{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#0B2E59;background:#EEF3F9;border-radius:5px;padding:2px 7px}
+.sc-out{margin:6px 0 0;padding-left:16px;font-size:12px;line-height:17px;color:#1F2937}
+.sc-out li{margin-bottom:3px}
+.sc-sales{font-size:11px;color:#5B6472;margin-top:4px}
+.sc-links{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding-top:10px;border-top:1px solid #EEF1F5}
+.sc-links a{font-size:13px;font-weight:600}

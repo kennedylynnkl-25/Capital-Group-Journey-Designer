@@ -519,6 +519,24 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .rr-opt.on{background:#0B2E59;border-color:#0B2E59;color:#fff}
 .rr-st{font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:4px;padding:1px 7px;text-transform:none}
 .rr-st.ok{background:#E3F4EC;color:#1D6B4F}.rr-st.ch{background:#FFF1D6;color:#7A4F00}
+/* What we set up card on the journey page */
+.sc{background:#fff;border:1px solid #D9DEE5;border-radius:10px;padding:14px}
+.sc-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5B6472}
+.sc-per{display:flex;align-items:center;gap:10px;margin-top:10px}
+.sc-av{width:38px;height:38px;border-radius:50%;background:#0B2E59;color:#fff;display:grid;place-items:center;flex:none}
+.sc-pn{font-size:15px;font-weight:700;color:#0B2E59;line-height:19px}
+.sc-pa{font-size:11px;color:#5B6472}
+.sc-who{font-size:12px;line-height:17px;color:#4B5563;margin-top:8px;padding-bottom:12px;border-bottom:1px solid #EEF1F5}
+.sc-sec{margin-top:12px}
+.sc-h{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#0A63B0}
+.sc-goal{font-size:14px;font-weight:700;line-height:19px;color:#0B2E59;margin-top:4px}
+.sc-chs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.sc-chs span{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#0B2E59;background:#EEF3F9;border-radius:5px;padding:2px 7px}
+.sc-out{margin:6px 0 0;padding-left:16px;font-size:12px;line-height:17px;color:#1F2937}
+.sc-out li{margin-bottom:3px}
+.sc-sales{font-size:11px;color:#5B6472;margin-top:4px}
+.sc-links{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding-top:10px;border-top:1px solid #EEF1F5}
+.sc-links a{font-size:13px;font-weight:600}
 
 </style>
 </head>
@@ -1920,10 +1938,7 @@ PAGES.journey = {
       <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${esc(tc(j.name))} <span class="alwayson">● Always On</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><button class="techtog ai ${S.showAI ? 'on' : ''}" data-act="aiToggle" title="Show where AI agents help at each step"><span class="sw"><i></i></span>See where AI assists</button><span style="font-size:13px;font-weight:600;color:#0A63B0;margin-left:10px;vertical-align:middle">${esc(AL(S.aud))} version</span></div>
       ${STAGES.map((s, i) => `<div class="abs stagehd" style="left:${36 + i * 216}px;top:128px;width:200px;height:32px;background:${s.color}">${tc(i ? i + ' ' + s.name : s.long)}</div>
         <div class="abs kpi" style="left:${36 + i * 216}px;top:166px;width:200px;height:48px">${esc(j.kpis[i])}</div>`).join('')}
-      <div class="abs" id="jSetup" style="left:40px;top:232px;width:192px;background:#fff;border:1px solid #D9DEE5;border-radius:10px;padding:14px">
-        <div class="lbl" style="font-size:11px">Set up once · Tab 1</div><div style="font-size:16px;font-weight:700;color:#0B2E59;margin:6px 0 10px">What We Set Up</div>
-        <ul style="margin:0;padding-left:16px;font-size:12px;line-height:17px;color:#1F2937">${[['Audience', a.setup || st.audience || ''], ['Goal', st.goal], ['Kept out', (v.keptOut === j.keptOut && j.outShort) || st.out], ['Rules', `${v.clash.findIndex(c => /^This journey/.test(c)) === 0 ? 'Ranks first in a clash.' : 'Ranks below ' + v.clash[0].toLowerCase() + '.'} ${v.cap === 1 ? 'One email' : v.cap + ' emails'} a week.`], ['Content', v.assets.map(x => x[0]).join(', ')], ['Channels', st.channels], ['Measures', j.measures.filter((m, i) => v.measures[i]).join(', ')], ['Sales', st.sales], ['Approves', who('r1-18').decides]].map(([k, x]) => `<li style="margin-bottom:8px"><b>${k}:</b> ${esc(x)}</li>`).join('')}</ul>
-        <div style="margin-top:18px;display:flex;flex-direction:column;gap:6px"><a href="#/brief/${j.id}" style="font-weight:600;font-size:13px">Edit the brief</a><a href="#/setup/${j.id}" style="font-weight:600;font-size:13px">Open Set it up</a></div></div>
+      <div class="abs" id="jSetup" style="left:40px;top:232px;width:192px">${setupCard(j, v, a, st)}</div>
       ${flowSVG(j)}
       ${FLOW.diamonds.map((d, i) => `<div class="abs diamond" style="left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px">${esc(j.diamonds[i])}</div>`).join('')}
       ${FLOW.nodes.map(n => flowNode(j, v, n)).join('')}
@@ -2356,6 +2371,23 @@ ACT.rxSave = () => { const v = curV(); const id = v.selNode; const row = RX.row;
   record({screen:'Journey', what:'Step: ' + nodeText(S.cur, id).t + ' · ' + rowLabel(row) + ' · ' + rowDef(row).t, choice:'Challenge · ' + ch.join(' · '), type:'RACI challenge', row});
   v.nodes[id].status = 'challenged'; RX = null; save(); toast('Saved to What we decided'); jRefresh(); };
 ACT.rxReset = () => { const v = curV(); const row = NODE_META[v.selNode].raci; delete S.raci[S.aud][row]; v.nodes[v.selNode].status = 'notyet'; save(); toast('Back to the proposed roles'); jRefresh(); };
+
+/* ---------- What we set up: a simple persona card on the journey page ---------- */
+const PERSONA = {Advisor:{role:'Financial advisor', ic:'user'}, Institutional:{role:'Plan sponsor or consultant', ic:'users'}, SRG:{role:'Enterprise client contact', ic:'users'}};
+function setupCard(j, v, a, st){
+  const per = PERSONA[S.aud] || {role:AL(S.aud), ic:'user'};
+  const chs = [...new Set(FLOW.order.flatMap(n => stepCh(j.id, n).ch))].filter(k => !/^(Reporting|Salesforce alert)/.test(k));
+  const meas = j.measures.filter((m, i) => v.measures[i]);
+  return `<div class="sc">
+    <div class="sc-lbl">What we set up</div>
+    <div class="sc-per"><div class="sc-av">${ic(per.ic, 18)}</div><div><div class="sc-pn">${esc(per.role)}</div><div class="sc-pa">${esc(AL(S.aud))} audience</div></div></div>
+    <div class="sc-who">${esc(a.setup || st.audience || '')}</div>
+    <div class="sc-sec"><div class="sc-h">${ic('target', 12)} Our goal</div><div class="sc-goal">${esc(st.goal)}</div></div>
+    <div class="sc-sec"><div class="sc-h">${ic('globe', 12)} Where we reach them</div><div class="sc-chs">${chs.map(k => `<span>${ic(chDef(k).ic, 11)}${esc(k)}</span>`).join('')}</div></div>
+    <div class="sc-sec"><div class="sc-h">${ic('check', 12)} Desired outcome</div><ul class="sc-out">${meas.map(m => `<li>${esc(m)}</li>`).join('')}</ul>${st.sales ? `<div class="sc-sales">Sales: ${esc(st.sales)}</div>` : ''}</div>
+    <div class="sc-links"><a href="#/setup/${j.id}">Edit set up</a><a href="#/brief/${j.id}">Edit the brief</a></div>
+  </div>`;
+}
 
 /* MAP Journey Designer · What we decided, Readout, AI, Run and tune, Create, modals */
 'use strict';
