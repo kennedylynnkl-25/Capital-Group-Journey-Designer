@@ -9,22 +9,22 @@ input,textarea,select{font-family:inherit}
 .page{background:#F4F6F9;min-height:100vh;position:relative}
 
 /* Header */
-.hdr{height:64px;background:#0B2E59;color:#fff;display:flex;align-items:center;gap:14px;padding:0 28px;position:relative;z-index:2}
+.hdr{height:64px;background:#0B2E59;color:#fff;display:flex;align-items:center;gap:10px;padding:0 16px;position:relative;z-index:2}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;cursor:pointer}
 .logo{background:#fff;border-radius:4px;padding:4px;display:flex}.logo img{height:44px;display:block}
 .brand b{font-size:16px;white-space:nowrap}
 .nav{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
 .nav .grp{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid rgba(123,208,226,.5);border-radius:10px}
 .nav .grp>span{font-size:10px;font-weight:700;letter-spacing:.08em;color:#7BD0E2;padding:0 6px 0 8px}
-.nav a{color:#DCE6F2;padding:8px 12px;white-space:nowrap;border-radius:8px}
+.nav a{color:#DCE6F2;padding:8px 10px;white-space:nowrap;border-radius:8px}
 .nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .nav a.on{color:#0B2E59;background:#fff}
 .nav .ex{font-size:10px;font-weight:700;letter-spacing:.06em;color:#7BD0E2;background:rgba(123,208,226,.18);padding:2px 6px;border-radius:4px;margin-left:6px}
 .nav a.on .ex{color:#0A63B0;background:#DCEBFA}
-.hbtn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent}
+.hbtn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent}
 .hbtn:hover{background:rgba(255,255,255,.1);color:#fff}
 .hbtn.ai{background:#BDEBDD;color:#0F4A43;border-color:#BDEBDD}
-.hright{margin-left:auto;display:flex;gap:10px;align-items:center}
+.hright{margin-left:auto;display:flex;gap:6px;align-items:center}
 .audpill{position:relative}
 .audpill>button{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0B2E59;background:#DCEBFA;border:0;border-radius:999px;padding:7px 14px}
 .audmenu{position:absolute;right:0;top:40px;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(6,25,55,.25);padding:6px;min-width:260px;z-index:20}

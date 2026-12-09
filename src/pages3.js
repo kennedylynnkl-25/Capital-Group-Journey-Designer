@@ -25,8 +25,6 @@ PAGES.decided = {
     const k = kpis(); const ro = readoutData(); const heard = heardGroups();
     const saved = S.dec.filter(d => !d.sample);
     const tables = AUDS.filter(a => saved.some(d => d.aud === a));
-    const oq = OPEN_QUESTIONS.map(([q, s]) => [q, (S.oq || {})[q] || s]);
-    const oqOpen = oq.filter(x => x[1] !== 'Answered').length;
     const total = allRows().length; const inDisc = Math.max(0, total - k.agreedAll - k.forum - k.parked - k.notyet);
     const sec = (n, t, right) => `<div class="rp-sec"><span class="rp-n">${n}</span><span class="rp-st">${t}</span>${right ? `<span class="rp-sr">${right}</span>` : ''}</div>`;
     const empty = (cols, t) => `<tr><td colspan="${cols}" class="rp-empty">${t}</td></tr>`;
@@ -38,22 +36,19 @@ PAGES.decided = {
           <div class="rp-meta">${esc(now())}<span>·</span>${tables.length ? tables.map(a => esc(AL(a))).join(', ') : 'No tables have saved yet'}<span>·</span>Draft for discussion</div></div>
         <div class="rp-actions"><button class="rp-btn primary" data-modal="Raci">View Full RACI</button><button class="rp-btn" data-go="readout">Day 2 Readout</button></div></div>
 
-      <div class="rp-kpis">${[[saved.length, 'Answers saved'], [k.agreedAll + ro.ruled.length + ' / ' + total, 'RACI rows settled'], [ro.lead.length + oqOpen, 'Open questions'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+      <div class="rp-kpis" style="grid-template-columns:repeat(3,1fr)">${[[saved.length, 'Answers saved'], [k.agreedAll + ro.ruled.length + ' / ' + total, 'RACI rows settled'], [S.parking.length + ro.lead.length, 'Parked and open questions']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
 
-      ${sec('01', 'What We Heard', saved.length ? `<button class="lnk" data-act="openLog">Full answer log</button>` : '')}
+      ${sec('01', 'What We Decided', saved.length ? `<button class="lnk" data-act="openLog">Full answer log</button>` : '')}
       <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Table</th><th>Position</th></tr></thead>
-        <tbody>${heardRows || empty(3, 'No answers yet. Agreements, edits, overlap answers and saved briefs appear here as tables work.')}</tbody></table>
+        <tbody>${heardRows || empty(3, 'Nothing decided yet. Agreements, edits, overlap answers and saved briefs appear here as tables work.')}</tbody></table>
 
-      ${sec('02', 'Open Questions', 'Click a status to update it')}
-      <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:16%"><col></colgroup><thead><tr><th>Question</th><th>Status</th><th>Detail</th></tr></thead><tbody>
-        ${ro.lead.map(l => `<tr><td class="rp-item">${esc(l.t)}</td><td><span class="rp-tag warn">${esc(l.st)}</span></td><td>${esc(l.said || '')}<div class="rp-sub">Owner: ${esc(l.owner)} · ${esc(l.when)}</div></td></tr>`).join('')}
-        ${oq.map(([q, v]) => `<tr><td class="rp-item">On-site question ${esc(q)}</td><td><span class="rp-tag ${v === 'Answered' ? 'ok' : v === 'Partly' ? 'part' : ''} clickable" data-act="cycleOq" data-q="${esc(q)}" title="Click to change">${v === 'Not covered' ? 'Open' : v}</span></td><td class="rp-sub">${v === 'Answered' ? 'Answered in the session' : v === 'Partly' ? 'Partly answered, follow up' : 'Not yet covered'}</td></tr>`).join('')}</tbody></table>
+      ${sec('02', 'Parking Lot / Open Questions', `<a data-modal="Parking">Add a question or point</a>`)}
+      <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:12%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Type</th><th>Raise at</th><th>Raised by</th></tr></thead><tbody>
+        ${ro.lead.map(l => `<tr><td class="rp-item">${esc(l.t)}<div class="rp-sub" style="font-weight:400">${esc(l.said || '')}</div></td><td><span class="rp-tag warn">${esc(l.st)}</span></td><td>${esc(l.when)}</td><td>${esc(l.owner)}</td></tr>`).join('')}
+        ${S.parking.map(p => `<tr><td class="rp-item">${esc(p.t)}</td><td><span class="rp-tag ${p.kind === 'Question' ? 'part' : ''}">${p.kind === 'Question' ? 'Question' : 'Parked'}</span></td><td>${esc(p.at === 'Day 2' ? 'Day 2 leadership' : p.at)}</td><td>${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</td></tr>`).join('')}
+        ${ro.lead.length || S.parking.length ? '' : empty(4, 'No open questions or parked points.')}</tbody></table>
 
-      ${sec('03', 'Parking Lot', `<a data-modal="Parking">Open the parking lot</a>`)}
-      <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Raise at</th><th>Raised by</th></tr></thead><tbody>
-        ${S.parking.length ? S.parking.map(p => `<tr><td class="rp-item">${esc(p.t)}</td><td>${esc(p.at === 'Day 2' ? 'Day 2 leadership' : p.at)}</td><td>${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</td></tr>`).join('') : empty(3, 'Nothing parked.')}</tbody></table>
-
-      ${sec('04', 'RACI Status')}
+      ${sec('03', 'RACI Status')}
       <div class="rp-raci"><div style="flex:1">
           <div class="rp-bar">${[[k.agreedAll, '#0B2E59'], [k.forum, '#3B6EA8'], [inDisc, '#8FB0D4'], [k.parked, '#C9A35B'], [k.notyet, '#E3E7ED']].map(([n, c]) => n ? `<span style="flex:${n};background:${c}"></span>` : '').join('')}</div>
           <div class="rp-legend">${[['#0B2E59', 'Agreed by every table', k.agreedAll], ['#3B6EA8', 'Changed or ruled by the forum', k.forum], ['#8FB0D4', 'In discussion', inDisc], ['#C9A35B', 'Parked', k.parked], ['#E3E7ED', 'Not yet discussed', k.notyet]].map(([c, l, n]) => `<span><i style="background:${c}"></i>${l} <b>${n}</b></span>`).join('')}</div>
@@ -150,7 +145,7 @@ function mdExport(){
   allJourneys().forEach(j => { m += `## ${j.name}\n\n`; AUDS.forEach(a => { const v = jv(j.id, a); m += `### ${AL(a)} version\n\n`; FLOW.order.forEach(id => { const nt = nodeText(j.id, id, a); m += `- **${nt.t}** (${STATUS_LABEL[v.nodes[id].status]}). Decides: ${who(NODE_META[id].raci, a).decides}. ${nt.d}\n`; }); m += `- Set-up: ${SETUP_STEPS.map(s => s.t + ' ' + STATUS_LABEL[v.steps[s.n].status].toLowerCase()).join('; ')}\n\n`; }); });
   m += `## RACI (room view)\n\n| Row | Activity | Decides | Does | Status |\n|---|---|---|---|---|\n`;
   allRows().forEach(k => { const w = who(k, null); m += `| ${rowShort(k)} | ${rowDef(k).t} | ${w.decides} | ${w.does.join(', ')} | ${rowStatus(k).t} |\n`; });
-  m += `\n## Decisions log\n\n` + S.dec.map(d => `- ${d.at} · ${d.aud} · ${d.j} · ${d.what}: **${d.choice}**`).join('\n') + `\n\n## Parking lot\n\n` + S.parking.map(p => `- ${p.t} (${p.aud}, ${p.j}, raise at ${p.at})`).join('\n') + '\n';
+  m += `\n## Decisions log\n\n` + S.dec.map(d => `- ${d.at} · ${d.aud} · ${d.j} · ${d.what}: **${d.choice}**`).join('\n') + `\n\n## Parking lot and open questions\n\n` + S.parking.map(p => `- ${p.t} (${p.aud}, ${p.j}, raise at ${p.at})`).join('\n') + '\n';
   return m;
 }
 ACT.expMd = () => download('MAP decisions for agents.md', mdExport(), 'text/markdown');
@@ -162,7 +157,7 @@ ACT.expWord = () => {
   b += `<h2>RACI as the room left it</h2>`;
   ['r1', 'r2'].forEach(tk => { b += `<h3>${RACI[tk].title}</h3><table><tr><th>Activity</th>${TEAMS.map(t => `<th>${esc(t)}</th>`).join('')}<th>AI</th><th>Status</th></tr>${RACI[tk].rows.map((r, i) => { const k = tk + '-' + (i + 1); const {L, was} = letters(k, null); return `<tr><td>${i + 1}. ${esc(r.t)}</td>${L.map((x, ci) => `<td>${x}${was[ci] ? ' (was ' + was[ci] + ')' : ''}</td>`).join('')}<td>${rowStatus(k).t}</td></tr>`; }).join('')}</table>`; });
   b += `<h2>Decisions</h2><table><tr><th>When</th><th>Audience</th><th>Journey</th><th>About</th><th>Decision</th></tr>${S.dec.map(d => `<tr><td>${esc(d.at)}</td><td>${esc(d.aud)}</td><td>${esc(d.j)}</td><td>${esc(d.what)}</td><td>${esc(d.choice)}</td></tr>`).join('')}</table>`;
-  b += `<h2>Parking lot</h2><ul>${S.parking.map(p => `<li>${esc(p.t)} (${esc(p.aud)}, ${esc(p.j)}, raise at ${esc(p.at)})</li>`).join('')}</ul>`;
+  b += `<h2>Parking lot and open questions</h2><ul>${S.parking.map(p => `<li>${esc(p.t)} (${esc(p.aud)}, ${esc(p.j)}, raise at ${esc(p.at)})</li>`).join('')}</ul>`;
   download('MAP what we decided.doc', wordDoc('MAP what we decided', b), 'application/msword');
 };
 
@@ -429,21 +424,23 @@ MODALS.Parking = {
   render(){
     const d = S.parkDraft = S.parkDraft || {t:'', at:'Day 2'}; const fj = S.parkFilter || 'All';
     const list = S.parking.filter(p => fj === 'All' || p.at === fj);
-    return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park a point so the table can keep moving.</div>
-      <div class="small muted" style="font-size:13px">Every parked point is tagged with your audience (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and lands in What we decided and the Day 2 readout.</div>
-      <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="field"><label>The point</label><input class="in" id="parkIn" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"></div>
-        <div class="row between" style="margin-top:10px"><div class="row" style="gap:8px"><span class="small muted">Raise it at</span>${['Day 2', 'Sprint 5', 'Follow-up'].map(x => `<span class="chip sm ${d.at === x ? 'on' : ''}" data-act="parkAt" data-v="${x}">${x === 'Day 2' ? 'Day 2 leadership' : x}</span>`).join('')}</div><button class="btn" data-act="parkAdd">Park it</button></div></div>
-      <div class="row" style="gap:6px;margin:16px 0 8px"><span class="small muted">Show</span>${['All', 'Day 2', 'Sprint 5', 'Follow-up'].map(x => `<span class="chip sm round ${fj === x ? 'on' : ''}" data-act="parkFilt" data-v="${x}">${x}</span>`).join('')}<span class="small muted" style="margin-left:auto">${S.parking.length} parked</span></div>
-      ${list.length ? list.map(p => `<div class="row" style="border-bottom:1px solid #E5E9EF;padding:10px 0;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#0B2E59">${esc(p.t)}</div><div class="small muted">${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>
+    return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot / open questions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot / Open Questions</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park a point or log a question so the table can keep moving.</div>
+      <div class="small muted" style="font-size:13px">Each item is tagged with your audience (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and lands in What We Decided.</div>
+      <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="row" style="gap:6px;margin-bottom:10px">${['Question', 'Point to park'].map(x => `<span class="chip sm ${(d.kind || 'Question') === x ? 'on' : ''}" data-act="parkKind" data-v="${x}">${x === 'Question' ? 'An open question' : 'A point to park'}</span>`).join('')}</div>
+        <div class="field"><label>${(d.kind || 'Question') === 'Question' ? 'The question' : 'The point'}</label><input class="in" id="parkIn" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"></div>
+        <div class="row between" style="margin-top:10px"><div class="row" style="gap:8px"><span class="small muted">Raise it at</span>${['Day 2', 'Sprint 5', 'Follow-up'].map(x => `<span class="chip sm ${d.at === x ? 'on' : ''}" data-act="parkAt" data-v="${x}">${x === 'Day 2' ? 'Day 2 leadership' : x}</span>`).join('')}</div><button class="btn" data-act="parkAdd">Add it</button></div></div>
+      <div class="row" style="gap:6px;margin:16px 0 8px"><span class="small muted">Show</span>${['All', 'Day 2', 'Sprint 5', 'Follow-up'].map(x => `<span class="chip sm round ${fj === x ? 'on' : ''}" data-act="parkFilt" data-v="${x}">${x}</span>`).join('')}<span class="small muted" style="margin-left:auto">${S.parking.length} item${S.parking.length === 1 ? '' : 's'}</span></div>
+      ${list.length ? list.map(p => `<div class="row" style="border-bottom:1px solid #E5E9EF;padding:10px 0;gap:10px"><div style="flex:1"><div style="font-size:14px;font-weight:600;color:#0B2E59">${esc(p.t)}</div><div class="small muted">${p.kind === 'Question' ? 'Question' : 'Parked point'} · ${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>
         <select class="sel" style="width:auto;padding:4px 8px;font-size:12px" data-act-change="parkMove" data-id="${p.id}">${['Day 2', 'Sprint 5', 'Follow-up', 'Confirm with Legal and Compliance'].map(x => `<option ${p.at === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-        <button class="lnk" style="color:#1D6B4F" data-act="parkDone" data-id="${p.id}">Resolved</button></div>`).join('') : '<div class="empty">Nothing parked here.</div>'}</div>`;
+        <button class="lnk" style="color:#1D6B4F" data-act="parkDone" data-id="${p.id}">Resolved</button></div>`).join('') : '<div class="empty">Nothing here yet.</div>'}</div>`;
   },
   after(){ const i = $('#parkIn'); if (i) { i.addEventListener('input', () => S.parkDraft.t = i.value); i.addEventListener('keydown', e => { if (e.key === 'Enter') ACT.parkAdd(); }); } }
 };
 ACT.parkAt = t => { S.parkDraft.at = t.dataset.v; rerenderModal(); };
+ACT.parkKind = t => { S.parkDraft.kind = t.dataset.v; rerenderModal(); };
 ACT.parkFilt = t => { S.parkFilter = t.dataset.v; rerenderModal(); };
-ACT.parkAdd = () => { const d = S.parkDraft; if (!d.t.trim()) { toast('Write the point first'); return; } S.parking.unshift({id:uid(), ms:Date.now(), t:d.t.trim(), aud:S.aud, j:J(S.cur).name, at:d.at});
-  record({screen:'Parking lot', what:d.t.trim(), choice:'Parked · raise at ' + d.at, type:'Parking lot'}); S.parkDraft = {t:'', at:d.at}; save(); rerenderModal(); toast('Parked'); };
+ACT.parkAdd = () => { const d = S.parkDraft; if (!d.t.trim()) { toast('Write the point first'); return; } const kind = d.kind || 'Question'; S.parking.unshift({id:uid(), ms:Date.now(), t:d.t.trim(), aud:S.aud, j:J(S.cur).name, at:d.at, kind});
+  record({screen:'Parking lot', what:d.t.trim(), choice:(kind === 'Question' ? 'Open question' : 'Parked') + ' · raise at ' + d.at, type:'Parking lot'}); S.parkDraft = {t:'', at:d.at, kind}; save(); rerender(); rerenderModal(); toast(kind === 'Question' ? 'Question logged' : 'Parked'); };
 ACT.parkMove = t => { const p = S.parking.find(x => x.id === t.dataset.id); p.at = t.value; save(); rerenderModal(); };
 ACT.parkDone = t => { const p = S.parking.find(x => x.id === t.dataset.id); S.parking = S.parking.filter(x => x.id !== t.dataset.id); record({screen:'Parking lot', what:p.t, choice:'Resolved and taken off the parking lot', type:'Parking lot'}); save(); rerenderModal(); toast('Taken off the parking lot'); };
 

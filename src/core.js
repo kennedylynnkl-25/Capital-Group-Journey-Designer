@@ -243,7 +243,7 @@ function header(active, opts){
     </nav>
     <div class="hright">
       <button class="hbtn" data-modal="Terms">${ic('book')}Terms</button>
-      <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot</button>
+      <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot / Questions</button>
       ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : `<a class="hbtn" href="#/decided">${ic('bookmark')}<span data-count>0 saved</span></a>`}
       ${typeof SYNC !== 'undefined' ? SYNC.pill() : ''}
       <span class="audpill"><button data-act="audMenu">${ic('lock', 13)}${esc(S.aud)}</button></span>
