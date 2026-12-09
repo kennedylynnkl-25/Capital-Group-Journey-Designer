@@ -378,7 +378,7 @@ ACT.cFrom = t => { const j = JOURNEYS[t.value]; if (!j) return; const d = draft(
 ACT.cCreate = () => {
   const d = draft(); const id = 'c' + uid(); const base = JOURNEYS[d.from] || JOURNEYS.u2k; const nm = d.name.trim();
   const kind = d.kind === 'Push' ? 'Push' : 'Pull';
-  const def = {id, custom:true, num:0, name:nm, badge:'Your own', kind, blurb: d.bigIdea || 'A journey your table set up.', tests:[], example:'', briefTitle: nm, tier: kind === 'Push' ? 1 : 2,
+  const def = {id, custom:true, num:0, name:nm, badge:'Your own', kind, blurb: d.bigIdea || 'A journey your team set up.', tests:[], example:'', briefTitle: nm, tier: kind === 'Push' ? 1 : 2,
     kpis:['Time from brief to live', 'Reach', 'Entries', 'Time to first touch', (d.measures || []).join(', ') || 'Engagement', 'Lift against a holdout'],
     diamonds:[d.enters ? d.enters.replace(/^They /, '').replace(/^./, c => c.toUpperCase()) + '?' : 'Qualifies?', 'Ready for Sales?'], reached:'Ready', tacticIf:'if in two',
     tactic:{t:'Already in another journey?', s:'Pops up as overlap 7'}, overlap:7,

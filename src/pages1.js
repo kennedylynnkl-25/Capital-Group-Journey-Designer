@@ -73,7 +73,7 @@ PAGES.setup = {
     return header('setup') + `<div class="wrap" style="padding-top:26px">
       <div class="eyebrow">SET IT UP · ${esc(j.name)}</div>
       <h1 class="title">Set Up</h1>
-      <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps, four questions each. Agree our proposed answers, or edit them for your table.</div>
+      <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps. Agree our proposed answers, or edit them for your audience team.</div>
       ${region('stepper', () => stepper(j, v))}
       ${region('stepbody', () => stepBody(j, v))}
       <div class="row between" style="margin-top:26px;border-top:1px solid #D9DEE5;padding-top:18px">
@@ -88,7 +88,7 @@ function stepper(j, v){
   const cg = SETUP_STEPS.filter(s => v.steps[s.n].status === 'changed').length;
   const doneN = SETUP_STEPS.filter(s => v.steps[s.n].status !== 'notyet').length;
   const last = Math.max(0, ...SETUP_STEPS.filter(s => v.steps[s.n].status !== 'notyet').map(s => s.n));
-  return `<div class="sx-sum"><span>${ag} of 6 agreed</span>${cg ? `<span>${cg} changed for your table</span>` : ''}${ch ? `<span>${ch} challenged</span>` : ''}</div>
+  return `<div class="sx-sum"><span>${ag} of 6 agreed</span>${cg ? `<span>${cg} changed by your team</span>` : ''}${ch ? `<span>${ch} challenged</span>` : ''}</div>
     <div class="sx" role="tablist"><div class="sx-line">${[1, 2, 3, 4, 5].map(n => `<i class="${v.steps[n].status !== 'notyet' && v.steps[n + 1].status !== 'notyet' ? 'on' : ''}"></i>`).join('')}</div>
     ${SETUP_STEPS.map(s => { const st = v.steps[s.n].status; const on = v.selStep === s.n; const done = st !== 'notyet';
       return `<button class="sx-step ${on ? 'on' : ''} ${done ? 'done ' + st : ''}" role="tab" aria-selected="${on}" data-act="selStep" data-n="${s.n}">
@@ -134,7 +134,7 @@ function stepEditor(j, v, s){
   if (s.n === 2) { const area = (p, val, h) => `<textarea class="ta" style="min-height:${h || 64}px" data-bind="jv|${j.id}|${p}" data-live="cards">${esc(val || '')}</textarea>`;
     const segs = j.segments || []; const on = v.segs || [];
     return `<div class="grid" style="gap:14px">
-      ${j.audName ? `<div class="small muted">Starting example: <b style="color:#0B2E59">${esc(j.audName)}</b>. Edit any of it for your table.</div>` : ''}
+      ${j.audName ? `<div class="small muted">Starting example: <b style="color:#0B2E59">${esc(j.audName)}</b>. Edit any of it for your audience team.</div>` : ''}
       <div class="field"><label>Who we target</label>${area('target', v.target, 76)}</div>
       ${segs.length ? `<div class="field"><label>${j.segOne ? 'Who qualifies · pick one' : 'Segments to name in the brief · click to keep in or take out'}</label><div class="chips">${segs.map(x => `<span class="chip ${on.includes(x) ? 'on' : ''}" data-act="audSeg" data-v="${esc(x)}">${on.includes(x) ? '✓ ' : ''}${esc(x)}</span>`).join('')}</div>
         ${j.confirm ? `<div class="note" style="margin-top:8px;font-size:13px"><b>To confirm:</b> ${esc(j.confirm)}</div>` : ''}</div>` : ''}
@@ -293,7 +293,7 @@ function qPanel(j, v, s){
     <button class="btn sm ${done === qs.length ? 'ghost' : ''}" data-act="qaAgreeAll" data-n="${s.n}">${done === qs.length ? '✓ All agreed' : 'Agree all ' + qs.length}</button>`);
   const rows = qs.map((x, i) => {
     const id = s.n + '.' + i;
-    const stt = x.edited ? '<span class="sp-st ed">Edited by your table</span>' : x.st === 'agreed' ? '' : '<span class="sp-st">Proposed</span>';
+    const stt = x.edited ? '<span class="sp-st ed">Edited by your team</span>' : x.st === 'agreed' ? '' : '<span class="sp-st">Proposed</span>';
     const main = x.editing
       ? `<textarea class="ta" style="min-height:84px;margin-top:8px" data-act-change="qaSet" data-id="${id}" data-f="a">${esc(x.a)}</textarea>`
       : `<div class="sp-a">${qMark(x.a)}</div>${x.open ? `<div class="sp-open"><b>Open question:</b> ${qMark(x.open)}</div>` : ''}`;

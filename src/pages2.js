@@ -25,7 +25,7 @@ PAGES.journey = {
       ${FLOW.bolts.map(c => `<div class="abs dot r" title="Overlap: see the box on the right" style="left:${c.x}px;top:${c.y}px;cursor:default">${ic('bolt', 11)}</div>`).join('')}
       ${j.custom ? '' : FLOW.see.map(c => `<button class="abs seeit" style="left:${c.x}px;top:${c.y}px" data-see="${c.to}">${ic('eye', 11)} See it</button>`).join('')}
       <div class="abs" id="jLegend" style="left:56px;top:892px;width:1240px">${region('legend', () => `<div class="row" style="gap:10px;flex-wrap:wrap;font-size:12px;color:#5B6472">${badge('agreed')} ${counts.agreed} <span>·</span> ${badge('challenged')} ${counts.challenged} <span>·</span> ${badge('changed')} ${counts.changed} <span>·</span> ${counts.notyet} not discussed yet</div>`)}</div>
-      <div class="abs" style="left:1328px;top:80px;width:400px">${region('jpanel', () => nodePanel(j, v))}
+      <div class="abs" style="left:1328px;top:80px;width:400px">${region('sview', () => stageBar(j))}${region('jpanel', () => nodePanel(j, v))}
         <button class="btn lg block" style="margin-top:16px" data-act="saveVersion">Save</button></div>
     </div>`;
   },
@@ -52,7 +52,7 @@ MODALS.Branch = {
       <div class="brm-hd"><div class="brm-kick">${esc(st.l)} · ${esc(b.kick)}</div><h2>${esc(b.t)}</h2><p>${esc(b.d)}</p></div>
       <div class="brm-grid">
         <div><div class="lbl">Who owns it</div><div class="brm-v">${esc(b.owner)}</div></div>
-        <div><div class="lbl">Channels</div><div class="brm-chs">${b.ch.map(c => `<span>${ic(chDef(c).ic, 11)}${esc(c)}<i class="ph ${CH_PHASE[c] === 'Now' ? 'now' : ''}">${CH_PHASE[c] || 'Next'}</i></span>`).join('')}</div></div>
+        <div><div class="lbl">Channels</div><div class="brm-chs">${b.ch.map(c => `<span>${ic(chDef(c).ic, 11)}${esc(c)}</span>`).join('')}</div></div>
       </div>
       <div class="brm-ask"><div class="lbl">For your team</div><div class="brm-q">${esc(b.ask)}</div>
         <input class="in" style="margin-top:8px;width:100%" placeholder="Your team's view, one line" value="${esc(x.note || '')}" data-act-change="brNote" data-b="${b.id}"></div>
@@ -457,6 +457,7 @@ function raciPanel(row, e){
   return `<div class="lbl row between" style="margin-bottom:10px"><span>Roles &amp; Responsibilities</span>${edit ? '<span class="rr-st ch">Challenging</span>' : st}</div>
     ${edit ? '<div class="small muted" style="margin:-4px 0 10px">Pick the role to change, choose the team, then save.</div>' : ''}
     <div class="rr">${rowsHTML}</div>
+    <button class="lnk rr-team" data-act="openTeam">${ic('users', 13)} Who is on the ${esc(teamName(S.aud))}</button>
     ${edit ? `<div class="row" style="gap:10px;margin-top:14px"><button class="btn lg" style="flex:1" data-act="rxSave" ${anyDiff ? '' : 'disabled title="Change at least one role first"'}>Save changes</button><button class="btn lg ghost" style="flex:1" data-act="rxCancel">Cancel</button></div>`
       : `<div class="row" style="gap:10px;margin-top:14px"><button class="btn lg agree ${e && e.state === 'agreed' ? 'on' : ''}" style="flex:1;${e && e.state === 'agreed' ? '' : 'background:#0B2E59;color:#fff;border-color:#0B2E59'}" data-act="nodeAgree">${e && e.state === 'agreed' ? '✓ Agreed and saved' : 'Agree and save'}</button><button class="btn lg ghost" style="flex:1" data-act="rxStart">${e && e.state === 'challenged' ? 'Edit challenge' : 'Challenge'}</button></div>
         ${e && e.state === 'challenged' ? `<div class="small" style="margin-top:8px"><a data-act="rxReset">Go back to the proposed roles</a></div>` : ''}`}`;
@@ -490,16 +491,70 @@ function setupCard(j, v, a, st){
     <div class="sc-per"><div class="sc-av">${ic(per.ic, 18)}</div><div><div class="sc-pn">${esc(per.role)}</div><div class="sc-pa">${esc(AL(S.aud))} audience</div></div></div>
     <div class="sc-who">${esc(a.setup || st.audience || '')}</div>
     <div class="sc-sec"><div class="sc-h">${ic('target', 12)} Our goal</div><div class="sc-goal">${esc(g.goal || st.goal)}</div>${g.wins ? `<div class="sc-sub">What success looks like</div><ul class="sc-out">${g.wins.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</div>
-    <div class="sc-sec"><div class="sc-h">${ic('globe', 12)} Where we reach them</div><div class="sc-chs">${chs.map(k => `<span>${ic(chDef(k).ic, 11)}${esc(k)}<i class="ph ${CH_PHASE[k] === 'Now' ? 'now' : ''}" title="${CH_PHASE[k] === 'Now' ? 'Live first' : 'Comes after email and web'}">${CH_PHASE[k] || 'Next'}</i></span>`).join('')}</div></div>
+    <div class="sc-sec"><div class="sc-h">${ic('globe', 12)} Where we reach them</div><div class="sc-chs">${chs.map(k => `<span>${ic(chDef(k).ic, 11)}${esc(k)}</span>`).join('')}</div></div>
     <div class="sc-sec"><div class="sc-h">${ic('gauge', 12)} How we'll measure</div>${meas.map(m => { const h = (MEASURE_HOW[m] || '').split(' · '); return `<div class="sc-m"><b>${esc(m)}</b>${h[0] ? `<span>${esc(h[0])}</span>` : ''}${h[1] ? `<i>${esc(h[1])}</i>` : ''}</div>`; }).join('')}</div>
     <div class="sc-links"><a href="#/setup/${j.id}">Edit set up</a><a href="#/brief/${j.id}">Edit the brief</a></div>
   </div>`;
 }
 
 /* ---------- Handoffs between teams at a step ---------- */
+const curView = () => S.view || 'target';
+function stageBar(j){
+  const vw = curView(); const n = hoCount(vw); const caps = CAPS.filter(c => capOn(c, vw)).length;
+  return `<div class="sv">
+    <div class="sv-seg">${STAGE_VIEWS.map(([k, l]) => `<button class="${vw === k ? 'on' : ''}" data-act="setView" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="sv-note">${esc(STAGE_NOTE[vw])}</div>
+    <div class="sv-stats">
+      <div title="Times work passes from one team to another across this journey"><b>${n}</b><span>handoffs between teams<br>${vw === 'today' ? 'across the journey' : 'down from 20 today'}</span></div>
+      <button data-act="openCaps"><b>${caps}<i>/10</i></b><span>things the team does on its own ${ic('arrow', 11)}</span></button>
+    </div><div class="sv-src">Illustrative. Based on the roughly 20 handoffs described at the 9 Dec SteerCo; to confirm with CG.</div></div>`;
+}
+ACT.setView = t => { S.view = t.dataset.v; save(); refresh('sview', 'jpanel'); };
+ACT.openCaps = () => openModal('Caps', {});
+ACT.openTeam = () => openModal('Team', {});
+MODALS.Caps = {
+  w: 720,
+  render(){
+    const vw = curView(); const on = CAPS.filter(c => capOn(c, vw)).length;
+    const col = k => CAPS.filter(c => capOn(c, k)).length;
+    return `<div class="cp"><div class="cp-hd"><div class="od-lbl">${esc(teamName(S.aud))}</div><h2>What the team does on its own</h2>
+      <p>Today marketers do a couple of things themselves and rely on other teams for the rest. The target is a team that runs its journey on tools built for it.</p>
+      <div class="sv-seg" style="margin-top:12px;max-width:360px">${STAGE_VIEWS.map(([k, l]) => `<button class="${vw === k ? 'on' : ''}" data-act="setViewM" data-v="${k}">${l} · ${col(k)}</button>`).join('')}</div></div>
+      <div class="cp-list">${CAPS.map(c => { const ok = capOn(c, vw); return `<div class="cp-row ${ok ? 'ok' : ''}"><span class="cp-ck">${ok ? '✓' : ''}</span><div><b>${esc(c.t)}</b>${ok ? '' : `<span>Relies on: ${esc(c.relies)}</span>`}</div><em>${c.now === 'today' ? 'Today' : c.now === 'day1' ? 'Day one' : 'Target'}</em></div>`; }).join('')}</div>
+      <div class="cp-ft"><span class="small muted">${on} of 10 on their own · ${hoCount(vw)} handoffs between teams</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
+  }
+};
+ACT.setViewM = t => { S.view = t.dataset.v; save(); rerenderModal(); refresh('sview', 'jpanel'); };
+const teamSt = () => { S.team = S.team || {}; return S.team[S.aud] = S.team[S.aud] || {modes:{}, q:''}; };
+MODALS.Team = {
+  w: 860,
+  render(){
+    const t = teamSt(); const q = (TEAM_Q[S.cur] || [])[0];
+    const sec = (lbl, sub, list, modes) => `<div class="tm-sec"><div class="tm-lh"><b>${lbl}</b><span>${sub}</span></div>${list.map(([r, d]) => `<div class="tm-row"><div><b>${esc(r)}</b><span>${esc(d)}</span></div>${modes ? `<div class="tm-modes">${TEAM_MODES.map(m => `<button class="${(t.modes[r] || 'Dedicated') === m ? 'on' : ''}" data-act="teamMode" data-r="${esc(r)}" data-v="${m}">${m}</button>`).join('')}</div>` : ''}</div>`).join('')}</div>`;
+    return `<div class="tm"><div class="cp-hd"><div class="od-lbl">${esc(J(S.cur).name)}</div><h2>Who is on the ${esc(teamName(S.aud))}</h2>
+      <p>A small team accountable for its journey end to end. People from Marketing Operations, Marketing Enablement and I&amp;A sit in the team. Choose whether each one is dedicated to this team or shared with a similar one.</p></div>
+      ${sec('Above the line', 'Accountable for the journey', TEAM_MAKEUP.above)}
+      ${sec('In the team', 'Embedded from central teams', TEAM_MAKEUP.embedded, true)}
+      ${sec('Supporting', 'Work with the team at set points', TEAM_MAKEUP.support)}
+      <div class="tm-below"><b>Below the line</b> ${esc(TEAM_MAKEUP.below)}</div>
+      ${q ? `<div class="tm-q"><div class="od-lbl">For your team</div><div class="brm-q">${esc(q)}</div><input class="in" style="margin-top:8px;width:100%" placeholder="Your team's answer, one line" value="${esc(t.q || '')}" data-act-change="teamQ"></div>` : ''}
+      <div class="cp-ft"><span class="small muted">Saved to What we decided.</span><button class="btn" data-act="teamSave">Save the team</button></div></div>`;
+  }
+};
+ACT.teamMode = t => { teamSt().modes[t.dataset.r] = t.dataset.v; save(); rerenderModal(); };
+ACT.teamQ = t => { teamSt().q = t.value; save(); };
+ACT.teamSave = () => { const t = teamSt(); const q = (TEAM_Q[S.cur] || [])[0];
+  record({screen:'Journey', what:'Who is on the ' + teamName(S.aud), choice:TEAM_MAKEUP.embedded.map(([r]) => r + ': ' + (t.modes[r] || 'Dedicated')).join('; ') + (t.q ? ' · ' + q + ' ' + t.q : ''), type:'Team makeup'});
+  save(); closeModal(); toast('Team saved to What we decided'); };
 function handoffPanel(j, nid){
+  const vw = curView();
+  if (vw !== 'target') { const h = (vw === 'today' ? HO_TODAY : HO_DAY1)[nid]; if (!h) return '';
+    return `<div class="ho ${vw}"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge ${vw === 'today' ? 'st-challenged' : 'st-notyet'}" style="text-transform:none;letter-spacing:0">${vw === 'today' ? 'Today' : 'Day one'} · ${h.h.length} handoff${h.h.length === 1 ? '' : 's'}</span></div>
+      ${h.h.map(([f, t, what]) => `<div class="ho-row"><div class="ho-teams"><span>${esc(f)}</span>${ic('arrow', 12)}<span>${esc(t)}</span></div><div class="ho-what">${esc(what)}</div></div>`).join('')}
+      <div class="ho-ex"><b>${vw === 'today' ? 'Today' : 'On day one'}:</b> ${esc(h.ex)}</div></div>`; }
   const h = ((HANDOFFS[j.from || j.id] || {})[nid]); if (!h) return '';
-  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-notyet" style="text-transform:none;letter-spacing:0">Illustrative</span></div>
+  const out = HO_TARGET_OUT[nid] || 0;
+  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-agreed" style="text-transform:none;letter-spacing:0" title="${out ? out + ' handoff still leaves the audience team here' : 'No handoff leaves the audience team here'}">Target</span></div>
     ${h.h.map(([f, t, what, when]) => `<div class="ho-row"><div class="ho-teams"><span>${esc(f)}</span>${ic('arrow', 12)}<span>${esc(t)}</span></div><div class="ho-what">${esc(what)}</div><div class="ho-when">${esc(when)}</div></div>`).join('')}
     <div class="ho-ex"><b>In practice:</b> ${esc(h.ex)}</div></div>`;
 }

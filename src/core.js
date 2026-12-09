@@ -253,7 +253,7 @@ function header(active, opts){
       <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot / Questions</button>
       ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : `<a class="hbtn" href="#/decided">${ic('bookmark')}<span data-count>0 saved</span></a>`}
       ${typeof SYNC !== 'undefined' ? SYNC.pill() : ''}
-      <span class="audpill team" title="Each journey belongs to one audience team">${ic('users', 13)}${esc(teamName(S.aud))}</span>
+      <span class="audpill team"><button data-act="openTeam" title="See who is on this audience team">${ic('users', 13)}${esc((AUD_SHORT[S.aud] || AL(S.aud)) + ' audience team')}</button></span>
     </div></div>`;
 }
 function closeMenus(){ $$('.audmenu').forEach(m => m.remove()); }
