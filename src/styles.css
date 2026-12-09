@@ -711,3 +711,32 @@ i.ph.now{color:#1D6B4F;background:#E1F3EA}
 .bkt td{padding:10px 14px;border-bottom:1px solid #E5E9EF;vertical-align:top;line-height:1.4}
 .bkt-l{font-weight:700;color:#0B2E59;width:170px}
 .bkt-ft{margin-top:14px;background:#F2F6FB;border-radius:10px;padding:12px 16px;font-size:13.5px}
+/* Batch 4: maturity strip, outcome measures, from -> to, patterns */
+.mat{padding:30px 100px 6px;background:#fff}
+.mat h2{margin:0;font-size:20px;font-weight:600;color:#00294B}
+.mat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+.mat-c{border:1px solid #D9DEE5;border-radius:10px;padding:14px;background:#F7F9FB;position:relative}
+.mat-c.on{background:#EAF3FB;border-color:#7FB2DD}
+.mat-k{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#0A63B0}
+.mat-t{font-size:15px;font-weight:700;color:#0B2E59;margin:4px 0}
+.mat-c p{font-size:12.5px;line-height:1.45;color:#374151;margin:0 0 8px}
+.mat-m{font-size:12px;color:#1F2937;border-top:1px solid #E1E6ED;padding-top:7px}
+.mat-m span{display:block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5B6472}
+.mat-cce{margin-top:12px;font-size:13px;color:#374151;background:#F2F6FB;border-radius:8px;padding:10px 14px}
+.mcard{background:#fff;border:1px solid #D9DEE5;border-radius:12px;padding:16px 20px;margin-top:18px}
+.mc-jan{font-size:12px;font-weight:700;color:#8A5A00;background:#FFF4DC;border-radius:999px;padding:4px 10px}
+.mc-row{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+.mc-c{flex:1;border:1px solid #CFE3D8;background:#F1F8F4;border-radius:8px;padding:10px 12px}
+.mc-c.old{background:#F7F9FB;border-color:#E1E6ED}
+.mc-c span{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1D6B4F}
+.mc-c.old span{color:#8A94A6}
+.mc-c p{margin:3px 0 0;font-size:13px;line-height:1.4;color:#1F2937}
+.mc-ar{align-self:center;font-style:normal;color:#8A94A6}
+.ft-t{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}
+.ft-t th{text-align:left;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#5B6472;padding:4px 6px;border-bottom:1px solid #E1E6ED}
+.ft-t td{padding:6px;border-bottom:1px solid #EEF1F5;vertical-align:top}
+.ft-m{font-size:12px;color:#5B6472;margin-top:8px;line-height:1.5}
+.pat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.pat{text-align:left;border:1px solid #D9DEE5;background:#fff;border-radius:10px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit}
+.pat b{color:#0B2E59;font-size:14px}.pat>span:last-child{font-size:12.5px;color:#5B6472;line-height:1.35}
+.pat.on{border-color:#0A63B0;background:#EAF3FB;box-shadow:0 0 0 1px #0A63B0}

@@ -893,3 +893,29 @@ const OV_DEC = {
     owners:[['Marketing Operations','Runs orchestration across journeys'],['Leadership forum','Sets global rules'],['Lead audience team','Owns the person’s main journey'],['Sales','Owns the live relationship']]}
 };
 const OV_SCOPE = [['Every journey','A global rule, applied everywhere'],['These journeys only','Applies whenever these journeys meet'],['Decide each time','No standing rule; the owner calls it']];
+
+/* =================== BATCH 4: MATURITY, MEASURES, KPI TREE =================== */
+/* Proposed path, to agree with CG. Today sits between levels 1 and 2 of the ARB maturity scale; AEP moves CG to level 3. */
+const MATURITY = [
+  {k:'Today', t:'Channels and lists', d:'Each channel has its own data and audiences. Lists move by hand between Insights360, AIQ, SFMC and AEM.', m:'Opens and clicks, by channel'},
+  {k:'Day one', t:'Same audiences, smarter journeys', d:'Journeys run on AEP from one profile. People enter from a rule, not a list. Email and web first, with Sales follow-up in Salesforce.', m:'People on the journey, people identified, time from brief to live'},
+  {k:'3 months', t:'Cross-channel', d:'Paid media and social join. A signal in one channel changes what happens in the next.', m:'Engagement score, digital reach and consistency'},
+  {k:'6 months', t:'Connected to Sales and results', d:'Sales sees what each person read and returns what happened. Journeys are tuned monthly from the scorecard.', m:'Lead conversion and meetings, linked to flows where the data allows'},
+  {k:'North Star', t:'Individualized', d:'The decision engine picks the next best touch for each person: one email with ten things, not ten emails.', m:'Net flows and share of wallet in target segments'}
+];
+const CCE_LINE = 'MAP and AEP are the activation and delivery layer of Connected Client Experiences (CCE): AEP runs the journeys, the CCE intelligent engine makes client-level decisions, and the data foundation supplies one profile and one consent record.';
+/* Phased success measures per journey. Gate: meet one phase before relying on the next. */
+const MEASURE_PHASES = {
+  u2k: [['Today', 'Email click-through and outlook visits'], ['At launch', 'Share of readers who sign up with an email; time from sign-up to the first email'], ['3 months', 'Engagement score; CI Pro registration; reach of known advisors'], ['6 months', 'Meetings booked after a Sales alert, against a holdout; known engagement linked to flows']],
+  event: [['Today', 'Registered and attended, event by event'], ['At launch', 'Registered to attended; time to first follow-up'], ['3 months', 'Engagement after the event; meetings booked, against a holdout'], ['6 months', 'Retention of attending clients; search and RFP win rate']],
+  sales: [['Today', 'Meetings logged in Salesforce'], ['At launch', 'Time from a logged meeting to the first follow-up'], ['3 months', 'Content engaged; next meeting booked'], ['6 months', 'Opportunities opened, with won and lost results returned to Sales']]
+};
+/* KPI tree, from the SteerCo 2 appendix (illustrative; final list agreed with I&A) */
+const KPI_TREE = [
+  {l:'CG-wide', k:'Net flows from targeted segments; share of wallet; search and RFP win rate', o:'Marketing leadership', c:'Quarterly'},
+  {l:'Client group', k:'Journey velocity; time to qualification; conversion to sales opportunity', o:'Audience team lead', c:'Monthly'},
+  {l:'Program', k:'Time from brief to live; compliance review time; work in progress against its limit', o:'Audience team lead', c:'Weekly'},
+  {l:'Product and content', k:'Content consumption by segment; engagement depth', o:'Content and experience lead', c:'Every 2 weeks'},
+  {l:'Journey, by stage', k:'Qualified contacts per stage; drop-off by stage', o:'Journey strategist', c:'Every 2 weeks'},
+  {l:'AI and agents', k:'Agent suggestions accepted; overrides; incidents', o:'AI and agent enablement lead', c:'Monthly'}
+];

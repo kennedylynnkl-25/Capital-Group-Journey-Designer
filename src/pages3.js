@@ -154,7 +154,7 @@ function wordDoc(title, body){ return `<html xmlns:o="urn:schemas-microsoft-com:
 ACT.expWord = () => {
   let b = `<h1>MAP Journey Designer · what we decided</h1><p>Exported ${esc(now())}. Illustrative content on a proposed operating model. Owners are proposed, not CG-approved.</p>`;
   allJourneys().forEach(j => { const TA = [audOfJ(j.id)]; b += `<h2>${esc(j.name)} · ${esc(teamName(TA[0]))}</h2><table><tr><th>Step</th>${TA.map(a => `<th>${esc(teamName(a))}</th>`).join('')}</tr>${FLOW.order.map(id => `<tr><td>${esc((j.nodes[id] || {}).t)}</td>${TA.map(a => { const nt = nodeText(j.id, id, a); return `<td>${esc(nt.t)}<br><i>${STATUS_LABEL[jv(j.id, a).nodes[id].status]} · decides: ${esc(who(NODE_META[id].raci, a).decides)}</i></td>`; }).join('')}</tr>`).join('')}</table>`;
-    TA.forEach(a => { const br = brief(j.id, a); const K = briefKind(br); b += `<h3>Joint brief · ${esc(teamName(a))} · draft ${br.draft}</h3><table><tr><td style="width:28%"><b>Journey</b></td><td>${esc(j.name)}</td></tr><tr><td><b>Type</b></td><td>${esc(K.name)} (${esc(K.sub)}) · ${esc(K.size)} brief</td></tr><tr><td><b>Audience</b></td><td>${esc(AL(a))}</td></tr><tr><td><b>Accountable team</b></td><td>${esc(teamName(a))}</td></tr><tr><td><b>Business goal</b></td><td>${esc(br.bgoal)}</td></tr><tr><td><b>Go-live date</b></td><td>${esc(br.launch || 'To confirm')}</td></tr><tr><td><b>Status</b></td><td>${esc(br.status)}</td></tr></table>${BRIEF_PARTS.map(pt => `<h4>${pt.n}. ${esc(pt.t)}</h4><table>${BRIEF_SECTIONS.filter(s => s.p === pt.n && briefNeed(br.kind, s) !== 'none').map(s => `<tr><td style="width:28%"><b>${s.t}</b><br><i>${esc(s.o)}</i></td><td>${esc(br.sec[s.k].text) || '<i>To fill</i>'}</td></tr>`).join('')}</table>`).join('')}`; }); });
+    TA.forEach(a => { b += briefHtml(j, a); }); });
   b += `<h2>RACI as the room left it</h2>`;
   ['r1', 'r2'].forEach(tk => { b += `<h3>${RACI[tk].title}</h3><table><tr><th>Activity</th>${TEAMS.map(t => `<th>${esc(t)}</th>`).join('')}<th>AI</th><th>Status</th></tr>${RACI[tk].rows.map((r, i) => { const k = tk + '-' + (i + 1); const {L, was} = letters(k, null); return `<tr><td>${i + 1}. ${esc(r.t)}</td>${L.map((x, ci) => `<td>${x}${was[ci] ? ' (was ' + was[ci] + ')' : ''}</td>`).join('')}<td>${rowStatus(k).t}</td></tr>`; }).join('')}</table>`; });
   b += `<h2>Decisions</h2><table><tr><th>When</th><th>Audience</th><th>Journey</th><th>About</th><th>Decision</th></tr>${S.dec.map(d => `<tr><td>${esc(d.at)}</td><td>${esc(d.aud)}</td><td>${esc(d.j)}</td><td>${esc(d.what)}</td><td>${esc(d.choice)}</td></tr>`).join('')}</table>`;
@@ -163,6 +163,23 @@ ACT.expWord = () => {
 };
 
 /* =================== READOUT =================== */
+function fromTo(j){
+  const a = audOfJ(j.id); const v = jv(j.id, a); const b = brief(j.id, a); const pr = briefProgress(b); const K = briefKind(b);
+  const raci = Object.values(S.raci[a] || {}).filter(x => x && x.state === 'challenged').length;
+  const ovs = Object.values(S.ov[a] || {}).filter(x => x && x.status && x.status !== 'open').length;
+  const capsT = CAPS.filter(c => capOn(c, 'today')).length, capsG = CAPS.length;
+  const teamsToday = new Set(FLOW.order.flatMap(n => HO_TODAY[n].h.flatMap(x => [x[0], x[1]]))).size;
+  const rows = [['Handoffs between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience team'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
+  return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
+    <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
+    <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
+    <div class="ft-m">Brief: ${esc(K.name)}, ${esc(K.size.toLowerCase())} · ${pr.done} of ${pr.need} fields · ${esc(b.status)}<br>${v.saved ? 'Journey saved by the team' : 'Journey not saved yet'} · ${raci} role${raci === 1 ? '' : 's'} challenged · ${ovs} overlap${ovs === 1 ? '' : 's'} decided</div>
+    <button class="btn sm ghost noprint" style="margin-top:10px" data-act="briefDoc" data-j="${j.id}">${ic('download')} Download the brief</button></div>`;
+}
+function briefHtml(j, a){ const br = brief(j.id, a); const K = briefKind(br);
+  return `<h2>Joint brief · ${esc(j.name)}</h2><table><tr><td style="width:28%"><b>Journey</b></td><td>${esc(j.name)}</td></tr><tr><td><b>Type</b></td><td>${esc(K.name)} (${esc(K.sub)}) · ${esc(K.size)} brief</td></tr><tr><td><b>Audience</b></td><td>${esc(AL(a))}</td></tr><tr><td><b>Accountable team</b></td><td>${esc(teamName(a))}</td></tr><tr><td><b>Business goal</b></td><td>${esc(br.bgoal)}</td></tr><tr><td><b>Go-live date</b></td><td>${esc(br.launch || 'To confirm')}</td></tr><tr><td><b>Status</b></td><td>${esc(br.status)} · draft ${br.draft}</td></tr></table>${BRIEF_PARTS.map(pt => `<h3>${pt.n}. ${esc(pt.t)}</h3><table>${BRIEF_SECTIONS.filter(s => s.p === pt.n && briefNeed(br.kind, s) !== 'none').map(s => `<tr><td style="width:28%"><b>${s.t}</b><br><i>${esc(s.o)}</i></td><td>${esc(br.sec[s.k].text) || '<i>To fill</i>'}</td></tr>`).join('')}</table>`).join('')}`; }
+ACT.briefDoc = t => { const j = J(t.dataset.j || S.cur); const a = audOfJ(j.id);
+  download('Joint brief - ' + j.name + '.doc', wordDoc('Joint brief · ' + j.name, briefHtml(j, a) + '<p><i>Exported ' + esc(now()) + '. Fields, owners and brief sizes are Alpha proposals for discussion, not CG-approved.</i></p>'), 'application/msword'); toast('Brief downloaded'); };
 function readoutData(){
   const lead = [];
   compareRows().forEach(r => { const f = S.forum[r.key]; if ((f && (f.mode === 'park' || f.mode === 'data' || f.mode === 'sent')) || (!f && r.st.split)) {
@@ -184,7 +201,10 @@ PAGES.readout = {
       <h1 class="title">Day 2 Readout</h1><div class="sub" style="margin-top:6px;font-size:16px">The working teams settled ${d.agreed.length + d.ruled.length ? 'most of the model' : 'what they could'}, and ${d.lead.length} decision${d.lead.length === 1 ? '' : 's'} need${d.lead.length === 1 ? 's' : ''} leadership.</div>
       <div class="sub">Every row links back to the step, overlap or RACI row it came from. Owners are proposed at team level.</div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px">${[[k.agreedAll, 'RACI rows agreed by every audience team'], [d.lead.length, 'Decisions for leadership'], [versions.reduce((x, y) => x + y, 0), 'Journeys saved by their audience team'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:#0B2E59">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
-      <table class="tbl" style="margin-top:20px"><thead><tr><th>#</th><th>Decision needed</th><th>What the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr></thead><tbody>
+      <h2 class="h3" style="font-size:18px;margin:26px 0 10px">By Audience Team</h2>
+      <div style="display:grid;grid-template-columns:repeat(${Math.min(allJourneys().length, 3)},1fr);gap:14px">${allJourneys().map(fromTo).join('')}</div>
+      <h2 class="h3" style="font-size:18px;margin:26px 0 0">Decisions for Leadership</h2>
+      <table class="tbl" style="margin-top:12px"><thead><tr><th>#</th><th>Decision needed</th><th>What the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr></thead><tbody>
         ${d.lead.length ? d.lead.map((l, i) => `<tr><td>${i + 1}</td><td style="font-weight:600;color:#0B2E59">${esc(l.t)}<div class="small muted">${esc(l.st)}</div></td><td>${esc(l.said)}</td><td><div contenteditable="true" style="min-height:20px;outline:none;border-bottom:1px dashed #C9D1DC" data-rv="${i}" class="rv">${esc((S.rview || {})[l.t] || l.view || 'Add the starting view')}</div></td><td>${esc(l.owner)}</td><td>${esc(l.when)}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">Nothing is split or parked. Every table agreed, or the forum ruled.</td></tr>'}</tbody></table>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:18px">
         <div class="card"><div class="h3" style="font-size:15px">Agreed by the Room</div><ul style="font-size:13px;line-height:20px;padding-left:18px">${d.agreed.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="muted">Nothing agreed by all three audiences yet</li>'}</ul></div>
@@ -252,6 +272,23 @@ const HUB_QS = [
 ];
 const HUB_DEFAULT = {a:'Across all marketing teams this quarter: 26 live activations, 6,480 people engaged this month, 126 meetings sourced, and 5 activations that need attention. Try a suggested question, or open Ask the hub for more.', go:'index.html', see:'Back to the command view'};
 const HUBNAV = {path:'index.html', title:'Marketing Command View', seen:{}, ans:null};
+function measuresCard(){
+  const j = J(S.cur); const ph = MEASURE_PHASES[j.from || j.id] || [['Today', 'To agree'], ['At launch', (j.measures || []).join('; ') || 'To agree'], ['3 months', 'To agree'], ['6 months', 'To agree']];
+  return `<div class="mcard"><div class="row between" style="align-items:baseline"><div><span class="lbl">Outcome measures · ${esc(j.name)} · ${esc(teamName(audOfJ(j.id)))}</span>
+      <div class="small muted" style="margin-top:3px">Measure people and outcomes, not emails sent. Meet each phase before relying on the next.</div></div>
+      <span class="row" style="gap:10px"><span class="mc-jan">Success measures: to agree in January</span><a class="lnk" data-act="openKpi">KPI tree</a></span></div>
+    <div class="mc-row">${ph.map(([k, t], i) => `<div class="mc-c ${i === 0 ? 'old' : ''}"><span>${esc(k)}</span><p>${esc(t)}</p></div>`).join('<i class="mc-ar">→</i>')}</div></div>`;
+}
+MODALS.Kpi = {
+  w: 1100,
+  render(){
+    return `<div class="cp"><div class="cp-hd"><div class="od-lbl">Measures</div><h2>Journey KPIs Roll Up to the Results Leadership Tracks</h2><p>Every team reads the same numbers, from journey KPIs up to the CG-wide results that set the targets.</p></div>
+      <table class="tbl"><thead><tr><th>Level</th><th>KPIs</th><th>Accountable role</th><th>Review</th></tr></thead><tbody>${KPI_TREE.map(r => `<tr><td style="font-weight:700;color:#0B2E59;width:170px">${esc(r.l)}</td><td>${esc(r.k)}</td><td>${esc(r.o)}</td><td>${esc(r.c)}</td></tr>`).join('')}</tbody></table>
+      <div class="small muted" style="margin-top:10px">Speed measures sit across every level: how fast we notice a signal, and how fast the next step reaches the person.</div>
+      <div class="cp-ft"><span class="small muted">Illustrative, from the SteerCo 2 appendix. The final list is agreed with I&amp;A in January.</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
+  }
+};
+ACT.openKpi = () => openModal('Kpi', {});
 const hubMine = () => { S.hub = S.hub || {}; return S.hub[S.aud] = S.hub[S.aud] || {picks:[], note:''}; };
 
 PAGES.run = {
@@ -265,6 +302,7 @@ PAGES.run = {
           <div class="sub" style="margin-top:6px;font-size:16px;max-width:900px">Three months after go-live, this is where teams see what is working and what needs a decision. Click around freely: nothing here changes your journey. Then pick the features your table would use most.</div></div>
         <div class="row" style="gap:10px;flex:none;padding-top:18px"><button class="btn ghost lg" data-act="hubSave">${mine.savedAt ? '✓ Saved' : 'Save'}</button><button class="btn lg" data-act="hubNext">Next: What we decided →</button></div>
       </div>
+      ${measuresCard()}
       <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:20px;align-items:start">
         <div class="hubbrowser">
           <div class="hb-bar"><span class="hb-dots"><i></i><i></i><i></i></span>
@@ -360,9 +398,11 @@ PAGES.create = {
     const d = draft();
     return header('setup') + `<div class="wrap" style="max-width:1100px;margin:0 auto">
       <div class="eyebrow">Set it up · your own journey</div><h1 class="title">New Journey</h1>
-      <div class="card row" style="margin-top:18px;gap:16px;flex-wrap:wrap"><div class="field" style="flex:1;min-width:300px"><label>Journey name</label><input class="in" data-bind="create||name" data-live="cfoot" placeholder="For example: New plan sponsor onboarding" value="${esc(d.name)}"></div>
-        <div class="field"><label>Kind of journey</label><div class="chips">${['Pull', 'Push', 'Individualized (later)'].map(k => `<span class="chip ${d.kind === k ? 'on' : ''}" data-act="cPick" data-k="kind" data-v="${k}">${k}</span>`).join('')}</div></div>
-        <div class="field"><label>Start from a worked journey</label><select class="sel" data-act-change="cFrom"><option value="">Start empty</option>${Object.values(JOURNEYS).map(j => `<option value="${j.id}">${esc(j.name)}</option>`).join('')}</select></div></div>
+      <div class="card" style="margin-top:18px"><div class="h3">Does One of These Already Do It?</div><div class="small muted" style="margin-top:2px">Most new journeys are the same pattern for another audience. Start from one, then change what differs. Fewer one-off journeys are easier to run and measure.</div>
+        <div class="pat-row">${Object.values(JOURNEYS).map(j => `<button class="pat ${d.from === j.id ? 'on' : ''}" data-act="cPattern" data-j="${j.id}"><span class="lbl">Outcome ${OUTCOME[j.id].n} pattern</span><b>${esc(j.name)}</b><span>${esc(OUTCOME[j.id].t)}</span></button>`).join('')}<button class="pat ${d.from ? '' : 'on'}" data-act="cPattern" data-j=""><span class="lbl">Something new</span><b>Start blank</b><span>Only if none of the three fits</span></button></div>
+        <div class="field" style="margin-top:14px"><label>Which audience team owns it?</label><div class="chips">${AUDS.map(a => `<span class="chip ${(d.team || S.aud) === a ? 'on' : ''}" data-act="cPick" data-k="team" data-v="${a}">${esc(teamName(a))}</span>`).join('')}</div></div></div>
+      <div class="card row" style="margin-top:14px;gap:16px;flex-wrap:wrap"><div class="field" style="flex:1;min-width:300px"><label>Journey name</label><input class="in" data-bind="create||name" data-live="cfoot" placeholder="For example: New plan sponsor onboarding" value="${esc(d.name)}"></div>
+        <div class="field"><label>Kind of journey</label><div class="chips">${['Pull', 'Push', 'Individualized (later)'].map(k => `<span class="chip ${d.kind === k ? 'on' : ''}" data-act="cPick" data-k="kind" data-v="${k}">${k}</span>`).join('')}</div></div></div>
       ${CREATE_STEPS.map(s => { const dec = d.dec[s.n] || who(s.row, null).decides; return `<div class="card" style="margin-top:14px"><div class="row" style="gap:10px"><span class="num">${s.n}</span><span class="h3">${s.t}</span>${s.n === 1 ? '<span class="small muted" style="margin-left:auto">Write and save the full brief on CG\'s template after you create it</span>' : ''}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px">${s.fields.map(([k, l, type, ph]) => `<div class="field"><label>${l}${ph === 'multi' ? ' · pick any' : ''}</label>${type === 'text' ? `<input class="in" data-bind="create||${k}" placeholder="${esc(ph)}" value="${esc(d[k] || '')}">` : `<div class="chips">${type.map(o => `<span class="chip sm ${(ph === 'multi' ? (d[k] || []).includes(o) : d[k] === o) ? 'on' : ''}" data-act="cPick" data-k="${k}" data-v="${esc(o)}" data-multi="${ph === 'multi' ? 1 : ''}">${esc(o)}</span>`).join('')}</div>`}</div>`).join('')}</div>
         <div class="field" style="margin-top:14px"><label>Who decides (proposed: ${esc(who(s.row, null).decides)}, ${rowLabel(s.row)})</label><div class="chips">${TEAMS.map(t => `<span class="chip sm round ${dec === t ? 'on' : ''}" data-act="cDec" data-n="${s.n}" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div></div></div>`; }).join('')}
@@ -386,11 +426,11 @@ ACT.cCreate = () => {
       n3:{t:'First touch', d: (d.content || 'Welcome content') + '.', kind:'Push', status:'notyet'}, n4:{t:'Nurture', d:'Follow-up content until the person is ready.', kind:'Push', status:'notyet'},
       n5:{t:'Sales gets the lead', d: d.salesWhen ? 'Sales gets the lead ' + d.salesWhen.toLowerCase() + '.' : 'Sales gets the lead at an agreed level.', kind:'Push', status:'notyet'}, n6:{t:'Measure and learn', d:'Results against a holdout feed the next brief.', kind:'Push', status:'notyet'},
       n7:{t:'Audience step', d:'Add a step only this audience needs.', kind:'Push', status:'notyet'} },
-    aud:{}, team: S.aud, setup:{goal: d.bigIdea || '', out: d.exclusions || '', rules: d.priority || '', content: d.content || '', channels: d.channels || '', measures:(d.measures || []).join(', '), sales: d.salesWhen || '', approves:'Audience team'},
+    aud:{}, team: d.team || S.aud, setup:{goal: d.bigIdea || '', out: d.exclusions || '', rules: d.priority || '', content: d.content || '', channels: d.channels || '', measures:(d.measures || []).join(', '), sales: d.salesWhen || '', approves:'Audience team'},
     enters: d.enters || '', leaves: (d.leaves || []).join(', '), keptOut: d.exclusions || '', clash: d.priority === 'Above product launches' ? ['This journey', 'Live product launch', 'Sales follow-up'] : ['Live product launch', 'Sales follow-up', 'This journey'], cap:1,
     assets: (d.content || 'Welcome email, Nurture email').split(/,|·/).map(x => [x.trim(), 0]).filter(x => x[0]), buildNote: (d.channels || 'Email and web') + '. Data and consent: ' + (d.data || 'to confirm').toLowerCase() + '.',
     measures: (d.measures && d.measures.length ? d.measures : ['Reach', 'Meetings booked']),
-    briefKind: kind === 'Push' ? 'push' : 'pull'};
+    briefKind: d.from && BRIEF_START[d.from] ? BRIEF_START[d.from].kind : kind === 'Push' ? 'push' : 'pull'};
   S.custom = S.custom || {}; S.custom[id] = def; S.cur = id;
   record({screen:'Create your own', j:nm, what:'New journey: ' + nm, choice:'Created · ' + kind + (d.from ? ' · from ' + JOURNEYS[d.from].name : ''), type:'Journey created'});
   CREATE_STEPS.forEach(s => { const dec = d.dec[s.n]; const orig = who(s.row, null).decides; if (dec && dec !== orig) { S.raci[S.aud][s.row] = {state:'challenged', decides:dec, reason:'', note:'Set when creating ' + nm}; record({screen:'Create your own', j:nm, what:rowLabel(s.row) + ' · ' + rowDef(s.row).t, choice:'Challenge: ' + dec + ' decides (was ' + orig + ')', type:'RACI challenge', row:s.row}); } });
@@ -446,3 +486,6 @@ ACT.parkDone = t => { const p = S.parking.find(x => x.id === t.dataset.id); S.pa
 
 /* boot */
 document.addEventListener('DOMContentLoaded', () => { render(); SYNC.start(); });
+ACT.cPattern = t => { const d = draft(); const id = t.dataset.j;
+  if (!id) { d.from = ''; save(); rerender(); return; }
+  ACT.cFrom({value: id}); const dd = draft(); dd.from = id; save(); rerender(); };

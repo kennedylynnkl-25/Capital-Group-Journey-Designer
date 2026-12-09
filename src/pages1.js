@@ -7,7 +7,11 @@ PAGES.home = {
   render(){
     let h = FRAG.CheckIn;
     const custom = Object.values(S.custom || {});
-    return `<div id="home">${h}</div>${custom.length ? '' : ''}`;
+    const strip = `<div class="mat"><div class="row between" style="align-items:baseline"><h2>Where This Goes</h2><span class="small muted">Proposed path, to agree with CG. Success measures to agree in January.</span></div>
+      <div class="mat-row">${MATURITY.map((m, i) => `<div class="mat-c ${i === 1 ? 'on' : ''}"><div class="mat-k">${esc(m.k)}${i === 1 ? ' · what we design now' : ''}</div><div class="mat-t">${esc(m.t)}</div><p>${esc(m.d)}</p><div class="mat-m"><span>Measured by</span>${esc(m.m)}</div></div>`).join('')}</div>
+      <div class="mat-cce">${esc(CCE_LINE)}</div></div>`;
+    h = h.replace('<div style="padding: 36px 100px 40px; display: flex; flex-direction: column; gap: 16px">', strip + '<div style="padding: 36px 100px 40px; display: flex; flex-direction: column; gap: 16px">');
+    return `<div id="home">${h}</div>`;
   },
   after(){
     const root = $('#home'); hydrateImgs(root);
@@ -235,7 +239,7 @@ PAGES.brief = {
       <a class="lnk green" href="#/setup/${j.id}">Set it up · step 1 · Define the brief</a>
       <div class="row between" style="align-items:flex-end;margin-top:4px"><div><h1 class="title" style="margin:0">Joint Brief</h1><div class="sub">One template for every journey, built on CG's 2026 brief. A light brief fills in only the fields marked for it.</div></div>
         <div class="row" style="gap:12px">${region('bmeta', () => `<span class="small muted" style="font-size:13px">${esc(teamName(S.aud))} · draft ${b.draft} · ${esc(b.status)} · ${b.savedAt ? 'saved ' + esc(b.savedAt) : 'not saved yet'}${briefDirty(b) ? ' · <b style="color:#C77B00">unsaved changes</b>' : ''}</span>`)}
-          <button class="btn ghost lg" data-act="briefDiscard">Discard changes</button><button class="btn lg" data-act="briefSave">Save the brief</button></div></div>
+          <button class="btn ghost lg" data-act="briefDoc" data-j="${j.id}">Download</button><button class="btn ghost lg" data-act="briefDiscard">Discard changes</button><button class="btn lg" data-act="briefSave">Save the brief</button></div></div>
       ${briefHeader(j, b)}
       ${kindStrip(b)}
       <div style="display:grid;grid-template-columns:250px 1fr;gap:20px;margin-top:18px;align-items:start">
