@@ -11,13 +11,14 @@ PAGES.journey = {
     const st = j.setup; const a = (j.aud || {})[S.aud] || {};
     const counts = {agreed:0, challenged:0, changed:0, notyet:0}; FLOW.nodes.forEach(n => counts[v.nodes[n.id].status]++);
     return `<div class="jc" style="min-height:960px">${header('journey', {w:1776})}
-      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${OUTCOME[j.id] ? `<span class="jout" title="${esc(OUTCOME[j.id].t)}">Outcome ${OUTCOME[j.id].n}</span>` : ''}${esc(tc(j.name))} <span class="alwayson">● Always On</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><button class="techtog ai ${S.showAI ? 'on' : ''}" data-act="aiToggle" title="Show where AI agents help at each step"><span class="sw"><i></i></span>See where AI assists</button></div>
+      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${OUTCOME[j.id] ? `<span class="jout" title="${esc(OUTCOME[j.id].t)}">Outcome ${OUTCOME[j.id].n}</span>` : ''}${esc(tc(j.name))} <span class="alwayson" title="The journey is always looking for people. Each person gets the next message when they are ready, not on a fixed send day.">● Always on · sends when each person is ready</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><button class="techtog ai ${S.showAI ? 'on' : ''}" data-act="aiToggle" title="Show where AI agents help at each step"><span class="sw"><i></i></span>See where AI assists</button></div>
       ${STAGES.map((s, i) => `<div class="abs stagehd" style="left:${36 + i * 216}px;top:128px;width:200px;height:32px;background:${s.color}">${tc(i ? i + ' ' + s.name : s.long)}</div>
         <div class="abs kpi" style="left:${36 + i * 216}px;top:166px;width:200px;height:48px">${esc(j.kpis[i])}</div>`).join('')}
       <div class="abs" id="jSetup" style="left:40px;top:232px;width:192px">${setupCard(j, v, a, st)}</div>
       ${flowSVG(j)}
       ${FLOW.diamonds.map((d, i) => `<div class="abs diamond" style="left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px">${esc(j.diamonds[i])}</div>`).join('')}
       ${FLOW.nodes.map(n => flowNode(j, v, n)).join('')}
+      ${region('branches', () => branchLayer(j))}
       <div class="abs tactic" style="cursor:default;left:1136px;top:440px;width:160px;height:112px"><span class="tag" style="background:#fff;color:#0B2E59">JOURNEY TACTIC</span><b style="display:block;color:#fff;font-size:13px;margin:8px 0 2px">${esc(j.tactic.t)}</b>${esc(j.tactic.s)}</div>
       ${region('pop', () => popover(j, v, a))}
       ${FLOW.checks.map(c => `<div class="abs dot g" title="Compliance checks here" style="left:${c.x}px;top:${c.y}px" data-act="selNode" data-n="${c.node}">${ic('shield', 11)}</div>`).join('')}
@@ -30,6 +31,42 @@ PAGES.journey = {
   },
   after(){ placeTimeline(); if (OV_PENDING) { const id = OV_PENDING; OV_PENDING = null; OV_SHOWN.add(S.aud + ':' + id); openModal('Overlap', {id}); } }
 };
+/* Branches, feedback loops and campaign bursts: proposals the audience team keeps or drops */
+const brState = (jid, id) => { S.br = S.br || {}; const a = S.br[S.aud] = S.br[S.aud] || {}; return a[jid + ':' + id] = a[jid + ':' + id] || {}; };
+function branchLayer(j){
+  const list = BRANCHES[j.id] || []; if (!list.length) return '';
+  const edges = list.filter(b => b.edge).map(b => { const c = BRANCH_STYLE[b.k].c; return `<polyline points="${b.edge.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#bh${c.slice(1)})"/>`; }).join('');
+  const mk = [...new Set(list.map(b => BRANCH_STYLE[b.k].c))].map(c => `<marker id="bh${c.slice(1)}" orient="auto" markerWidth="8" markerHeight="8" refX="6" refY="4"><path d="M0 0 L8 4 L0 8 Z" fill="${c}"/></marker>`).join('');
+  return `<svg class="abs" style="left:0;top:0;pointer-events:none" width="1320" height="900"><defs>${mk}</defs>${edges}</svg>` + list.map(b => {
+    const st = BRANCH_STYLE[b.k]; const x = brState(j.id, b.id);
+    return `<button class="abs brn ${b.k} ${x.v === 'Drop' ? 'dropped' : ''}" data-act="openBranch" data-b="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--bc:${st.c};--bb:${st.bg}">
+      <span class="brn-k">${b.k === 'burst' ? ic('bolt', 10) : b.k === 'loop' ? ic('refresh', 10) : ic('arrow', 10)}${esc(b.kick)}${x.v ? `<em>${x.v === 'Keep' ? '✓ Kept' : x.v === 'Drop' ? 'Dropped' : 'Open'}</em>` : ''}</span>
+      <b>${esc(b.t)}</b>${b.w > 200 ? `<span class="brn-d">${esc(b.d)}</span>` : ''}</button>`; }).join('');
+}
+MODALS.Branch = {
+  w: 640,
+  render(opts){
+    const j = J(S.cur); const b = (BRANCHES[j.id] || []).find(x => x.id === opts.id); if (!b) return '';
+    const st = BRANCH_STYLE[b.k]; const x = brState(j.id, b.id);
+    return `<div class="brm" style="--bc:${st.c};--bb:${st.bg}">
+      <div class="brm-hd"><div class="brm-kick">${esc(st.l)} · ${esc(b.kick)}</div><h2>${esc(b.t)}</h2><p>${esc(b.d)}</p></div>
+      <div class="brm-grid">
+        <div><div class="lbl">Who owns it</div><div class="brm-v">${esc(b.owner)}</div></div>
+        <div><div class="lbl">Channels</div><div class="brm-chs">${b.ch.map(c => `<span>${ic(chDef(c).ic, 11)}${esc(c)}<i class="ph ${CH_PHASE[c] === 'Now' ? 'now' : ''}">${CH_PHASE[c] || 'Next'}</i></span>`).join('')}</div></div>
+      </div>
+      <div class="brm-ask"><div class="lbl">For your team</div><div class="brm-q">${esc(b.ask)}</div>
+        <input class="in" style="margin-top:8px;width:100%" placeholder="Your team's view, one line" value="${esc(x.note || '')}" data-act-change="brNote" data-b="${b.id}"></div>
+      <div class="brm-ft"><span class="small muted">Saved to What we decided.</span><div class="row" style="gap:8px">
+        ${['Keep', 'Drop', 'Not sure yet'].map(v => `<button class="btn ${x.v === v ? '' : 'ghost'}" data-act="brPick" data-b="${b.id}" data-v="${v}">${v === 'Keep' ? 'Keep it' : v === 'Drop' ? 'Drop it' : v}</button>`).join('')}</div></div>
+    </div>`;
+  }
+};
+ACT.openBranch = t => openModal('Branch', {id: t.dataset.b});
+ACT.brNote = t => { brState(S.cur, t.dataset.b).note = t.value; save(); };
+ACT.brPick = t => { const j = J(S.cur); const b = BRANCHES[j.id].find(x => x.id === t.dataset.b); const x = brState(j.id, b.id); x.v = t.dataset.v;
+  record({screen:'Journey', what:BRANCH_STYLE[b.k].l + ': ' + b.t, choice:(x.v === 'Keep' ? 'Keep it' : x.v === 'Drop' ? 'Drop it' : 'Not sure yet') + (x.note ? ' · ' + x.note : ''), type:'Journey version'});
+  save(); toast(x.v === 'Keep' ? 'Kept in the journey' : x.v === 'Drop' ? 'Dropped from the journey' : 'Marked as open'); closeModal(); refresh('branches'); };
+
 function flowSVG(j){
   const lines = FLOW.edges.map((e, i) => {
     const col = e.color || '#5B6472'; const pts = e.p.map(p => p.join(',')).join(' ');
@@ -119,7 +156,7 @@ MODALS.Overlap = {
     const a = (S.ov[S.aud] = S.ov[S.aud] || {}); const ans = a[o.id] = a[o.id] || {};
     const fromJ = J(S.cur); const pop = ((fromJ.aud || {})[S.aud] || {}).pop;
     const more = (opts.queue || []).length;
-    const D = OV_DEC[o.id]; const pick = D.opts.find(x => x.t === ans.q1);
+    const D0 = OV_DEC[o.id]; const D = Object.assign({}, D0, {owners: [[CENTRAL_OWNER, 'Frequency, priority and suppression rules sit centrally. SteerCo agreed this; who holds it is still open.'], ...D0.owners]}); const pick = D.opts.find(x => x.t === ans.q1);
     const done = [ans.q1, ans.q2, ans.scope].filter(Boolean).length;
     const dq = (n, t, why, opts, q, val, extra = '') => `<div class="od-row ${val ? 'set' : ''}">
         <div class="od-n">${val ? '✓' : n}</div>
@@ -130,6 +167,7 @@ MODALS.Overlap = {
       <div class="od-hd">
         <div class="od-kick">${ic('bolt', 12)} Overlap ${o.id} · at “${esc(tc(o.at))}”${more ? ` · ${more} more at this step` : ''}</div>
         <h2>${esc(o.id === fromJ.overlap && pop ? pop : o.head)}</h2>
+        ${(() => { const mine = o.journeys.includes(S.cur) ? S.cur : o.journeys[0]; const other = o.journeys.find(x => x !== mine); return `<div class="od-teams"><span>${esc(J(mine).name)}<i>${esc(teamName(audOfJ(mine)))}</i></span><b>meets</b><span>${esc(J(other).name)}<i>${esc(teamName(audOfJ(other)))}</i></span></div>`; })()}
         <p>${esc(o.sub)}</p>
       </div>
       ${ovVisual(o, ans)}
@@ -143,7 +181,7 @@ MODALS.Overlap = {
         <div class="od-cards sm" style="grid-template-columns:repeat(3,1fr)">${OV_SCOPE.map(([t, d]) => `<button class="od-card ${ans.scope === t ? 'on' : ''}" data-act="ovPick" data-q="scope" data-v="${esc(t)}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</div>
       </div>
       <div class="od-also">
-        <div><div class="od-lbl">Also discuss</div><div class="od-at">${esc(o.lens)}</div><input class="in" style="margin-top:8px;width:100%" placeholder="Your table's view, one line" value="${esc(ans.note || '')}" data-act-change="ovNote"></div>
+        <div><div class="od-lbl">Also discuss</div><div class="od-at">${esc(o.lens)}</div><input class="in" style="margin-top:8px;width:100%" placeholder="Your team's view, one line" value="${esc(ans.note || '')}" data-act-change="ovNote"></div>
         <div><div class="od-lbl" style="color:#0F4A43">✦ AI at this overlap</div><div class="od-at">${esc(o.ai)}</div><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${['Hold on its own', 'Suggest, a person approves', 'Not at this step'].map(x => `<button class="od-opt sm ${ans.ai === x ? 'on' : ''}" data-act="ovPick" data-q="ai" data-v="${esc(x)}">${x}</button>`).join('')}</div></div>
       </div>
       <details class="od-week" ${S.showWeek ? 'open' : ''} ontoggle="S.showWeek=this.open"><summary>See the week day by day</summary>${weekView(o, ans)}</details>
@@ -452,7 +490,7 @@ function setupCard(j, v, a, st){
     <div class="sc-per"><div class="sc-av">${ic(per.ic, 18)}</div><div><div class="sc-pn">${esc(per.role)}</div><div class="sc-pa">${esc(AL(S.aud))} audience</div></div></div>
     <div class="sc-who">${esc(a.setup || st.audience || '')}</div>
     <div class="sc-sec"><div class="sc-h">${ic('target', 12)} Our goal</div><div class="sc-goal">${esc(g.goal || st.goal)}</div>${g.wins ? `<div class="sc-sub">What success looks like</div><ul class="sc-out">${g.wins.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</div>
-    <div class="sc-sec"><div class="sc-h">${ic('globe', 12)} Where we reach them</div><div class="sc-chs">${chs.map(k => `<span>${ic(chDef(k).ic, 11)}${esc(k)}</span>`).join('')}</div></div>
+    <div class="sc-sec"><div class="sc-h">${ic('globe', 12)} Where we reach them</div><div class="sc-chs">${chs.map(k => `<span>${ic(chDef(k).ic, 11)}${esc(k)}<i class="ph ${CH_PHASE[k] === 'Now' ? 'now' : ''}" title="${CH_PHASE[k] === 'Now' ? 'Live first' : 'Comes after email and web'}">${CH_PHASE[k] || 'Next'}</i></span>`).join('')}</div></div>
     <div class="sc-sec"><div class="sc-h">${ic('gauge', 12)} How we'll measure</div>${meas.map(m => { const h = (MEASURE_HOW[m] || '').split(' · '); return `<div class="sc-m"><b>${esc(m)}</b>${h[0] ? `<span>${esc(h[0])}</span>` : ''}${h[1] ? `<i>${esc(h[1])}</i>` : ''}</div>`; }).join('')}</div>
     <div class="sc-links"><a href="#/setup/${j.id}">Edit set up</a><a href="#/brief/${j.id}">Edit the brief</a></div>
   </div>`;

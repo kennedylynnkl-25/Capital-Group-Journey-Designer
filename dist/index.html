@@ -624,6 +624,33 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .sp-who{display:flex;gap:28px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#0B2E59;font-weight:600}
 .sp-who i{display:block;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A94A6;margin-bottom:2px}
 
+/* branches, loops and bursts on the journey canvas */
+.brn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--bb);border:1.5px dashed var(--bc);border-radius:10px;padding:10px 12px;font:inherit;color:#0B2E59;cursor:pointer;box-sizing:border-box}
+.brn:hover{box-shadow:0 2px 10px rgba(11,46,89,.12)}
+.brn.dropped{opacity:.45}
+.brn-k{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--bc);width:100%}
+.brn-k em{margin-left:auto;font-style:normal;letter-spacing:0;text-transform:none;font-size:10px;background:#fff;border:1px solid var(--bc);border-radius:999px;padding:0 6px}
+.brn b{font-size:13px;line-height:17px}
+.brn-d{font-size:11.5px;line-height:15px;color:#4A5568}
+.brm{padding:0}
+.brm-hd{background:var(--bb);border-bottom:1px solid #E5E9EF;padding:24px 28px 20px;border-radius:12px 12px 0 0}
+.brm-kick{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--bc)}
+.brm-hd h2{margin:6px 0 6px;font-size:22px;color:#0B2E59}
+.brm-hd p{margin:0;font-size:14px;line-height:21px;color:#3A4556}
+.brm-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:18px 28px 0}
+.brm-v{font-size:14px;font-weight:600;color:#0B2E59;margin-top:4px}
+.brm-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.brm-chs span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#0B2E59;border:1px solid #C9D1DC;border-radius:999px;padding:3px 8px}
+.brm-ask{padding:18px 28px 0}
+.brm-q{font-size:14px;font-weight:600;color:#0B2E59;margin-top:4px}
+.brm-ft{display:flex;justify-content:space-between;align-items:center;padding:18px 28px 22px;margin-top:18px;border-top:1px solid #E5E9EF}
+i.ph{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.03em;color:#5B6472;background:#EEF1F5;border-radius:4px;padding:0 4px;margin-left:3px}
+i.ph.now{color:#1D6B4F;background:#E1F3EA}
+.od-teams{display:flex;align-items:center;gap:10px;margin:10px 0 2px;flex-wrap:wrap}
+.od-teams span{display:inline-flex;flex-direction:column;background:#fff;border:1px solid #C9D1DC;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:700;color:#0B2E59}
+.od-teams span i{font-style:normal;font-size:11px;font-weight:500;color:#5B6472}
+.od-teams b{font-size:12px;color:#A3195B;text-transform:uppercase;letter-spacing:.05em}
+
 </style>
 </head>
 <body>
@@ -790,6 +817,42 @@ const FLOW = {
   see: [ {x:368,y:262,to:'SeeOutlook'}, {x:584,y:438,to:'SeeRegister'}, {x:800,y:438,to:'SeeWelcome'}, {x:1016,y:774,to:'SeeSalesAlert'}, {x:1232,y:774,to:'SeeScorecard'} ]
 };
 
+/* Branches, feedback loops and campaign bursts drawn on top of the shared flow.
+   k: branch | loop | burst. edge: dashed connector points. Each one is a proposal the team keeps or drops. */
+const BRANCHES = {
+  u2k: [
+    {id:'b1', k:'branch', x:272, y:448, w:160, h:112, kick:'Stays anonymous', t:'Brand paid media and retargeting',
+     d:'People who never give an email stay unknown. Brand paid media and retargeting keep them reading until they do.', owner:'Audience team, with the paid media team', ch:['Paid media', 'Social', 'Web'],
+     ask:'Who owns the unknown audience after a campaign ends? Today nobody clearly does.', edge:[[352,386],[352,446]]},
+    {id:'b2', k:'branch', x:488, y:632, w:160, h:112, kick:'No match', t:'Wealth sales desk follows up',
+     d:"They gave an email we can't match to anyone. The internal wealth sales desk reaches out, as in the lead management pilot.", owner:'Wealth sales desk', ch:['Sales connection'],
+     ask:'Which high-value actions are worth a call from the wealth sales desk?', edge:[[568,546],[568,630]]},
+    {id:'b3', k:'burst', x:272, y:784, w:376, h:96, kick:'Campaign burst · 3 months', t:'ETF or tax-efficient investing push',
+     d:'A time-bound campaign plugs into step 1. Paid media brings new readers in, and the always-on journey does the rest.', owner:'Audience team', ch:['Paid media', 'Web', 'Email'],
+     ask:'Which campaigns next year should run as bursts inside this journey?'}
+  ],
+  event: [
+    {id:'b1', k:'burst', x:272, y:784, w:376, h:96, kick:'Campaign burst · event season', t:'Global Investment Summit',
+     d:'One event plugs into the always-on follow-up journey for its run. Follow-up keeps going after the event ends.', owner:'Audience team, with the events team', ch:['Events', 'Email', 'Web'],
+     ask:'Which other events should plug into this journey the same way?'}
+  ],
+  sales: [
+    {id:'b1', k:'branch', x:272, y:448, w:160, h:112, kick:'Before the meeting', t:'SRG lead sees what the firm has read',
+     d:'A short view of what contacts at the firm read and clicked, ready before the meeting.', owner:'Audience team prepares it; the SRG lead uses it', ch:['Sales connection'],
+     ask:'What would the SRG lead want to see before walking into the meeting?', edge:[[352,446],[352,388]]},
+    {id:'b2', k:'loop', x:704, y:784, w:160, h:112, kick:'Feedback loop', t:'Meeting notes start the next journey',
+     d:'What the SRG lead logs after the meeting updates the profile and can put contacts on a new journey.', owner:'SRG lead logs it; the audience team acts on it', ch:['Sales connection', 'Email'],
+     ask:'Which meeting notes should automatically start a new journey?', edge:[[918,832],[866,832]]},
+    {id:'b3', k:'burst', x:272, y:784, w:376, h:96, kick:'Campaign burst · launch', t:'Active ETF launch alongside Sales',
+     d:'When Sales starts talking about a new active ETF, the matching topic journey runs at the same time to keep the conversation warm.', owner:'Audience team, in sync with Sales', ch:['Email', 'Web', 'Sales connection'],
+     ask:'How does Sales tell Marketing a topic conversation has started?'}
+  ]
+};
+const BRANCH_STYLE = {branch:{c:'#5B3591', bg:'#F7F2FC', l:'Branch'}, loop:{c:'#1D6B4F', bg:'#F1FAF5', l:'Feedback loop'}, burst:{c:'#B26A00', bg:'#FFF8EC', l:'Campaign burst'}};
+const CENTRAL_OWNER = 'Central rules owner (to confirm)';
+/* Channel phasing: email and web go live first */
+const CH_PHASE = {Email:'Now', Web:'Now', Events:'Next', 'Sales connection':'Next', 'Paid media':'Next', Social:'Next'};
+
 /* Node meta shared by every journey: the RACI rows and the agent behind each step */
 const NODE_META = {
   n1:{tag:'OWNED', raci:'r1-2', also:'r2-2', agent:'audience1', line:'Audiences · Content'},
@@ -829,7 +892,7 @@ const STEP_CH_DEFAULT = {
 const STEP_CH = {
   u2k:{
     n1:{ch:['Web','Paid media','Social'], col:[0,0], when:'Any day someone reads the outlook', tac:'Owned (Organic)'},
-    n2:{ch:['Web'], col:[0,0], when:'Day 0: registers for CI Pro', tac:'Owned (Organic)'},
+    n2:{ch:['Web'], col:[0,0], when:'Day 0: gives an email at a light gate', tac:'Owned (Organic)'},
     n3:{ch:['Email','Web'], col:[0,1], when:'Day 0 welcome, orientation in Week 1', tac:'Owned (Organic)'},
     n7:{ch:['Email'], col:[1,1], when:'Week 1', tac:'Owned (Organic)'},
     n4:{ch:['Email','Web','Paid media','Social'], col:[2,4], when:'One email a week, Weeks 2 to 4', tac:'Re-Market'},
@@ -860,16 +923,16 @@ const STEP_CH = {
 const JOURNEYS = {
   u2k: {
     id:'u2k', num:1, session:1, name:'Unknown to Known', badge:'Reach', icon:'users', kind:'Pull',
-    blurb:'People engage with content, register to become known (for example, for CI Pro), and move into a follow-up nurture. Sales is alerted once engagement reaches a set level.',
+    blurb:'Paid media and content bring people in. A light gate (an email for one piece) makes them known before CI Pro is asked of them. They move through our own channels until they are ready for a Sales connection.',
     tests:['What changes once AEP runs it','How rules handle audience overlap'],
     example:'Example: market outlook and CI Pro', briefTitle:'Unknown to Known: market outlook to CI Pro',
     kpis:['Time from brief to live','Reach: identified people','Unknown to known, time to qualification','Entries, how fast we notice a signal','Progression, filtered engagement, meetings booked','Lift against a holdout, conversion'],
-    diamonds:['Registers for CI Pro?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
+    diamonds:['Gives an email at a light gate?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 2'}, overlap:2,
     nodes:{
       n1:{t:'Engage with market outlook content', d:'Outlook articles on the web, paid media and social bring readers in. Nobody is known yet.', kind:'Pull', status:'agreed'},
-      n2:{t:'Becomes known', d:"The new profile is matched to the visitor's earlier behavior.", kind:'Pull', status:'changed'},
-      n3:{t:'Orientation journey starts', d:'A same-day welcome, then a short orientation to CI Pro.', kind:'Push', status:'notyet'},
+      n2:{t:'Becomes known', d:"The email is matched to a known person and joined to the visitor's earlier reading.", kind:'Pull', status:'changed'},
+      n3:{t:'CI Pro invitation and welcome', d:'Now known, they get a same-day welcome and an invitation to CI Pro. CI Pro is the next step, not the first hurdle.', kind:'Push', status:'notyet'},
       n4:{t:'Outlook nurture', d:'Three nurture emails on what the outlook means for client conversations.', kind:'Push', status:'notyet'},
       n5:{t:'Sales gets an alert', d:'Once engagement reaches the agreed level, Sales gets an alert with what the person read.', kind:'Push', status:'changed'},
       n6:{t:'Measure and learn', d:'Results against a holdout feed the next brief.', kind:'Push', status:'notyet'},
@@ -877,15 +940,15 @@ const JOURNEYS = {
     },
     aud:{
       Institutional:{setup:'Outlook readers not yet known. Institutional readers get our version.', n5:'Institutional Sales gets an alert', n7:'Consultant gets a plan-level summary', n7d:'Consultants who advise several plan sponsors get a plan-level summary instead of the nurture.', n2d:"The new profile is matched to a plan sponsor or consultant firm and the visitor's earlier behavior.", pop:'Someone who met their Sales contact last week just registered'},
-      Advisor:{setup:'Advisors reading the outlook who are not yet known', n5:'Wholesaler gets an alert', n7:'CI Pro For You tile shows the next piece', n7d:'The CI Pro For You tile shows the next piece the advisor should read.', n2d:"The new CI Pro profile is matched to the advisor's firm and earlier reading.", pop:'Someone who met their Sales contact last week just registered'},
+      Advisor:{setup:'Advisors reading the outlook who are not yet known', n5:'Sales connection: wholesaler gets an alert', n7:'CI Pro For You tile shows the next piece', n7d:'Once registered, the CI Pro For You tile shows the next piece the advisor should read.', n2d:"The email is matched against the known universe of US advisors (Broadridge, DST and CRM data) and joined to their earlier reading.", pop:'Someone who met their Sales contact last week just registered'},
       SRG:{setup:'Outlook readers at enterprise clients: dealers, broker-dealers and platforms', n5:'SRG relationship lead gets a firm summary', n7:'Home office gets a platform-level view', n7d:'The home office sees a platform-level view of engagement across its advisors.', n2d:'The new profile is matched to the enterprise client firm, so SRG sees engagement across the firm.', pop:'Someone who met their Sales contact last week just registered'}
     },
-    setup:{goal:'Known contacts who register for CI Pro', out:'In Sales follow-up or opted out', rules:'Ranks below a product launch. One email a week.', content:'Web promo, welcome email, three nurture emails', channels:'Email, web, paid media and social, with Sales connection', measures:'Unknown to known, reach, engagement, meetings booked', sales:'Alerted at a set engagement level', approves:'Audience team'},
+    setup:{goal:'Known contacts, then CI Pro members', out:'In Sales follow-up or opted out', rules:'Ranks below a product launch. One email a week.', content:'Web promo, welcome email, three nurture emails', channels:'Email, web, paid media and social, with Sales connection', measures:'Unknown to known, reach, engagement, meetings booked', sales:'Alerted at a set engagement level', approves:'Audience team'},
     audName:'Market Outlook',
     target:"US financial advisors who engage with CG's market outlook. That covers unknown web and paid media and social visitors (the goal is to make them known) and known advisors already in CRM (the goal is consistent engagement).",
     segments:['RIAs', 'Wirehouse and broker-dealer advisors', 'Retirement plan advisors'],
     confirm:'Alpha proposes these segments. CG needs to confirm which ones are in scope.',
-    source:'Web, paid media and social behavior for unknown visitors, CI Pro registration for newly known advisors, CRM for existing ones.',
+    source:'Web, paid media and social behavior for unknown visitors, light-gate sign-ups and CI Pro registration for newly known advisors, CRM for existing ones.',
     enters:'Reads or downloads outlook content', leaves:'Finishes the nurture, opts out, or gets a Sales alert and moves to the sales-led journey',
     keptOut:'Institutional consultants and plan sponsors who register for CI Pro go to the institutional orientation (overlap 1). PCS contacts go to whatever PCS decides. End investors are never targeted.', outShort:'Institutional, PCS and end investors',
     clash:['Live product launch','Sales follow-up','This journey'], cap:1,
@@ -894,10 +957,10 @@ const JOURNEYS = {
     measures:['Unknown to known','Reach','Consistent engagement','Meetings booked'],
     brief:{
       business:'About 90% of site visitors are unknown today. Why now: the LTSP milestone is at least 20% growth in engagement with known audiences by YE 2027 [CG to confirm].',
-      objective:'Turn outlook readers into known contacts who register for CI Pro, then nurture them until Sales can have a useful conversation. Measure: unknown-to-known rate and meetings booked.',
+      objective:'Turn outlook readers into known contacts through a light gate, invite them to CI Pro, then nurture them until Sales can have a useful conversation. Measure: unknown-to-known rate and meetings booked.',
       audience:'People reading outlook content on capitalgroup.com who are not yet known. Out: anyone in Sales follow-up or opted out. For Institutional: these readers go to the institutional version.',
       learnings:"What we know: reach and consistent engagement are today's leading KPIs. What we don't know: [to fill with I&A].",
-      design:'Outlook content, then CI Pro registration (pull), then a short nurture (push) until Sales is alerted. Test against a holdout. Sales follow-up leads after a sales touch.',
+      design:'Outlook content, then a light gate (an email for one piece, pull), then a CI Pro invitation, then a short nurture (push) until Sales is alerted. Test against a holdout. Sales follow-up leads after a sales touch.',
       milestones:'', reporting:'Unknown-to-known rate, reach, consistent engagement, meetings booked. Lift against a holdout.',
       rules:'Exit on booking a meeting or opting out. Weekly email cap. Consent captured once at registration.'
     },
@@ -950,8 +1013,8 @@ const JOURNEYS = {
   },
   sales: {
     id:'sales', num:3, session:3, name:'Sales Follow-Up', badge:'Sales-ready', icon:'calendar', kind:'Pull',
-    blurb:'After a sales touch, marketing follows up with relevant content, and results flow back to Sales.',
-    tests:['How Marketing supports a sales conversation','Results flowing back to Sales'],
+    blurb:'Marketing runs a journey in sync with the Sales conversation: a view of what the firm has read before the meeting, follow-up after it, and meeting notes that feed back in and start the next journey.',
+    tests:['How Marketing stays in sync with a sales conversation','Meeting notes feeding back into new journeys'],
     example:'Example: after a meeting with a Sales contact', briefTitle:'Sales Follow-Up: after a meeting',
     kpis:['Time from brief to live','Meetings logged','Time from meeting to log','Time to first follow-up','Content engaged, next step booked','Won and lost returned to Sales'],
     diamonds:['Meeting logged in Salesforce?','Next step booked?'], reached:'Booked', tacticIf:'if in J1',
@@ -1081,7 +1144,7 @@ const STEP_Q = {
     2: [
       ['Who is it for?', "US financial advisors who engage with CG's market outlook. That covers unknown web and paid media and social visitors, where the goal is to make them known, and known advisors already in CRM, where the goal is consistent engagement. Segments to name in the brief: RIAs, wirehouse and broker-dealer advisors, and retirement plan advisors.", 'Alpha proposes these segments. CG confirms which are in scope.', 'Advisor audience team', 'I&A, Sales'],
       ['Who is kept out, or sent elsewhere?', 'Institutional consultants and plan sponsors who register for CI Pro go to the institutional orientation (scenario 1). PCS contacts go wherever PCS decides. End investors are never targeted.', '', 'Advisor audience team', 'Institutional audience team, PCS, Compliance and Legal'],
-      ['Where do we find them?', 'Web, paid media and social behavior for unknown visitors. CI Pro registration for newly known advisors. CRM for existing ones.', '', 'Advisor audience team', 'TMT / MarTech, EDO'],
+      ['Where do we find them?', 'Web, paid media and social behavior for unknown visitors. Light-gate sign-ups and CI Pro registration for newly known advisors. CRM for existing ones.', '', 'Advisor audience team', 'TMT / MarTech, EDO'],
       ['When do they enter and leave?', 'Enter: reads or downloads outlook content. Leave: finishes the nurture, opts out, or gets a Sales alert and moves to the sales-led journey.', '', 'Advisor audience team', 'Sales, Marketing Operations']],
     3: [
       ['Which journey wins when someone qualifies for two?', 'A live product launch comes first. After a logged sales touch, the sales-led journey leads. This journey runs whenever neither applies.', '', 'Advisor audience team', 'Marketing Operations, Marketing Enablement'],
@@ -1094,7 +1157,7 @@ const STEP_Q = {
       ['Who approves, and how fast?', 'New pieces get a full review. Pre-approved modules are reviewed once and reused. Target turnaround [to define].', '', 'Compliance and Legal', 'Marketing Operations, Content teams'],
       ['Do we need versions by segment?', 'One version for RIAs, one for wirehouse and broker-dealer advisors, one for retirement plan advisors [to confirm].', 'Alpha would start with one version and add segments once the data shows a gap.', 'Advisor audience team', 'Content teams, I&A']],
     5: [
-      ['What data and consent do we need?', 'Web, paid media and social behavior in AEP for unknown visitors. CI Pro registration linked to the profile. CRM for known advisors. Consent captured once at registration.', '', 'Advisor audience team', 'TMT / MarTech, EDO, I&A'],
+      ['What data and consent do we need?', 'Web, paid media and social behavior in AEP for unknown visitors. Light-gate sign-ups and CI Pro registration linked to the profile. CRM for known advisors. Consent captured once, at the first sign-up.', '', 'Advisor audience team', 'TMT / MarTech, EDO, I&A'],
       ['Where is it built, and in which channels?', 'Built in AJO. Email and web first, then paid media and social. Sales connection when someone is ready.', '', 'Advisor audience team', 'TMT / MarTech, Marketing Enablement'],
       ['How fast does a signal reach the journey?', 'Email and web behavior arrives in near real time. Profile attributes update nightly.', '', 'TMT / MarTech', 'EDO, Advisor audience team'],
       ['What must pass before go-live?', 'Consent, suppression, rules and links tested. A holdout group set up for measurement.', '', 'Advisor audience team', 'TMT / MarTech, Compliance and Legal']],
@@ -1180,8 +1243,8 @@ const TECH = {
   u2k: {
     n1: {sys:[['Publish and refresh the outlook content', 'Content teams', 'A/R', 'AEM'], ['Run paid media and social to the outlook', 'Content teams', 'R', 'Paid media and social'], ['Capture anonymous and known behavior', 'TMT / MarTech', 'R', 'AEP']],
       data:'Anonymous web and paid media and social behavior, and known advisors already in CRM.'},
-    n2: {sys:[['Set the CI Pro registration offer and placement', 'Audience team', 'A/R', 'AEM'], ['Match the anonymous profile to the new known profile', 'TMT / MarTech', 'A/R', 'AEP'], ['Check the profile reaches the journey tool', 'Marketing Operations', 'R', 'AJO']],
-      data:'CI Pro registration, joined to the visitor\'s earlier behavior. Consent and preferences captured once at registration.', open:'Party ID is the identity anchor in CG\'s proposed architecture. Profile fields, identity matching and data contracts are still to agree.'},
+    n2: {sys:[['Set the light-gate offer and placement', 'Audience team', 'A/R', 'AEM'], ['Match the anonymous profile to the new known profile', 'TMT / MarTech', 'A/R', 'AEP'], ['Check the profile reaches the journey tool', 'Marketing Operations', 'R', 'AJO']],
+      data:'The light-gate email, joined to the visitor\'s earlier behavior. Consent and preferences captured once, at the first sign-up.', open:'Party ID is the identity anchor in CG\'s proposed architecture. Profile fields, identity matching and data contracts are still to agree.'},
     n3: {sys:[['Build and run the orientation journey', 'Marketing Operations', 'A/R', 'AJO'], ['Write the orientation content', 'Content teams', 'R', 'AEM'], ['Review new content', 'Compliance and Legal', 'C', 'Workfront']],
       data:'The new profile and the preferences given at registration.'},
     n7: {sys:[['Pick the audience version for each person', 'Audience team', 'A/R', 'AEP'], ['Send the audience version', 'Marketing Operations', 'R', 'AJO']],
@@ -1263,7 +1326,7 @@ const AI_ASSIST = {
 const HANDOFFS = {
   u2k: {
     n1:{h:[['Content teams', 'Audience team', 'Approved outlook articles and paid media and social creative', 'Before launch, in Workfront'], ['Audience team', 'TMT / MarTech', 'Paid media and social audiences, and tracking tags', 'Launch week']], ex:'The Q1 outlook goes live on the web. Content hands the final pieces over in Workfront; the Audience team sets the paid media and social audiences, and MarTech checks the tags fire before spend starts.'},
-    n2:{h:[['TMT / MarTech', 'Audience team', 'New profiles matched to earlier visits', 'Daily, in AEP'], ['Audience team', 'Marketing Operations', 'Who enters the journey and who is held out', 'Same day']], ex:'A reader who read three outlook pieces registers for CI Pro. AEP joins the new profile to those visits; the Audience team confirms they qualify, and Marketing Operations lets them into the journey.'},
+    n2:{h:[['TMT / MarTech', 'Audience team', 'New profiles matched to earlier visits', 'Daily, in AEP'], ['Audience team', 'Marketing Operations', 'Who enters the journey and who is held out', 'Same day']], ex:'A reader who read three outlook pieces gives an email to get the full outlook. AEP matches it to a known advisor and joins those visits; the Audience team confirms they qualify, and Marketing Operations lets them into the journey.'},
     n3:{h:[['Content teams', 'Compliance and Legal', 'Welcome and orientation drafts', 'Two weeks before go-live'], ['Compliance and Legal', 'Marketing Operations', 'Cleared emails, ready to build', 'After review, in AJO']], ex:'Content drafts the welcome email. Compliance clears it with the right disclosures, and Marketing Operations builds it in AJO so it sends the same day someone registers.'},
     n4:{h:[['Content teams', 'Marketing Operations', 'Three tagged nurture emails', 'Before the first send'], ['Marketing Operations', 'I&A', 'Send and engagement data', 'Weekly, into CJA']], ex:'The nurture goes out over three weeks. Marketing Operations sends what Content tagged; I&A watches which pieces get read so the next outlook can reuse what worked.'},
     n7:{h:[['Audience team', 'Content teams', 'What this audience needs that others do not', 'In the brief'], ['Content teams', 'Marketing Operations', 'The audience version, cleared', 'Before go-live']], ex:'Consultants need a plan-level view, not an advisor tip sheet. The Audience team asks for it in the brief; Content adapts the piece and Marketing Operations adds it as an extra step.'},
@@ -1293,14 +1356,14 @@ const HANDOFFS = {
 /* What we set up: plain-language goal, what success looks like, and how each measure is tracked. Illustrative. */
 const JGOAL = {
   u2k:{goal:'Turn anonymous outlook readers into known contacts, then keep them engaged until they are ready to talk to Sales.',
-    wins:['Readers register for CI Pro and become known', 'Known contacts keep reading the outlook', 'Sales hears about them at the right moment']},
+    wins:['Readers give an email and become known, then join CI Pro', 'Known contacts keep reading the outlook', 'Sales hears about them at the right moment']},
   event:{goal:'Turn event attendance into a next conversation: thank people within a day, follow up within a week, and nurture them to a meeting.',
     wins:['More registrants attend', 'Every attendee hears from us within a week', 'Attendees book a meeting with Sales']},
   sales:{goal:'Make every sales meeting count: a recap within two days, the right follow-up content, and results back to Sales.',
     wins:['Every logged meeting gets a recap', 'The client engages with the follow-up', 'The next step gets booked']}
 };
 const MEASURE_HOW = {
-  'Unknown to known':'Share of readers who register for CI Pro · CJA',
+  'Unknown to known':'Share of readers who give an email at a light gate · CJA',
   'Reach':'Identified people reached each month · AEP',
   'Consistent engagement':'Reads across the nurture, against a holdout · CJA',
   'Meetings booked':'Meetings logged after an alert or summary · Salesforce',
@@ -1384,6 +1447,7 @@ const ICON = {
   calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
   plus:'<path d="M12 5v14M5 12h14"/>', arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>', back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
   eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
   bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>', shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>', pin:'<path d="M12 17v5M9 10.76V6h6v4.76l2 2.24v2H7v-2z"/><path d="M8 2h8"/>',
   bookmark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>', lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -2119,13 +2183,14 @@ PAGES.journey = {
     const st = j.setup; const a = (j.aud || {})[S.aud] || {};
     const counts = {agreed:0, challenged:0, changed:0, notyet:0}; FLOW.nodes.forEach(n => counts[v.nodes[n.id].status]++);
     return `<div class="jc" style="min-height:960px">${header('journey', {w:1776})}
-      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${OUTCOME[j.id] ? `<span class="jout" title="${esc(OUTCOME[j.id].t)}">Outcome ${OUTCOME[j.id].n}</span>` : ''}${esc(tc(j.name))} <span class="alwayson">● Always On</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><button class="techtog ai ${S.showAI ? 'on' : ''}" data-act="aiToggle" title="Show where AI agents help at each step"><span class="sw"><i></i></span>See where AI assists</button></div>
+      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${OUTCOME[j.id] ? `<span class="jout" title="${esc(OUTCOME[j.id].t)}">Outcome ${OUTCOME[j.id].n}</span>` : ''}${esc(tc(j.name))} <span class="alwayson" title="The journey is always looking for people. Each person gets the next message when they are ready, not on a fixed send day.">● Always on · sends when each person is ready</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><button class="techtog ai ${S.showAI ? 'on' : ''}" data-act="aiToggle" title="Show where AI agents help at each step"><span class="sw"><i></i></span>See where AI assists</button></div>
       ${STAGES.map((s, i) => `<div class="abs stagehd" style="left:${36 + i * 216}px;top:128px;width:200px;height:32px;background:${s.color}">${tc(i ? i + ' ' + s.name : s.long)}</div>
         <div class="abs kpi" style="left:${36 + i * 216}px;top:166px;width:200px;height:48px">${esc(j.kpis[i])}</div>`).join('')}
       <div class="abs" id="jSetup" style="left:40px;top:232px;width:192px">${setupCard(j, v, a, st)}</div>
       ${flowSVG(j)}
       ${FLOW.diamonds.map((d, i) => `<div class="abs diamond" style="left:${d.x}px;top:${d.y}px;width:${d.w}px;height:${d.h}px">${esc(j.diamonds[i])}</div>`).join('')}
       ${FLOW.nodes.map(n => flowNode(j, v, n)).join('')}
+      ${region('branches', () => branchLayer(j))}
       <div class="abs tactic" style="cursor:default;left:1136px;top:440px;width:160px;height:112px"><span class="tag" style="background:#fff;color:#0B2E59">JOURNEY TACTIC</span><b style="display:block;color:#fff;font-size:13px;margin:8px 0 2px">${esc(j.tactic.t)}</b>${esc(j.tactic.s)}</div>
       ${region('pop', () => popover(j, v, a))}
       ${FLOW.checks.map(c => `<div class="abs dot g" title="Compliance checks here" style="left:${c.x}px;top:${c.y}px" data-act="selNode" data-n="${c.node}">${ic('shield', 11)}</div>`).join('')}
@@ -2138,6 +2203,42 @@ PAGES.journey = {
   },
   after(){ placeTimeline(); if (OV_PENDING) { const id = OV_PENDING; OV_PENDING = null; OV_SHOWN.add(S.aud + ':' + id); openModal('Overlap', {id}); } }
 };
+/* Branches, feedback loops and campaign bursts: proposals the audience team keeps or drops */
+const brState = (jid, id) => { S.br = S.br || {}; const a = S.br[S.aud] = S.br[S.aud] || {}; return a[jid + ':' + id] = a[jid + ':' + id] || {}; };
+function branchLayer(j){
+  const list = BRANCHES[j.id] || []; if (!list.length) return '';
+  const edges = list.filter(b => b.edge).map(b => { const c = BRANCH_STYLE[b.k].c; return `<polyline points="${b.edge.map(p => p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#bh${c.slice(1)})"/>`; }).join('');
+  const mk = [...new Set(list.map(b => BRANCH_STYLE[b.k].c))].map(c => `<marker id="bh${c.slice(1)}" orient="auto" markerWidth="8" markerHeight="8" refX="6" refY="4"><path d="M0 0 L8 4 L0 8 Z" fill="${c}"/></marker>`).join('');
+  return `<svg class="abs" style="left:0;top:0;pointer-events:none" width="1320" height="900"><defs>${mk}</defs>${edges}</svg>` + list.map(b => {
+    const st = BRANCH_STYLE[b.k]; const x = brState(j.id, b.id);
+    return `<button class="abs brn ${b.k} ${x.v === 'Drop' ? 'dropped' : ''}" data-act="openBranch" data-b="${b.id}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--bc:${st.c};--bb:${st.bg}">
+      <span class="brn-k">${b.k === 'burst' ? ic('bolt', 10) : b.k === 'loop' ? ic('refresh', 10) : ic('arrow', 10)}${esc(b.kick)}${x.v ? `<em>${x.v === 'Keep' ? '✓ Kept' : x.v === 'Drop' ? 'Dropped' : 'Open'}</em>` : ''}</span>
+      <b>${esc(b.t)}</b>${b.w > 200 ? `<span class="brn-d">${esc(b.d)}</span>` : ''}</button>`; }).join('');
+}
+MODALS.Branch = {
+  w: 640,
+  render(opts){
+    const j = J(S.cur); const b = (BRANCHES[j.id] || []).find(x => x.id === opts.id); if (!b) return '';
+    const st = BRANCH_STYLE[b.k]; const x = brState(j.id, b.id);
+    return `<div class="brm" style="--bc:${st.c};--bb:${st.bg}">
+      <div class="brm-hd"><div class="brm-kick">${esc(st.l)} · ${esc(b.kick)}</div><h2>${esc(b.t)}</h2><p>${esc(b.d)}</p></div>
+      <div class="brm-grid">
+        <div><div class="lbl">Who owns it</div><div class="brm-v">${esc(b.owner)}</div></div>
+        <div><div class="lbl">Channels</div><div class="brm-chs">${b.ch.map(c => `<span>${ic(chDef(c).ic, 11)}${esc(c)}<i class="ph ${CH_PHASE[c] === 'Now' ? 'now' : ''}">${CH_PHASE[c] || 'Next'}</i></span>`).join('')}</div></div>
+      </div>
+      <div class="brm-ask"><div class="lbl">For your team</div><div class="brm-q">${esc(b.ask)}</div>
+        <input class="in" style="margin-top:8px;width:100%" placeholder="Your team's view, one line" value="${esc(x.note || '')}" data-act-change="brNote" data-b="${b.id}"></div>
+      <div class="brm-ft"><span class="small muted">Saved to What we decided.</span><div class="row" style="gap:8px">
+        ${['Keep', 'Drop', 'Not sure yet'].map(v => `<button class="btn ${x.v === v ? '' : 'ghost'}" data-act="brPick" data-b="${b.id}" data-v="${v}">${v === 'Keep' ? 'Keep it' : v === 'Drop' ? 'Drop it' : v}</button>`).join('')}</div></div>
+    </div>`;
+  }
+};
+ACT.openBranch = t => openModal('Branch', {id: t.dataset.b});
+ACT.brNote = t => { brState(S.cur, t.dataset.b).note = t.value; save(); };
+ACT.brPick = t => { const j = J(S.cur); const b = BRANCHES[j.id].find(x => x.id === t.dataset.b); const x = brState(j.id, b.id); x.v = t.dataset.v;
+  record({screen:'Journey', what:BRANCH_STYLE[b.k].l + ': ' + b.t, choice:(x.v === 'Keep' ? 'Keep it' : x.v === 'Drop' ? 'Drop it' : 'Not sure yet') + (x.note ? ' · ' + x.note : ''), type:'Journey version'});
+  save(); toast(x.v === 'Keep' ? 'Kept in the journey' : x.v === 'Drop' ? 'Dropped from the journey' : 'Marked as open'); closeModal(); refresh('branches'); };
+
 function flowSVG(j){
   const lines = FLOW.edges.map((e, i) => {
     const col = e.color || '#5B6472'; const pts = e.p.map(p => p.join(',')).join(' ');
@@ -2227,7 +2328,7 @@ MODALS.Overlap = {
     const a = (S.ov[S.aud] = S.ov[S.aud] || {}); const ans = a[o.id] = a[o.id] || {};
     const fromJ = J(S.cur); const pop = ((fromJ.aud || {})[S.aud] || {}).pop;
     const more = (opts.queue || []).length;
-    const D = OV_DEC[o.id]; const pick = D.opts.find(x => x.t === ans.q1);
+    const D0 = OV_DEC[o.id]; const D = Object.assign({}, D0, {owners: [[CENTRAL_OWNER, 'Frequency, priority and suppression rules sit centrally. SteerCo agreed this; who holds it is still open.'], ...D0.owners]}); const pick = D.opts.find(x => x.t === ans.q1);
     const done = [ans.q1, ans.q2, ans.scope].filter(Boolean).length;
     const dq = (n, t, why, opts, q, val, extra = '') => `<div class="od-row ${val ? 'set' : ''}">
         <div class="od-n">${val ? '✓' : n}</div>
@@ -2238,6 +2339,7 @@ MODALS.Overlap = {
       <div class="od-hd">
         <div class="od-kick">${ic('bolt', 12)} Overlap ${o.id} · at “${esc(tc(o.at))}”${more ? ` · ${more} more at this step` : ''}</div>
         <h2>${esc(o.id === fromJ.overlap && pop ? pop : o.head)}</h2>
+        ${(() => { const mine = o.journeys.includes(S.cur) ? S.cur : o.journeys[0]; const other = o.journeys.find(x => x !== mine); return `<div class="od-teams"><span>${esc(J(mine).name)}<i>${esc(teamName(audOfJ(mine)))}</i></span><b>meets</b><span>${esc(J(other).name)}<i>${esc(teamName(audOfJ(other)))}</i></span></div>`; })()}
         <p>${esc(o.sub)}</p>
       </div>
       ${ovVisual(o, ans)}
@@ -2251,7 +2353,7 @@ MODALS.Overlap = {
         <div class="od-cards sm" style="grid-template-columns:repeat(3,1fr)">${OV_SCOPE.map(([t, d]) => `<button class="od-card ${ans.scope === t ? 'on' : ''}" data-act="ovPick" data-q="scope" data-v="${esc(t)}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('')}</div>
       </div>
       <div class="od-also">
-        <div><div class="od-lbl">Also discuss</div><div class="od-at">${esc(o.lens)}</div><input class="in" style="margin-top:8px;width:100%" placeholder="Your table's view, one line" value="${esc(ans.note || '')}" data-act-change="ovNote"></div>
+        <div><div class="od-lbl">Also discuss</div><div class="od-at">${esc(o.lens)}</div><input class="in" style="margin-top:8px;width:100%" placeholder="Your team's view, one line" value="${esc(ans.note || '')}" data-act-change="ovNote"></div>
         <div><div class="od-lbl" style="color:#0F4A43">✦ AI at this overlap</div><div class="od-at">${esc(o.ai)}</div><div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${['Hold on its own', 'Suggest, a person approves', 'Not at this step'].map(x => `<button class="od-opt sm ${ans.ai === x ? 'on' : ''}" data-act="ovPick" data-q="ai" data-v="${esc(x)}">${x}</button>`).join('')}</div></div>
       </div>
       <details class="od-week" ${S.showWeek ? 'open' : ''} ontoggle="S.showWeek=this.open"><summary>See the week day by day</summary>${weekView(o, ans)}</details>
@@ -2560,7 +2662,7 @@ function setupCard(j, v, a, st){
     <div class="sc-per"><div class="sc-av">${ic(per.ic, 18)}</div><div><div class="sc-pn">${esc(per.role)}</div><div class="sc-pa">${esc(AL(S.aud))} audience</div></div></div>
     <div class="sc-who">${esc(a.setup || st.audience || '')}</div>
     <div class="sc-sec"><div class="sc-h">${ic('target', 12)} Our goal</div><div class="sc-goal">${esc(g.goal || st.goal)}</div>${g.wins ? `<div class="sc-sub">What success looks like</div><ul class="sc-out">${g.wins.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}</div>
-    <div class="sc-sec"><div class="sc-h">${ic('globe', 12)} Where we reach them</div><div class="sc-chs">${chs.map(k => `<span>${ic(chDef(k).ic, 11)}${esc(k)}</span>`).join('')}</div></div>
+    <div class="sc-sec"><div class="sc-h">${ic('globe', 12)} Where we reach them</div><div class="sc-chs">${chs.map(k => `<span>${ic(chDef(k).ic, 11)}${esc(k)}<i class="ph ${CH_PHASE[k] === 'Now' ? 'now' : ''}" title="${CH_PHASE[k] === 'Now' ? 'Live first' : 'Comes after email and web'}">${CH_PHASE[k] || 'Next'}</i></span>`).join('')}</div></div>
     <div class="sc-sec"><div class="sc-h">${ic('gauge', 12)} How we'll measure</div>${meas.map(m => { const h = (MEASURE_HOW[m] || '').split(' · '); return `<div class="sc-m"><b>${esc(m)}</b>${h[0] ? `<span>${esc(h[0])}</span>` : ''}${h[1] ? `<i>${esc(h[1])}</i>` : ''}</div>`; }).join('')}</div>
     <div class="sc-links"><a href="#/setup/${j.id}">Edit set up</a><a href="#/brief/${j.id}">Edit the brief</a></div>
   </div>`;
