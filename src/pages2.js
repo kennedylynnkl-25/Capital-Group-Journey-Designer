@@ -507,7 +507,7 @@ function stageBar(j){
     <div class="sv-stats">
       <div title="Times work passes from one team to another across this journey"><b>${n}</b><span>handoffs between teams<br>${vw === 'today' ? 'across the journey' : 'down from 20 today'}</span></div>
       <button data-act="openCaps"><b>${caps}<i>/10</i></b><span>things the team does on its own ${ic('arrow', 11)}</span></button>
-    </div><div class="sv-src">Illustrative. Based on the roughly 20 handoffs described at the 9 Dec SteerCo; to confirm with CG.</div></div>`;
+    </div><div class="sv-src">Today draws on CG's current journey workflow and the Schedule a Meeting paper. Handoff counts are illustrative; to confirm with CG.</div></div>`;
 }
 ACT.setView = t => { S.view = t.dataset.v; save(); refresh('sview', 'jpanel'); };
 ACT.openCaps = () => openModal('Caps', {});

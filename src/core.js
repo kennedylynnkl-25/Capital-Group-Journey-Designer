@@ -81,27 +81,19 @@ function nodeText(jid, nid, aud){
 function brief(jid, aud){
   aud = aud || S.aud; S.briefs = S.briefs || {};
   const k = jid + ':' + aud;
-  if (!S.briefs[k]) {
-    const j = J(jid); const sec = {};
-    BRIEF_SECTIONS.forEach(s => {
-      if (s.k === 'creative') return;
-      const text = (j.brief || {})[s.k] || '';
-      let status = text ? 'done' : 'fill';
-      if (!j.custom && (s.k === 'objective' || s.k === 'learnings')) status = 'ai';
-      if (!j.custom && s.k === 'reporting') status = 'fill';
-      sec[s.k] = {text, status};
-    });
-    sec.creative = {status: (j.creative || []).length ? 'done' : 'fill'};
-    S.briefs[k] = {tier: j.tier || 1, sec, wf:'', smes: j.custom ? '' : 'I&A, CI Pro program lead, Marketing Operations', launch:'', reviewers: 'All teams, plus Sales', parent:'',
-      creative: clone(j.creative || []), draft: 2, savedAt: null, snap: null};
+  if (!S.briefs[k] || S.briefs[k].v !== 2) {
+    const j = J(jid); const st = BRIEF_START[j.from || jid]; const sec = {};
+    const cu = j.custom ? {goal: j.setup.goal, success: j.setup.measures, entry: j.enters, exit: j.leaves, overlaps: j.setup.rules, content: j.setup.content, channels: j.setup.channels, sales: j.setup.sales} : {};
+    BRIEF_SECTIONS.forEach(x => { const text = (st ? st[x.k] : cu[x.k]) || ''; sec[x.k] = {text, status: !text ? 'fill' : st && st.ai_drafted.includes(x.k) ? 'ai' : 'done'}; });
+    S.briefs[k] = {v:2, kind: st ? st.kind : (j.briefKind || 'push'), bgoal: st ? st.bgoal : (j.setup.goal || ''), status:'Draft', sec, wf:'', launch:'', draft: 1, savedAt: null, snap: null};
     S.briefs[k].snap = clone(Object.assign({}, S.briefs[k], {snap:null}));
   }
   return S.briefs[k];
 }
+const briefKind = b => BRIEF_KINDS.find(x => x.id === b.kind) || BRIEF_KINDS[1];
 function briefProgress(b){
-  const tier = TIERS.find(t => t.id === b.tier) || TIERS[0];
   let need = 0, done = 0, ai = 0;
-  BRIEF_SECTIONS.forEach(s => { const n = tier.need[s.k][0]; if (n === 'none' || n === 'inherit') return; need++; const st = b.sec[s.k].status; if (st === 'done') done++; if (st === 'ai') ai++; });
+  BRIEF_SECTIONS.forEach(s => { if (briefNeed(b.kind, s) === 'none') return; need++; const st = b.sec[s.k].status; if (st === 'done') done++; if (st === 'ai') ai++; });
   return {need, done, ai};
 }
 

@@ -114,20 +114,19 @@ function stepPanel(j, v){
   const s = SETUP_STEPS.find(x => x.n === v.selStep);
   if (!s) return `<div class="card empty" style="padding:40px">Pick a step to see what you complete, who decides, and to agree or challenge it.</div>`;
   if (s.n > 1) return qPanel(j, v, s);
-  const st = v.steps[s.n]; const b = brief(j.id); const tier = TIERS.find(t => t.id === b.tier); const w = who(s.primary);
-  const head = spHead(s, esc(j.briefTitle || j.name), `Joint brief · Tier ${tier.id} ${esc(tier.name)} · Workfront draft v${b.draft}`,
+  const st = v.steps[s.n]; const b = brief(j.id); const K = briefKind(b); const w = who(s.primary); const pr = briefProgress(b);
+  const head = spHead(s, esc(j.briefTitle || j.name), `Joint brief · ${esc(K.name)} (${esc(K.sub)}) · ${esc(K.size)} brief · ${pr.done} of ${pr.need} fields done · draft ${b.draft}`,
     `${st.status === 'notyet' ? '<span class="sp-st">Proposed</span>' : `<span class="sp-st ${st.status === 'agreed' ? 'ok' : 'ed'}">${STEP_LABEL[st.status]}</span>`}
      <button class="btn sm ${st.status === 'agreed' ? 'agree on' : ''}" data-act="stepAgree" data-n="${s.n}">${st.status === 'agreed' ? '✓ Agreed' : 'Agree the brief'}</button><button class="btn sm ghost" data-act="rowChal" data-row="${s.primary}" data-step="${s.n}">Challenge</button>`);
-  const todo = `<div class="sp-todo"><span class="sp-ol">You complete</span>${s.complete.map((c, i) => `<label class="check ${st.checks[i] ? 'done' : ''}" style="margin:0"><input type="checkbox" ${st.checks[i] ? 'checked' : ''} data-act-change="stepCheck" data-n="${s.n}" data-i="${i}"><span>${esc(c)}</span></label>`).join('')}</div>`;
-  const secs = BRIEF_SECTIONS.map(sec => { const n = tier.need[sec.k]; const ss = b.sec[sec.k];
-    const txt = sec.k === 'creative' ? b.creative.map(c => c[0]).join(' · ') : sec.k === 'milestones' ? (b.launch ? 'Launch ' + b.launch + '. ' : 'DL sets milestones for each deliverable. ') + 'Reviewers: ' + b.reviewers + '.' : ss.text;
-    const stl = n[0] === 'none' ? '<span class="sp-st">Not required</span>' : n[0] === 'inherit' ? '<span class="sp-st">From the parent</span>' : ss.status === 'ai' ? '<span class="sp-st ai">✦ AI draft</span>' : ss.status === 'done' ? '<span class="sp-st ok">Filled</span>' : '<span class="sp-st op">Open</span>';
-    return `<div class="sp-bs ${n[0] === 'none' ? 'off' : ''}"><div><div class="sp-bt">${sec.t}</div>${sec.o ? `<div class="sp-bo">${sec.o}</div>` : ''}</div><div class="sp-a" style="margin:0">${esc(txt) || '<span class="muted">Not written yet</span>'}</div><div style="text-align:right">${stl}</div></div>`; }).join('');
+  const todo = `<div class="sp-todo"><span class="sp-ol">You complete</span>${s.complete.map((c, i) => `<label class="check ${st.checks[i] ? 'done' : ''}" style="margin:0"><input type="checkbox" ${st.checks[i] ? 'checked' : ''} data-act-change="stepCheck" data-n="${s.n}" data-i="${i}"><span>${i + 1} ${esc(c)}</span></label>`).join('')}</div>`;
+  const stl = x => x === 'none' ? '<span class="sp-st">Not in a light brief</span>' : x === 'ai' ? '<span class="sp-st ai">✦ AI draft</span>' : x === 'done' ? '<span class="sp-st ok">Filled</span>' : '<span class="sp-st op">Open</span>';
+  const secs = BRIEF_PARTS.map(pt => `<div class="sp-bp">${pt.n} · ${esc(pt.t)}</div>` + BRIEF_SECTIONS.filter(x => x.p === pt.n).map(x => { const xs = secStatus(b, x.k);
+    return `<div class="sp-bs ${xs === 'none' ? 'off' : ''}"><div><div class="sp-bt">${x.t}</div><div class="sp-bo">${esc(x.o)}</div></div><div class="sp-a clamp" style="margin:0">${xs === 'none' ? '<span class="muted">Not needed in a light brief</span>' : esc(b.sec[x.k].text) || `<span class="muted">${esc(x.q)}</span>`}</div><div style="text-align:right">${stl(xs)}</div></div>`; }).join('')).join('');
   const ag = AGENTS.find(a => a.id === s.agent);
-  const foot = `<div class="sp-ft"><div class="sp-ai"><b>✦ ${esc(ag.name)} agent</b> drafted the sections marked AI draft from the kickoff notes. A person edits and the audience team approves.</div>
+  const foot = `<div class="sp-ft"><div class="sp-ai"><b>✦ ${esc(ag.name)} agent</b> drafted the fields marked AI draft from the kickoff notes. A person edits and the audience team approves.</div>
     <div class="sp-who"><span><i>Decides</i>${esc(w.decides)}</span>${w.does.length ? `<span><i>Does the work</i>${esc(w.does.slice(0, 2).join(', '))}</span>` : ''}${w.say.length ? `<span><i>Consulted</i>${esc(w.say.slice(0, 3).join(', '))}</span>` : ''}</div>
-    <div class="sp-meta"><button class="btn sm ghost" data-go="brief/${j.id}">Edit the brief</button><a class="lnk" style="margin-left:auto" data-see="SeeBrief">See the three brief weights</a><a class="lnk" data-go="brief/${j.id}">Full brief</a></div></div>`;
-  return `<div class="sp">${head}${todo}<div class="sp-cols b"><span>Brief section</span><span>Content</span><span style="text-align:right">Status</span></div>${secs}${foot}</div>`;
+    <div class="sp-meta"><button class="btn sm ghost" data-go="brief/${j.id}">Edit the brief</button><a class="lnk" style="margin-left:auto" data-act="openKinds">How the brief changes by kind of journey</a><a class="lnk" data-go="brief/${j.id}">Full brief</a></div></div>`;
+  return `<div class="sp">${head}${todo}<div class="sp-cols b"><span>Brief field</span><span>Content</span><span style="text-align:right">Status</span></div>${secs}${foot}</div>`;
 }
 function stepEditor(j, v, s){
   const bind = (p, val, ph) => `<input class="in" data-bind="jv|${j.id}|${p}" data-live="cards" value="${esc(val)}" placeholder="${esc(ph || '')}">`;
@@ -194,74 +193,95 @@ ACT.saveSetup = () => { const j = J(S.cur); const v = curV(); v.saved = now(); c
   record({screen:'Set it up', what:'Set-up for ' + j.name, choice:`Saved · ${ag} of 6 agreed`, type:'Set-up saved'}); toast('Set-up saved. On to the journey.'); go('journey/' + j.id); };
 
 /* =================== BRIEF =================== */
+const SEC_BADGE = {done:'<span class="badge st-agreed">Done</span>', ai:'<span class="badge st-agreed" style="background:#E3F4EE">✦ AI draft</span>', fill:'<span class="badge st-challenged">To fill</span>', none:'<span class="badge st-notyet">Not in a light brief</span>'};
+function secStatus(b, k){ const s = BRIEF_SECTIONS.find(x => x.k === k); return briefNeed(b.kind, s) === 'none' ? 'none' : b.sec[k].status; }
+function briefHeader(j, b){
+  const K = briefKind(b); const a = audOfJ(j.id);
+  const f = (l, v) => `<div class="bh-f"><span>${l}</span>${v}</div>`;
+  return `<div class="bh">
+    ${f('Journey', `<b>${esc(j.name)}</b>`)}
+    ${f('Type', `<div class="bh-seg">${BRIEF_KINDS.map(x => `<button class="${b.kind === x.id ? 'on' : ''}" data-act="briefKind" data-k="${x.id}">${x.name}</button>`).join('')}</div>`)}
+    ${f('Audience', `<b>${esc(AL(a))}</b>`)}
+    ${f('Accountable team', `<b>${esc(teamName(a))}</b>`)}
+    ${f('Brief', `<b>${esc(K.size)}</b>`)}
+    ${f('Go-live date', `<input type="date" class="in" data-bind="brief|${j.id}|launch" data-live="bmeta" value="${esc(b.launch)}">`)}
+    ${f('Status', `<select class="sel" data-bind="brief|${j.id}|status" data-live="bmeta">${BRIEF_STATUS.map(x => `<option ${b.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`)}
+    <div class="bh-f wide"><span>Business goal</span><input class="in" data-bind="brief|${j.id}|bgoal" data-live="bmeta" value="${esc(b.bgoal)}" placeholder="The business goal this journey supports"></div>
+  </div>`;
+}
+function kindStrip(b){
+  const K = briefKind(b);
+  return `<div class="bk"><div class="bk-hd"><b>${esc(K.name)}</b> <span>(${esc(K.sub)})</span><em>${esc(K.role)}</em><a class="lnk" data-act="openKinds">Compare the three kinds</a></div>
+    <div class="bk-grid">${[['Starts when', esc(K.starts)], ['Brief size', `<b>${esc(K.size)}.</b> ${esc(K.sizeD)}`], ['Who writes it', esc(K.who)], ['The question it answers', esc(K.ask)], ['Sections that carry the weight', esc(K.weight)], ['How often it changes', esc(K.changes)], ['What AI does', esc(K.ai)], ['CG examples', esc(K.ex)]].map(([l, v]) => `<div><span>${l}</span><p>${v}</p></div>`).join('')}</div></div>`;
+}
+MODALS.Kinds = {
+  w: 1180,
+  render(){
+    const rows = [['Starts when', k => esc(k.starts)], ['Brief size', k => `<b>${esc(k.size)}.</b> ${esc(k.sizeD)}`], ['Who writes it', k => esc(k.who)], ['The question it answers', k => esc(k.ask)], ['Sections that carry the weight', k => esc(k.weight)], ['How often it changes', k => esc(k.changes)], ['What AI does', k => esc(k.ai)], ['CG starting examples', k => esc(k.ex)]];
+    const col = {pull:'#007A6E', push:'#0B2E59', indiv:'#0A63B0'};
+    return `<div class="cp"><div class="cp-hd"><div class="od-lbl">The joint brief</div><h2>How the Brief Changes by Kind of Journey</h2><p>As the decision moves from the person, to us, to the engine, the brief says less about content and more about rules.</p></div>
+      <table class="bkt"><thead><tr><th></th>${BRIEF_KINDS.map(k => `<th style="background:${col[k.id]}">${esc(k.name)} <span>(${esc(k.sub)})</span><div>${esc(k.role)}</div></th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([l, fn]) => `<tr><td class="bkt-l">${l}</td>${BRIEF_KINDS.map(k => `<td>${fn(k)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="bkt-ft"><b>Most of the brief effort sits in push journeys.</b> Pull briefs become reusable templates, and individualized briefs govern the engine rather than describe a journey.</div>
+      <div class="cp-ft"><span class="small muted">Alpha proposal for discussion. Examples from the SteerCo 2 appendix. One journey can move from pull to push: the Summit starts with registration and continues with follow-up. Decision-engine ownership is to be confirmed.</span><button class="btn" data-act="closeModal">Done</button></div></div>`;
+  }
+};
+ACT.openKinds = () => openModal('Kinds', {});
 PAGES.brief = {
   w: 1440, journey: true, title: p => 'Brief · ' + J(p[0]).name,
   render(p){
-    const j = J(p[0]); const b = brief(j.id); const tier = TIERS.find(t => t.id === b.tier);
+    const j = J(p[0]); const b = brief(j.id);
     return header('setup') + `<div class="wrap" style="padding-top:24px">
       <a class="lnk green" href="#/setup/${j.id}">Set it up · step 1 · Define the brief</a>
-      <div class="row between" style="align-items:flex-end;margin-top:4px"><div><h1 class="title" style="margin:0">Joint Brief</h1><div class="sub">One brief per journey, on CG's template. Edit any section, then save. Changes save to your audience version.</div></div>
-        <div class="row" style="gap:12px">${region('bmeta', () => `<span class="small muted" style="font-size:13px">${esc(teamName(S.aud))} · draft ${b.draft} · ${b.savedAt ? 'saved ' + esc(b.savedAt) : 'not saved yet'}${briefDirty(b) ? ' · <b style="color:#C77B00">unsaved changes</b>' : ''}</span>`)}
+      <div class="row between" style="align-items:flex-end;margin-top:4px"><div><h1 class="title" style="margin:0">Joint Brief</h1><div class="sub">One template for every journey, built on CG's 2026 brief. A light brief fills in only the fields marked for it.</div></div>
+        <div class="row" style="gap:12px">${region('bmeta', () => `<span class="small muted" style="font-size:13px">${esc(teamName(S.aud))} · draft ${b.draft} · ${esc(b.status)} · ${b.savedAt ? 'saved ' + esc(b.savedAt) : 'not saved yet'}${briefDirty(b) ? ' · <b style="color:#C77B00">unsaved changes</b>' : ''}</span>`)}
           <button class="btn ghost lg" data-act="briefDiscard">Discard changes</button><button class="btn lg" data-act="briefSave">Save the brief</button></div></div>
-      <div class="card row" style="margin-top:18px;padding:12px 14px;gap:16px"><span class="lbl">Type of journey</span>
-        <div class="row" style="gap:4px;background:#F1F5FA;border-radius:10px;padding:4px">${TIERS.map(t => `<button class="clickable" data-act="briefTier" data-t="${t.id}" style="border:0;border-radius:8px;padding:7px 14px;text-align:left;background:${b.tier === t.id ? '#0B2E59' : 'transparent'};color:${b.tier === t.id ? '#fff' : '#0B2E59'}"><div style="font-size:14px;font-weight:600">${t.name}</div><div style="font-size:11px;opacity:.85">${t.sub}</div></button>`).join('')}</div>
-        <div class="small muted" style="max-width:300px">The type sets how much of the brief gets filled in. A registration (pull) entry is fine inside a nurture.</div><a class="lnk green" style="margin-left:auto" data-see="SeeBrief">What each type needs</a></div>
+      ${briefHeader(j, b)}
+      ${kindStrip(b)}
       <div style="display:grid;grid-template-columns:250px 1fr;gap:20px;margin-top:18px;align-items:start">
         <div class="grid" style="position:sticky;top:12px">
-          <div class="card" style="padding:16px">${region('bnav', () => briefNav(j, b, tier))}</div>
+          <div class="card" style="padding:16px">${region('bnav', () => briefNav(j, b))}</div>
           <div class="card grid" style="padding:16px;gap:10px"><div class="lbl">Details</div>
-            <div class="field"><label>Workfront project</label><input class="in" data-bind="brief|${j.id}|wf" data-live="bmeta" placeholder="Paste the link" value="${esc(b.wf)}"></div>
-            <div class="field"><label>Additional SMEs</label><input class="in" data-bind="brief|${j.id}|smes" data-live="bmeta" value="${esc(b.smes)}"></div></div>
-          <div class="ainote">✦ The briefing agent can pre-fill most sections. The audience team approves the brief.</div>
+            <div class="field"><label>Workfront project</label><input class="in" data-bind="brief|${j.id}|wf" data-live="bmeta" placeholder="Paste the link" value="${esc(b.wf)}"></div></div>
+          <div class="ainote">✦ The briefing agent can fill most fields from the kickoff notes. The audience team approves the brief.</div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-          ${b.tier === 3 ? `<div class="bsec" style="grid-column:1/3"><div class="row between"><span class="h3">Parent brief</span><span class="badge st-forum">Tier 3</span></div><div class="small muted" style="margin:6px 0 8px">Objective and rules are inherited from the parent. Only what changes is written here.</div><input class="in" data-bind="brief|${j.id}|parent" data-live="bmeta" placeholder="Link to the parent brief in Workfront" value="${esc(b.parent)}"></div>` : ''}
-          ${BRIEF_SECTIONS.map(s => briefSection(j, b, tier, s)).join('')}
+        <div class="grid" style="gap:22px">${BRIEF_PARTS.map(pt => `<div class="bpart" id="part-${pt.n}"><div class="bpart-h"><span>${pt.n}</span>${esc(pt.t)}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${BRIEF_SECTIONS.filter(x => x.p === pt.n).map(x => briefSection(j, b, x)).join('')}</div></div>`).join('')}
+          <div class="small muted" style="font-size:12px">Fields, owners and brief sizes are Alpha proposals to test at the onsite. "Central team" is a working label. Confirm consent and disclosure points with CG Compliance and Legal.</div>
         </div></div>
       <div class="row between" style="margin-top:22px;border-top:1px solid #D9DEE5;padding-top:16px"><span></span>
         <div class="row"><button class="btn chal lg" data-act="briefChal">Challenge who approves it</button><button class="btn lg" data-act="briefSaveBack">Save and back to Set it up</button></div></div></div>`;
   }
 };
 function briefDirty(b){ const cur = clone(Object.assign({}, b, {snap:null, savedAt:null, draft:0})); const old = clone(Object.assign({}, b.snap || {}, {snap:null, savedAt:null, draft:0})); return JSON.stringify(cur) !== JSON.stringify(old); }
-function secStatus(b, tier, k){ const n = tier.need[k][0]; if (n === 'none') return 'none'; if (n === 'inherit') return 'inherit'; return b.sec[k].status; }
-const SEC_BADGE = {done:'<span class="badge st-agreed">Done</span>', ai:'<span class="badge st-agreed" style="background:#E3F4EE">✦ AI draft</span>', fill:'<span class="badge st-challenged">To fill</span>', inherit:'<span class="badge st-notyet">From the parent</span>', none:'<span class="badge st-notyet">Not required</span>'};
-function briefNav(j, b, tier){
-  const pr = briefProgress(b); const col = {done:'#1D6B4F', ai:'#1D6B4F', fill:'#C77B00', inherit:'#8A94A6', none:'#C9D1DC'};
-  return `<div class="lbl" style="margin-bottom:8px">Sections</div>${BRIEF_SECTIONS.map(s => { const st = secStatus(b, tier, s.k); return `<a data-act="briefJump" data-k="${s.k}" class="row" style="gap:10px;padding:6px 10px;border-radius:6px;font-size:13px;color:#1F2937;${st === 'none' ? 'opacity:.5' : ''}"><i style="width:7px;height:7px;border-radius:50%;background:${col[st]};flex:none"></i>${s.t}</a>`; }).join('')}
+function briefNav(j, b){
+  const pr = briefProgress(b); const col = {done:'#1D6B4F', ai:'#1D6B4F', fill:'#C77B00', none:'#C9D1DC'};
+  return `<div class="lbl" style="margin-bottom:8px">Parts and fields</div>${BRIEF_PARTS.map(pt => `<div class="bn-p">${pt.n} ${esc(pt.t)}</div>${BRIEF_SECTIONS.filter(x => x.p === pt.n).map(s => { const st = secStatus(b, s.k); return `<a data-act="briefJump" data-k="${s.k}" class="row" style="gap:10px;padding:4px 10px;border-radius:6px;font-size:13px;color:#1F2937;${st === 'none' ? 'opacity:.5' : ''}"><i style="width:7px;height:7px;border-radius:50%;background:${col[st]};flex:none"></i>${s.t}</a>`; }).join('')}`).join('')}
     <div class="progress" style="margin:12px 0 6px"><i style="width:${pr.need ? pr.done / pr.need * 100 : 0}%"></i></div><div class="small muted">${pr.done} of ${pr.need} done · ${pr.ai} AI draft${pr.ai === 1 ? '' : 's'} to review</div>`;
 }
-function briefSection(j, b, tier, s){
-  const st = secStatus(b, tier, s.k); const need = tier.need[s.k];
-  const head = () => `<div class="row between"><div class="row" style="gap:8px"><span class="h3">${s.t}</span>${s.o ? `<span class="owner">${s.o}</span>` : ''}</div><div class="row" style="gap:8px"><span class="small muted">${need[1]}</span>${SEC_BADGE[secStatus(b, tier, s.k)]}</div></div>`;
-  const cls = st === 'ai' ? 'ai' : st === 'fill' ? 'fill' : st === 'inherit' ? 'inherit' : st === 'none' ? 'none' : '';
+function briefSection(j, b, s){
+  const st = secStatus(b, s.k); const need = briefNeed(b.kind, s);
+  const head = () => `<div class="row between" style="align-items:flex-start"><div><span class="h3">${s.t}</span><div class="bq">${esc(s.q)}</div></div>${SEC_BADGE[secStatus(b, s.k)]}</div>`;
+  const cls = st === 'ai' ? 'ai' : st === 'fill' ? 'fill' : st === 'none' ? 'none' : '';
   let body;
-  if (st === 'none') body = `<div class="small muted" style="margin-top:8px">Not required for a ${tier.name.toLowerCase()} brief.</div>`;
-  else if (st === 'inherit') body = `<div class="small muted" style="margin-top:8px">Comes from the parent brief${b.parent ? ': ' + esc(b.parent) : ''}.</div>`;
-  else if (s.k === 'milestones') body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><div class="field"><label>Launch date</label><input type="date" class="in" data-bind="brief|${j.id}|launch" data-live="bmeta,bnav,bh-milestones" value="${esc(b.launch)}"></div><div class="field"><label>Reviewers</label><input class="in" data-bind="brief|${j.id}|reviewers" data-live="bmeta" value="${esc(b.reviewers)}"></div></div>`;
-  else if (s.k === 'creative') body = `<table style="width:100%;margin-top:10px;border-collapse:collapse"><tr>${['Deliverable', 'Key message', 'Call to action', ''].map(x => `<th style="text-align:left;font-size:12px;font-weight:600;color:#5B6472;padding:0 6px 6px 0">${x}</th>`).join('')}</tr>
-      ${b.creative.map((c, i) => `<tr>${[0, 1, 2].map(k => `<td style="padding:0 6px 6px 0"><input class="in" style="padding:7px 10px" data-bind="brief|${j.id}|creative.${i}.${k}" data-live="bmeta" value="${esc(c[k])}"></td>`).join('')}<td style="width:24px"><button class="lnk" style="color:#A3195B" data-act="rmDeliv" data-i="${i}" aria-label="Remove">${ic('trash', 13)}</button></td></tr>`).join('')}</table><button class="lnk" data-act="addDeliv">+ Add a deliverable</button>`;
-  else body = `<textarea class="ta" id="ta-${s.k}" style="margin-top:12px" rows="${s.k === 'objective' || s.k === 'learnings' ? 3 : 3}" data-bind="brief|${j.id}|sec.${s.k}.text" data-live="bmeta,bnav,bh-${s.k}">${esc(b.sec[s.k].text)}</textarea>
-      ${st === 'ai' ? `<div class="row between" style="margin-top:8px"><span class="small" style="color:#1D6B4F">✦ Drafted by the briefing agent. Read it and keep or rewrite.</span><span class="row" style="gap:12px"><button class="lnk" style="color:#1D6B4F" data-act="briefKeep" data-k="${s.k}">Keep</button><button class="lnk" style="color:#1D6B4F" data-act="briefRewrite" data-k="${s.k}">Rewrite</button></span></div>` : ''}
-      ${s.k === 'design' ? `<a class="lnk green" style="display:inline-block;margin-top:8px" href="#/journey/${j.id}">Open the journey map</a>` : ''}`;
-  const wide = s.k === 'creative' ? 'grid-column:1/3;' : '';
-  return `<div class="bsec ${cls}" id="sec-${s.k}" style="${wide}">${region('bh-' + s.k, head)}${body}
-    ${(st === 'done' || st === 'fill') && s.k !== 'milestones' ? `<div style="text-align:right;margin-top:6px"><button class="lnk" style="font-size:12px;color:#5B6472" data-act="briefMark" data-k="${s.k}">${st === 'done' ? 'Reopen' : 'Mark done'}</button></div>` : ''}</div>`;
+  if (st === 'none') body = `<div class="small muted" style="margin-top:8px">Not needed in a light brief.</div>`;
+  else body = `<textarea class="ta" id="ta-${s.k}" style="margin-top:10px" rows="${need === 'short' ? 2 : 5}" placeholder="${need === 'short' ? 'A line or two' : ''}" data-bind="brief|${j.id}|sec.${s.k}.text" data-live="bmeta,bnav,bh-${s.k}">${esc(b.sec[s.k].text)}</textarea>
+      ${st === 'ai' ? `<div class="row between" style="margin-top:8px"><span class="small" style="color:#1D6B4F">✦ Drafted by the briefing agent. Read it and keep or rewrite.</span><span class="row" style="gap:12px"><button class="lnk" style="color:#1D6B4F" data-act="briefKeep" data-k="${s.k}">Keep</button><button class="lnk" style="color:#1D6B4F" data-act="briefRewrite" data-k="${s.k}">Rewrite</button></span></div>` : ''}`;
+  return `<div class="bsec ${cls}" id="sec-${s.k}">${region('bh-' + s.k, head)}${body}
+    <div class="row between" style="margin-top:6px"><span class="bo">${ic('user', 11)} ${esc(s.o)}${need === 'short' ? ' · a line or two' : ''}</span>${st === 'done' || st === 'fill' ? `<button class="lnk" style="font-size:12px;color:#5B6472" data-act="briefMark" data-k="${s.k}">${st === 'done' ? 'Reopen' : 'Mark done'}</button>` : ''}</div></div>`;
 }
 BIND_HOOK.brief = (jid, p, val) => {
   const b = brief(jid); const m = p.match(/^sec\.(\w+)\.text$/);
   if (m) { const s = b.sec[m[1]]; if (!val.trim()) s.status = 'fill'; else if (s.status === 'fill' || s.status === 'ai') s.status = 'done'; }
-  if (p === 'launch') b.sec.milestones.status = val ? 'done' : 'fill';
 };
 const curB = () => brief(S.cur);
-ACT.briefTier = t => { curB().tier = +t.dataset.t; save(); rerender(); toast('Brief type set to ' + TIERS.find(x => x.id === +t.dataset.t).name); };
+ACT.briefKind = t => { curB().kind = t.dataset.k; save(); rerender(); toast('Brief type: ' + briefKind(curB()).name + ' · ' + briefKind(curB()).size + ' brief'); };
 ACT.briefJump = t => { const el = $('#sec-' + t.dataset.k); if (el) { el.scrollIntoView({behavior:'smooth', block:'center'}); el.style.boxShadow = '0 0 0 3px #7BD0E2'; setTimeout(() => el.style.boxShadow = '', 1200); const ta = $('textarea', el); if (ta) ta.focus({preventScroll:true}); } };
 ACT.briefKeep = t => { curB().sec[t.dataset.k].status = 'done'; save(); rerender(); toast('AI draft kept'); };
 ACT.briefRewrite = t => { const b = curB(); b.sec[t.dataset.k].text = ''; b.sec[t.dataset.k].status = 'fill'; save(); rerender(); const ta = $('#ta-' + t.dataset.k); if (ta) ta.focus(); };
 ACT.briefMark = t => { const s = curB().sec[t.dataset.k]; s.status = s.status === 'done' ? 'fill' : 'done'; save(); rerender(); };
-ACT.addDeliv = () => { const b = curB(); b.creative.push(['', '', '']); b.sec.creative.status = 'done'; save(); rerender(); };
-ACT.rmDeliv = t => { const b = curB(); b.creative.splice(+t.dataset.i, 1); if (!b.creative.length) b.sec.creative.status = 'fill'; save(); rerender(); };
 function briefSaveNow(){ const b = curB(); b.draft++; b.savedAt = now(); b.snap = clone(Object.assign({}, b, {snap:null})); const pr = briefProgress(b);
-  record({screen:'Brief', what:'Joint brief · ' + J(S.cur).name, choice:`Saved draft ${b.draft} · ${pr.done} of ${pr.need} sections done`, type:'Brief saved'}); }
+  record({screen:'Brief', what:'Joint brief · ' + J(S.cur).name, choice:`Saved draft ${b.draft} · ${briefKind(b).name} (${briefKind(b).size.toLowerCase()}) · ${pr.done} of ${pr.need} fields done · ${b.status}`, type:'Brief saved'}); }
 ACT.briefSave = () => { briefSaveNow(); toast('Brief saved for your audience team'); rerender(); };
 ACT.briefSaveBack = () => { briefSaveNow(); toast('Brief saved'); go('setup/' + S.cur); };
 ACT.briefDiscard = () => { const b = curB(); if (!b.snap) return; if (!briefDirty(b)) { toast('Nothing to discard'); return; } const snap = clone(b.snap); Object.keys(b).forEach(k => { if (k !== 'snap') delete b[k]; }); Object.assign(b, snap, {snap: clone(snap)}); save(); rerender(); toast('Changes discarded'); };
