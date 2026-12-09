@@ -25,45 +25,44 @@ PAGES.decided = {
     const k = kpis(); const ro = readoutData(); const heard = heardGroups();
     const saved = S.dec.filter(d => !d.sample);
     const tables = AUDS.filter(a => saved.some(d => d.aud === a));
-    const oqOpen = OPEN_QUESTIONS.filter(([q, s]) => ((S.oq || {})[q] || s) !== 'Answered');
-    const openCount = ro.lead.length + oqOpen.length;
-    const total = allRows().length;
-    return header('decided') + `<div class="wrap ro2">
-      <div class="row between" style="align-items:flex-end;gap:24px">
-        <div><div class="eyebrow">Session Readout</div><h1 class="title" style="margin-top:6px">What We Decided</h1>
-          <div class="sub" style="margin-top:6px;font-size:16px">${saved.length ? `What we heard, what is still open, and what we parked.` : 'This fills in as tables agree, challenge and save. Nothing has been saved yet.'}</div></div>
-        <div class="row" style="gap:10px;flex-shrink:0"><button class="btn" data-modal="Raci">${ic('users')} View the Full RACI</button><button class="btn ghost" data-go="readout">Day 2 Readout</button></div></div>
-      <div class="ro2-stats">${[[saved.length, 'Answers saved', '#0B2E59'], [k.agreedAll + ro.ruled.length, 'RACI rows settled', '#1D6B4F'], [openCount, 'Open questions', '#A3195B'], [S.parking.length, 'In the parking lot', '#C77B00']].map(([n, l, c]) => `<div class="ro2-stat"><b style="color:${c}">${n}</b><span>${l}</span></div>`).join('')}</div>
+    const oq = OPEN_QUESTIONS.map(([q, s]) => [q, (S.oq || {})[q] || s]);
+    const oqOpen = oq.filter(x => x[1] !== 'Answered').length;
+    const total = allRows().length; const inDisc = Math.max(0, total - k.agreedAll - k.forum - k.parked - k.notyet);
+    const sec = (n, t, right) => `<div class="rp-sec"><span class="rp-n">${n}</span><span class="rp-st">${t}</span>${right ? `<span class="rp-sr">${right}</span>` : ''}</div>`;
+    const empty = (cols, t) => `<tr><td colspan="${cols}" class="rp-empty">${t}</td></tr>`;
+    const heardRows = heard.map(g => `<tr class="rp-grp"><td colspan="3"><span class="rp-dot" style="background:${g.c}"></span>${g.t}<span class="rp-gc">${g.items.length}</span></td></tr>` +
+      g.items.slice(0, 6).map(it => `<tr><td class="rp-item">${esc(it.what)}</td><td class="rp-who">${it.lines.map(l => esc(l.aud)).join('<br>')}</td><td>${it.lines.map(l => esc(l.text)).join('<br>')}</td></tr>`).join('') +
+      (g.items.length > 6 ? `<tr><td colspan="3" class="rp-more"><button class="lnk" data-act="openLog" data-type="${esc(g.key)}">${g.items.length - 6} more in the full log</button></td></tr>` : '')).join('');
+    return header('decided') + `<div class="rp-wrap"><div class="rp-sheet">
+      <div class="rp-top"><div><div class="rp-kicker">MAP Journey Designer · Session Readout</div><h1 class="rp-h1">What We Decided</h1>
+          <div class="rp-meta">${esc(now())}<span>·</span>${tables.length ? tables.map(a => esc(AL(a))).join(', ') : 'No tables have saved yet'}<span>·</span>Draft for discussion</div></div>
+        <div class="rp-actions"><button class="rp-btn primary" data-modal="Raci">View Full RACI</button><button class="rp-btn" data-go="readout">Day 2 Readout</button></div></div>
 
-      <div class="ro2-h"><span class="ro2-num">1</span>What We Heard</div>
-      ${heard.length ? `<div class="ro2-heard">${heard.map(g => `<div class="card ro2-card" style="border-top:4px solid ${g.c}">
-          <div class="row between"><div class="h3" style="font-size:16px">${g.t}</div><span class="ro2-count" style="color:${g.c}">${g.items.length}</span></div>
-          <div class="small muted" style="margin:2px 0 10px">${g.d}</div>
-          ${g.items.slice(0, 4).map(it => `<div class="ro2-item"><div class="ro2-what">${esc(it.what)}</div>${it.lines.map(l => `<div class="ro2-line"><span class="ro2-aud">${esc(l.aud)}</span>${esc(l.text)}</div>`).join('')}</div>`).join('')}
-          ${g.items.length > 4 ? `<button class="lnk" style="margin-top:8px;font-weight:600" data-act="openLog" data-type="${esc(g.key)}">See ${g.items.length - 4} more</button>` : ''}</div>`).join('')}</div>`
-        : '<div class="card ro2-empty">Nothing heard yet. Agree or challenge a step, answer an overlap, save a brief or pick hub features, and it shows up here.</div>'}
+      <div class="rp-kpis">${[[saved.length, 'Answers saved'], [k.agreedAll + ro.ruled.length + ' / ' + total, 'RACI rows settled'], [ro.lead.length + oqOpen, 'Open questions'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
 
-      <div class="ro2-two">
-        <div><div class="ro2-h"><span class="ro2-num" style="background:#A3195B">2</span>Open Questions</div>
-          <div class="card" style="border-left:4px solid #A3195B">
-            ${ro.lead.length ? `<div class="small" style="font-weight:700;color:#A3195B;text-transform:uppercase;letter-spacing:.06em">Needs leadership</div>${ro.lead.map(l => `<div class="ro2-item"><div class="row between" style="gap:10px"><div class="ro2-what">${esc(l.t)}</div><span class="badge ${l.st === 'Split' ? 'st-split' : 'st-parked'}">${esc(l.st)}</span></div>${l.said ? `<div class="small muted" style="margin-top:3px">${esc(l.said)}</div>` : ''}</div>`).join('')}` : '<div class="small muted">No splits or parked RACI rows yet. Anything the tables disagree on lands here.</div>'}
-            <div class="small" style="font-weight:700;color:#5B6472;text-transform:uppercase;letter-spacing:.06em;margin-top:16px">On-site questions still open · ${oqOpen.length} of ${OPEN_QUESTIONS.length}</div>
-            <div class="ro2-oq">${OPEN_QUESTIONS.map(([q, s]) => { const v = (S.oq || {})[q] || s; return `<span class="ro2-oqi ${v === 'Answered' ? 'done' : ''}" data-act="cycleOq" data-q="${esc(q)}" title="Click to change"><span>${esc(q)}</span><span class="badge ${v === 'Answered' ? 'st-agreed' : v === 'Partly' ? 'st-challenged' : 'st-notyet'}">${v}</span></span>`; }).join('')}</div>
-            <div class="small muted" style="margin-top:8px">All start open. Click one to mark it Partly or Answered.</div></div></div>
-        <div><div class="ro2-h"><span class="ro2-num" style="background:#C77B00">3</span>Parking Lot<a data-modal="Parking" style="margin-left:auto;font-size:14px;font-weight:600">Open the parking lot</a></div>
-          <div class="card" style="border-left:4px solid #C77B00">
-            ${S.parking.length ? ['Day 2', 'Sprint 5', 'Follow-up', 'Confirm with Legal and Compliance'].filter(at => S.parking.some(p => p.at === at)).map(at => `<div class="small" style="font-weight:700;color:#7A4F00;text-transform:uppercase;letter-spacing:.06em;margin-top:6px">${at === 'Day 2' ? 'Raise at Day 2 leadership' : at === 'Sprint 5' ? 'Raise at Sprint 5' : at}</div>${S.parking.filter(p => p.at === at).map(p => `<div class="ro2-item"><div class="ro2-what" style="font-weight:600">${esc(p.t)}</div><div class="small muted">${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</div></div>`).join('')}`).join('')
-              : '<div class="small muted">Nothing parked. Use the Park it button on any screen to hold a point for later.</div>'}</div></div></div>
+      ${sec('01', 'What We Heard', saved.length ? `<button class="lnk" data-act="openLog">Full answer log</button>` : '')}
+      <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Table</th><th>Position</th></tr></thead>
+        <tbody>${heardRows || empty(3, 'No answers yet. Agreements, edits, overlap answers and saved briefs appear here as tables work.')}</tbody></table>
 
-      <div class="ro2-h"><span class="ro2-num" style="background:#0A63B0">4</span>The RACI</div>
-      <div class="card ro2-raci"><div style="flex:1"><div style="font-size:17px;font-weight:700;color:#fff">${k.agreedAll} agreed by every table · ${k.forum} changed or ruled by the forum · ${k.parked} parked · ${k.notyet} not yet discussed</div>
-          <div class="ro2-bar">${[[k.agreedAll, '#4CC38A'], [k.forum, '#7BD0E2'], [k.parked, '#F2B544'], [Math.max(0, total - k.agreedAll - k.forum - k.parked - k.notyet), '#C9A0E0'], [k.notyet, 'rgba(255,255,255,.18)']].map(([n, c]) => n ? `<span style="flex:${n};background:${c}"></span>` : '').join('')}</div>
-          <div class="row small" style="gap:14px;color:#BFD3EA;margin-top:8px">${[['#4CC38A', 'Agreed'], ['#7BD0E2', 'Forum'], ['#F2B544', 'Parked'], ['#C9A0E0', 'In discussion'], ['rgba(255,255,255,.3)', 'Not yet']].map(([c, l]) => `<span class="row" style="gap:5px"><span style="width:10px;height:10px;border-radius:3px;background:${c}"></span>${l}</span>`).join('')}</div><div class="small" style="color:#BFD3EA;margin-top:6px">${total} rows across both RACI tables. Letters stay proposed until CG validates them.</div></div>
-        <div class="grid" style="gap:8px;width:260px"><button class="btn" style="background:#7BD0E2;color:#061937;border-color:#7BD0E2" data-modal="Raci">View the Full RACI</button><button class="btn ghost" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.45)" data-modal="Versions">Compare Audience Versions</button></div></div>
+      ${sec('02', 'Open Questions', 'Click a status to update it')}
+      <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:16%"><col></colgroup><thead><tr><th>Question</th><th>Status</th><th>Detail</th></tr></thead><tbody>
+        ${ro.lead.map(l => `<tr><td class="rp-item">${esc(l.t)}</td><td><span class="rp-tag warn">${esc(l.st)}</span></td><td>${esc(l.said || '')}<div class="rp-sub">Owner: ${esc(l.owner)} · ${esc(l.when)}</div></td></tr>`).join('')}
+        ${oq.map(([q, v]) => `<tr><td class="rp-item">On-site question ${esc(q)}</td><td><span class="rp-tag ${v === 'Answered' ? 'ok' : v === 'Partly' ? 'part' : ''} clickable" data-act="cycleOq" data-q="${esc(q)}" title="Click to change">${v === 'Not covered' ? 'Open' : v}</span></td><td class="rp-sub">${v === 'Answered' ? 'Answered in the session' : v === 'Partly' ? 'Partly answered, follow up' : 'Not yet covered'}</td></tr>`).join('')}</tbody></table>
 
-      <div class="ro2-foot"><span class="small muted" style="font-weight:600">Take it with you</span>
-        <button class="btn sm ghost" data-act="expWord">${ic('download')} Word</button><button class="btn sm ghost" data-act="expRaci">${ic('download')} RACI (.csv)</button><button class="btn sm ghost" data-act="expMd">${ic('download')} Markdown for agents</button><button class="btn sm ghost" data-act="openLog">Every saved answer</button>
-        <span style="margin-left:auto"><button class="btn sm ghost" data-act="resetBlank">Clear all answers</button></span></div></div>`;
+      ${sec('03', 'Parking Lot', `<a data-modal="Parking">Open the parking lot</a>`)}
+      <table class="rp-tbl"><colgroup><col style="width:44%"><col style="width:16%"><col></colgroup><thead><tr><th>Item</th><th>Raise at</th><th>Raised by</th></tr></thead><tbody>
+        ${S.parking.length ? S.parking.map(p => `<tr><td class="rp-item">${esc(p.t)}</td><td>${esc(p.at === 'Day 2' ? 'Day 2 leadership' : p.at)}</td><td>${esc(AL(p.aud) || p.aud)} · ${esc(p.j)}</td></tr>`).join('') : empty(3, 'Nothing parked.')}</tbody></table>
+
+      ${sec('04', 'RACI Status')}
+      <div class="rp-raci"><div style="flex:1">
+          <div class="rp-bar">${[[k.agreedAll, '#0B2E59'], [k.forum, '#3B6EA8'], [inDisc, '#8FB0D4'], [k.parked, '#C9A35B'], [k.notyet, '#E3E7ED']].map(([n, c]) => n ? `<span style="flex:${n};background:${c}"></span>` : '').join('')}</div>
+          <div class="rp-legend">${[['#0B2E59', 'Agreed by every table', k.agreedAll], ['#3B6EA8', 'Changed or ruled by the forum', k.forum], ['#8FB0D4', 'In discussion', inDisc], ['#C9A35B', 'Parked', k.parked], ['#E3E7ED', 'Not yet discussed', k.notyet]].map(([c, l, n]) => `<span><i style="background:${c}"></i>${l} <b>${n}</b></span>`).join('')}</div>
+          <div class="rp-sub" style="margin-top:8px">${total} rows across both RACI tables. Owners stay proposed until CG validates them.</div></div>
+        <div class="rp-links"><button class="rp-btn primary" data-modal="Raci">View Full RACI</button><button class="rp-btn" data-modal="Versions">Compare Audience Versions</button></div></div>
+
+      <div class="rp-foot"><span>Export</span><button class="rp-link" data-act="expWord">Word document</button><button class="rp-link" data-act="expRaci">RACI (.csv)</button><button class="rp-link" data-act="expMd">Markdown for agents</button>
+        <button class="rp-link danger" style="margin-left:auto" data-act="resetBlank">Clear all answers</button></div>
+    </div></div>`;
   }
 };
 /* What we heard: the latest answer per table, grouped into plain themes. */

@@ -323,3 +323,52 @@ h1.title{font-size:30px;line-height:38px;font-weight:700;color:#0B2E59;margin:6p
 .qwho{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:10px;font-size:12px}
 .qlbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5B6472;margin-right:2px}
 .qfoot{padding:14px 18px 18px;border-top:1px solid #E5E9EF;background:#FBFCFD}
+
+/* What We Decided: professional readout */
+.rp-wrap{padding:32px 40px 56px;background:#EEF1F5}
+.rp-sheet{max-width:1240px;margin:0 auto;background:#fff;border:1px solid #DDE2E9;border-radius:4px;padding:44px 56px 36px;box-shadow:0 1px 2px rgba(11,46,89,.06)}
+.rp-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:2px solid #0B2E59;padding-bottom:18px}
+.rp-kicker{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5B6472}
+.rp-h1{font-size:34px;font-weight:700;color:#0B2E59;margin:8px 0 6px;letter-spacing:-.01em}
+.rp-meta{font-size:13px;color:#5B6472;display:flex;gap:8px;flex-wrap:wrap}
+.rp-actions,.rp-links{display:flex;gap:8px;flex-shrink:0}
+.rp-links{flex-direction:column;width:230px}
+.rp-btn{font:inherit;font-size:13px;font-weight:600;padding:9px 16px;border-radius:3px;border:1px solid #0B2E59;background:#fff;color:#0B2E59;cursor:pointer}
+.rp-btn.primary{background:#0B2E59;color:#fff}
+.rp-btn:hover{filter:brightness(.95)}
+.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #DDE2E9}
+.rp-kpis>div{padding:20px 0 18px 20px;border-left:1px solid #DDE2E9;display:flex;flex-direction:column;gap:4px}
+.rp-kpis>div:first-child{border-left:0;padding-left:0}
+.rp-kpis b{font-size:28px;font-weight:600;color:#0B2E59;line-height:1.1}
+.rp-kpis span{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5B6472}
+.rp-sec{display:flex;align-items:baseline;gap:12px;margin:36px 0 10px;padding-bottom:8px;border-bottom:1px solid #0B2E59}
+.rp-n{font-size:12px;font-weight:700;color:#8A94A3;letter-spacing:.06em}
+.rp-st{font-size:18px;font-weight:700;color:#0B2E59}
+.rp-sr{margin-left:auto;font-size:12px;color:#5B6472}
+.rp-sr a,.rp-sr .lnk{font-size:13px;font-weight:600}
+.rp-tbl{width:100%;border-collapse:collapse;font-size:13px;line-height:19px;color:#1F2937;table-layout:fixed}
+.rp-tbl th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5B6472;padding:8px 12px 8px 0;border-bottom:1px solid #DDE2E9}
+.rp-tbl td{padding:10px 12px 10px 0;border-bottom:1px solid #EEF1F5;vertical-align:top}
+.rp-item{font-weight:600;color:#0B2E59}
+.rp-who{color:#5B6472}
+.rp-grp td{padding-top:16px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0B2E59;border-bottom:1px solid #DDE2E9;background:#FAFBFC}
+.rp-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px;vertical-align:1px}
+.rp-gc{margin-left:8px;color:#8A94A3;font-weight:600}
+.rp-more{font-size:12px}
+.rp-empty{color:#8A94A3;font-style:italic;padding:16px 0!important}
+.rp-sub{font-size:12px;color:#5B6472}
+.rp-tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:3px;border:1px solid #C9D1DC;color:#4B5563;background:#fff}
+.rp-tag.ok{border-color:#9BC4B0;color:#1D6B4F;background:#F2F8F5}
+.rp-tag.part,.rp-tag.warn{border-color:#E1C98F;color:#7A5A12;background:#FBF6EA}
+.rp-tag.clickable{cursor:pointer}
+.rp-raci{display:flex;gap:40px;align-items:center;padding:8px 0 4px}
+.rp-bar{display:flex;height:10px;gap:2px;margin-top:6px}
+.rp-bar span{display:block}
+.rp-legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:12px;font-size:12px;color:#4B5563}
+.rp-legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.06)}
+.rp-legend b{color:#0B2E59;margin-left:2px}
+.rp-foot{display:flex;align-items:center;gap:18px;margin-top:40px;padding-top:14px;border-top:1px solid #DDE2E9;font-size:12px;color:#5B6472}
+.rp-foot>span{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+.rp-link{font:inherit;font-size:13px;font-weight:600;color:#0A63B0;background:none;border:0;padding:0;cursor:pointer}
+.rp-link.danger{color:#8A94A3}
+.rp-link:hover{text-decoration:underline}
