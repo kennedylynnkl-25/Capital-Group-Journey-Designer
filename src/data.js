@@ -569,3 +569,35 @@ const TECH = {
       data:'Days from meeting to next conversation, alerts acted on, and outcomes reported back (Salesforce).'}
   }
 };
+
+/* Where AI assists, per journey and step. Wording follows the simulator's step notes in lib/map/data.ts:
+   AI drafts, compares, flags and summarizes; a person checks and decides. Each row: [what AI does, agent id]. */
+const AI_ASSIST = {
+  u2k: {
+    n1:{does:[['Suggests which outlook topics and paid social audiences to lead with, from past engagement', 'audience1']], person:'Audience team confirms or overrides the suggestion', never:'Does not pick the audience or launch paid media on its own'},
+    n2:{does:[['Matches the new profile to earlier anonymous behavior and explains the match', 'audience2'], ['Flags anyone already in another journey this week', 'audience2']], person:'Audience team verifies the evidence before the person enters', never:'No autonomous classification or send'},
+    n3:{does:[['Drafts the welcome and orientation variants from approved core content and the brief', 'content'], ['Compares drafts with approved claim and disclosure references and explains review flags', 'compliance']], person:'Content edits; Brand checks presentation; Compliance makes the review decision', never:'Does not invent product facts, approve or publish'},
+    n4:{does:[['Drafts the three nurture emails from the approved outlook narrative', 'content'], ['Tags each piece to the shared taxonomy so the next piece can be picked', 'tagging']], person:'Content edits and approves the tags', never:'Missing references are flagged, not filled in'},
+    n7:{does:[['Drafts the audience version from approved core content', 'content']], person:'Content edits; Compliance clears it', never:'Does not publish or approve'},
+    n5:{does:[['Writes the Sales alert: what the person read and why now', 'salessignal']], person:'Sales decides whether and how to follow up', never:'Does not contact the client'},
+    n6:{does:[['Summarizes results against the holdout, delivery notes and Sales feedback', 'signals']], person:'Insights and the Audience team verify the findings and decide on changes', never:'Does not change the journey on its own'}
+  },
+  event: {
+    n1:{does:[['Suggests which registrants fit which follow-up topic, from profile and interaction data', 'audience1']], person:'Audience team confirms or overrides', never:'No autonomous classification'},
+    n2:{does:[['Reads attendance from the event platform and flags people already in another journey', 'audience2']], person:'Audience team verifies before follow-up starts', never:'Does not hold or release anyone on its own'},
+    n3:{does:[['Drafts the thank-you note and session recap from the session material', 'content'], ['Compares the recap with approved claim and disclosure references', 'compliance']], person:'Content edits; Compliance clears the recap', never:'Does not invent what speakers said, approve or publish'},
+    n4:{does:[['Drafts the two topic emails for the sessions attended', 'content'], ['Tags the pieces to the shared taxonomy', 'tagging']], person:'Content edits and approves', never:'Does not publish or approve'},
+    n7:{does:[['Drafts the audience recap from approved content', 'content']], person:'Content edits; Compliance clears it', never:'Does not publish or approve'},
+    n5:{does:[['Writes the relationship manager summary: sessions attended, pieces read', 'salessignal']], person:'Sales decides the next conversation', never:'Does not contact the client'},
+    n6:{does:[['Summarizes attendance to meeting rate and Sales feedback for next year’s invite list', 'signals']], person:'Insights and the Audience team verify and decide', never:'Does not change the invite list on its own'}
+  },
+  sales: {
+    n1:{does:[['Turns the logged meeting notes into a draft follow-up request', 'meeting']], person:'The Sales contact checks the notes and picks the topics', never:'Does not log meetings or pick topics'},
+    n2:{does:[['Suggests the follow-up play from the meeting topics and flags overlap with other journeys', 'audience2']], person:'Audience team verifies; the Sales contact confirms the topics', never:'No autonomous classification or send'},
+    n3:{does:[['Drafts the meeting recap with the content the Sales contact picked', 'content'], ['Compares the recap with approved claim and disclosure references', 'compliance']], person:'The Sales contact reviews; Compliance clears it', never:'Does not send without approval'},
+    n4:{does:[['Drafts the two topic pieces from approved core content', 'content'], ['Tags the pieces to the shared taxonomy', 'tagging']], person:'Content edits and approves', never:'Does not publish or approve'},
+    n7:{does:[['Drafts the audience recap from approved content', 'content']], person:'Content edits; Compliance clears it', never:'Does not publish or approve'},
+    n5:{does:[['Summarizes what the person read and did for Sales, next to won and lost results', 'salessignal']], person:'Sales decides the next step', never:'Does not update the opportunity on its own'},
+    n6:{does:[['Summarizes booked next steps and won and lost results for the next brief', 'signals']], person:'Insights and the Audience team verify and decide', never:'Does not change the journey on its own'}
+  }
+};

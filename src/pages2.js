@@ -11,7 +11,7 @@ PAGES.journey = {
     const st = j.setup; const a = (j.aud || {})[S.aud] || {};
     const counts = {agreed:0, challenged:0, changed:0, notyet:0}; FLOW.nodes.forEach(n => counts[v.nodes[n.id].status]++);
     return `<div class="jc" style="min-height:1720px">${header('journey', {w:1776})}
-      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${esc(tc(j.name))} <span class="alwayson">● Always On</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><span style="font-size:13px;font-weight:600;color:#0A63B0;margin-left:10px;vertical-align:middle">${esc(AL(S.aud))} version</span></div>
+      <div class="abs" style="left:56px;top:80px;font-size:24px;font-weight:700;color:#0B2E59">${esc(tc(j.name))} <span class="alwayson">● Always On</span><button class="techtog ${S.showTech ? 'on' : ''}" data-act="techToggle" title="Show the systems and data behind each step"><span class="sw"><i></i></span>See how technology plays a role</button><button class="techtog ai ${S.showAI ? 'on' : ''}" data-act="aiToggle" title="Show where AI agents help at each step"><span class="sw"><i></i></span>See where AI assists</button><span style="font-size:13px;font-weight:600;color:#0A63B0;margin-left:10px;vertical-align:middle">${esc(AL(S.aud))} version</span></div>
       ${STAGES.map((s, i) => `<div class="abs stagehd" style="left:${36 + i * 216}px;top:128px;width:200px;height:32px;background:${s.color}">${tc(i ? i + ' ' + s.name : s.long)}</div>
         <div class="abs kpi" style="left:${36 + i * 216}px;top:166px;width:200px;height:48px">${esc(j.kpis[i])}</div>`).join('')}
       <div class="abs" style="left:40px;top:232px;width:192px;background:#fff;border:1px solid #D9DEE5;border-radius:10px;padding:14px">
@@ -26,12 +26,12 @@ PAGES.journey = {
       ${FLOW.checks.map(c => `<div class="abs dot g" title="Compliance checks here" style="left:${c.x}px;top:${c.y}px" data-act="selNode" data-n="${c.node}">${ic('shield', 11)}</div>`).join('')}
       ${FLOW.bolts.map(c => `<div class="abs dot r" title="An overlap pops up here" style="left:${c.x}px;top:${c.y}px" data-act="openOverlap" data-ov="${j.overlap}">${ic('bolt', 11)}</div>`).join('')}
       ${j.custom ? '' : FLOW.see.map(c => `<button class="abs seeit" style="left:${c.x}px;top:${c.y}px" data-see="${c.to}">${ic('eye', 11)} See it</button>`).join('')}
-      <div class="abs" style="left:36px;top:892px;width:1260px;background:#EEF9F5;border:1px solid #BDE5D6;border-radius:10px;padding:8px 16px 14px">
+      ${S.showAI ? `<div class="abs" style="left:36px;top:892px;width:1260px;background:#EEF9F5;border:1px solid #BDE5D6;border-radius:10px;padding:8px 16px 14px">
         <div class="row" style="gap:10px;font-size:12px"><b style="letter-spacing:.06em;color:#0F4A43">AI AGENTS · GOVERNED · ILLUSTRATIVE</b><span class="muted">Each has a named owner and a set level. A person approves anything client-facing.</span>
           <span style="margin-left:auto" class="row">${LEVELS.map((l, i) => `<span class="agent l${i}" style="cursor:default">${l}</span>`).join('')}<a href="#/ai" style="font-weight:600;margin-left:6px">See all agents</a></span></div>
         <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:10px">${STAGES.map(s => `<div><div class="row" style="gap:6px;flex-wrap:wrap">${AGENTS.filter(g => g.stage === s.n).map(g => `<span class="agent l${agentLevel(g)}" data-go="ai">${esc(g.name)}</span>`).join('')}</div>
-          ${s.n ? `<div class="small muted" style="margin-top:6px">${AGENTS.filter(g => g.stage === s.n).map(g => esc(g.does) + '.').join(' ')}</div>` : ''}</div>`).join('')}</div></div>
-      <div class="abs" style="left:56px;top:1048px;width:1240px">${region('legend', () => `<div class="row" style="gap:10px;flex-wrap:wrap;font-size:12px;color:#5B6472">${badge('agreed')} ${counts.agreed} <span>·</span> ${badge('challenged')} ${counts.challenged} <span>·</span> ${badge('changed')} ${counts.changed} <span>·</span> ${counts.notyet} not discussed yet
+          ${s.n ? `<div class="small muted" style="margin-top:6px">${AGENTS.filter(g => g.stage === s.n).map(g => esc(g.does) + '.').join(' ')}</div>` : ''}</div>`).join('')}</div></div>` : ''}
+      <div class="abs" style="left:56px;top:${S.showAI ? 1048 : 892}px;width:1240px">${region('legend', () => `<div class="row" style="gap:10px;flex-wrap:wrap;font-size:12px;color:#5B6472">${badge('agreed')} ${counts.agreed} <span>·</span> ${badge('challenged')} ${counts.challenged} <span>·</span> ${badge('changed')} ${counts.changed} <span>·</span> ${counts.notyet} not discussed yet
         <span style="flex-basis:100%;line-height:18px">Status as this table left it. Proposed owners from the SteerCo 2 RACI with the Dec 8 updates, a draft to challenge. Shield: Compliance checks here. Bolt: an overlap pops up here. See it: an example screen. Dashed: enters another journey. Green: added for this audience. Click any step to agree or challenge who decides.</span></div>`)}</div>
       <div class="abs" style="left:1328px;top:80px;width:400px">${region('jpanel', () => nodePanel(j, v))}
         <button class="btn lg block" style="margin-top:16px" data-act="saveVersion">Save</button></div>
@@ -54,7 +54,7 @@ function flowNode(j, v, n){
   const nt = nodeText(j.id, n.id); const st = v.nodes[n.id].status; const m = NODE_META[n.id]; const w = who(m.raci);
   const on = v.selNode === n.id;
   return `<div class="abs node ${n.added ? 'added' : ''} ${on ? 'on' : ''}" data-act="selNode" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
-    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}${ovChip(j.id, n.id)}</div><b>${esc(nt.t)}</b>${S.showTech && techFor(j.id, n.id) ? `<span class="nsys">${[...new Set(techFor(j.id, n.id).sys.map(x => x[3]))].map(x => `<i style="background:${(SYS[x] || {}).c || '#5B6472'}">${esc(x)}</i>`).join('')}</span>` : 'Decides: ' + esc(w.decides)}</div>`;
+    <div class="bd"><span class="tag ${nt.tag}">${nt.tag}</span>${st === 'notyet' ? '' : badge(st)}${chIcons(j.id, n.id)}${ovChip(j.id, n.id)}</div><b>${esc(nt.t)}</b>${S.showTech && techFor(j.id, n.id) ? `<span class="nsys">${[...new Set(techFor(j.id, n.id).sys.map(x => x[3]))].map(x => `<i style="background:${(SYS[x] || {}).c || '#5B6472'}">${esc(x)}</i>`).join('')}</span>` : (S.showAI ? '' : 'Decides: ' + esc(w.decides))}${S.showAI && aiFor(j.id, n.id) ? `<span class="nai">${[...new Set(aiFor(j.id, n.id).does.map(x => x[1]))].map(id => esc(agentById(id).name)).join(' · ').replace(/^/, '<i>✦ ') + '</i>'}</span>` : ''}</div>`;
 }
 function popover(j, v, a){
   const o = (S.ov[S.aud] || {})[j.overlap]; const done = o && o.status;
@@ -77,18 +77,15 @@ function nodePanel(j, v){
     <div class="small muted" style="margin-top:6px">At the line: <b style="color:#0B2E59">${esc(m.line)}</b></div>
     ${ovStepNote(j.id, id)}
     ${S.showTech ? techPanel(j, id) : ''}
+    ${S.showAI ? aiPanel(j, id) : ''}
     ${chPanel(j, v, id)}
     <div class="hr"></div>
-    <div class="lbl">Who · proposed in the SteerCo RACI</div>
-    <div class="small muted" style="margin:4px 0 12px">${rowLabel(m.raci)} · ${esc(rowDef(m.raci).t)}${e && e.state === 'challenged' ? ` · <b style="color:#7A4F00">your table: ${esc(e.decides)}</b>` : ''}</div>
+    <div class="lbl" style="margin-bottom:12px">Roles &amp; Responsibilities${e && e.state === 'challenged' ? ` · <b style="color:#7A4F00;text-transform:none;letter-spacing:0">your table: ${esc(e.decides)}</b>` : ''}</div>
     ${whoHTML(w, {inf:true})}
     <div class="row" style="gap:10px;margin-top:16px"><button class="btn lg agree ${e && e.state === 'agreed' ? 'on' : ''}" style="flex:1;${e && e.state === 'agreed' ? '' : 'background:#0B2E59;color:#fff;border-color:#0B2E59'}" data-act="nodeAgree">${e && e.state === 'agreed' ? '✓ Agreed and saved' : 'Agree and save'}</button><button class="btn lg ghost" style="flex:1" data-act="nodeChal">Challenge</button></div>
     <div class="small" style="margin-top:8px;color:#1D6B4F;font-weight:600;min-height:18px">${e ? (e.state === 'agreed' ? 'Saved to What we decided' : 'Challenge saved · ' + esc(e.reason || 'no reason given')) : ''}</div>
     <div class="note" style="margin-top:10px">Also runs on <b>${rowLabel(m.also)}</b>, ${esc(rowDef(m.also).t.toLowerCase())}. Proposed: <b>${esc(w2.decides)}</b> decides${w2.does.length ? ', ' + esc(w2.does.slice(0, 2).join(' and ')) + ' do it' : ''}.
       ${e2 ? `<b style="color:${e2.state === 'agreed' ? '#1D6B4F' : '#7A4F00'}">${e2.state === 'agreed' ? '✓ Agreed' : 'Challenged → ' + esc(e2.decides)}</b>` : `<a data-act="alsoAgree">Agree</a> · <a data-act="alsoChal">Challenge</a>`}</div>
-    <div class="ainote" style="margin-top:14px"><div class="lbl" style="color:#0F4A43">✦ AI agent at this step</div>
-      <div style="margin-top:6px;font-size:14px;line-height:21px"><b>${esc(ag.name)} agent</b> · ${LEVELS[agentLevel(ag)].toLowerCase()} · answers to ${esc(ag.owner.toLowerCase())}. ${esc(ag.does)}. A person approves anything client-facing.</div>
-      <div style="background:#fff;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:13px;line-height:19px">Illustrative and governed: registered before use, an owning team, every action logged. <a href="#/ai" style="font-weight:600">How agents are governed</a></div></div>
     <div class="row between" style="margin-top:auto;padding-top:20px"><button class="lnk" data-act="stepNode" data-d="-1" ${idx > 0 ? '' : 'disabled style="opacity:.4"'}>Previous step</button><span class="small muted">${idx + 1} of ${FLOW.order.length}</span><button class="lnk" data-act="stepNode" data-d="1" ${idx < FLOW.order.length - 1 ? '' : 'disabled style="opacity:.4"'}>Next step</button></div></div>`;
 }
 const jRefresh = () => { rerender(); };
@@ -351,3 +348,17 @@ function techPanel(j, nid){
     <div class="techkey">${used.map(x => `<span><i style="background:${(SYS[x] || {}).c || '#5B6472'}"></i><b>${esc(x)}</b> ${esc((SYS[x] || {}).d || '')}</span>`).join('')}</div></div>`;
 }
 ACT.techToggle = () => { S.showTech = !S.showTech; save(); rerender(); toast(S.showTech ? 'Showing technology and data on each step' : 'Technology and data hidden'); };
+
+/* ---------- Where AI assists, toggled on the journey page ---------- */
+function aiFor(jid, nid){ const j = J(jid) || {}; return ((AI_ASSIST[j.from || jid] || AI_ASSIST[jid] || {})[nid]) || null; }
+function agentById(id){ return AGENTS.find(g => g.id === id) || {name:'AI', owner:'', level:0, does:''}; }
+function aiPanel(j, nid){
+  const t = aiFor(j.id, nid);
+  if (!t) return `<div class="aibox"><div class="lbl" style="color:#0F4A43">✦ Where AI assists</div><div class="small muted" style="margin-top:6px">No AI assist mapped for this step yet.</div></div>`;
+  return `<div class="aibox"><div class="row between"><div class="lbl" style="color:#0F4A43">✦ Where AI assists at this step</div><span class="badge st-notyet">Illustrative</span></div>
+    <div class="airows">${t.does.map(([task, id]) => { const g = agentById(id); return `<div class="airow"><span class="agent l${agentLevel(g)}" style="cursor:default">${esc(g.name)}</span><div><div style="font-size:13px;color:#1F2937;line-height:18px">${esc(task)}</div><div class="small muted">${esc(LEVELS[agentLevel(g)])} · answers to ${esc(g.owner.toLowerCase())}</div></div></div>`; }).join('')}</div>
+    <div class="aiperson"><b>A person decides:</b> ${esc(t.person)}.</div>
+    <div class="ainever"><b>Limit:</b> ${esc(t.never)}.</div>
+    <div class="small muted" style="margin-top:8px">Governed: registered before use, an owning team, every action logged. <a href="#/ai" style="font-weight:600">How agents are governed</a></div></div>`;
+}
+ACT.aiToggle = () => { S.showAI = !S.showAI; save(); rerender(); toast(S.showAI ? 'Showing where AI assists on each step' : 'AI assists hidden'); };
