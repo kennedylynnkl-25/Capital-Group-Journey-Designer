@@ -86,13 +86,13 @@ function stepper(j, v){
   const ag = SETUP_STEPS.filter(s => v.steps[s.n].status === 'agreed').length;
   const ch = SETUP_STEPS.filter(s => v.steps[s.n].status === 'challenged').length;
   const cg = SETUP_STEPS.filter(s => v.steps[s.n].status === 'changed').length;
-  return `<div class="row between" style="margin-bottom:10px"><span></span>
-    <div class="row" style="gap:12px;align-items:center"><span class="lbl">Ready to go live</span><b style="font-size:18px;color:#0B2E59">${ag} of 6</b>
-      <div class="progress" style="width:140px"><i style="width:${ag / 6 * 100}%"></i></div><span class="small muted">${ch} challenged · ${cg} changed for us</span></div></div>
-    <div class="steptabs" role="tablist">${SETUP_STEPS.map(s => { const st = v.steps[s.n].status; const on = v.selStep === s.n;
-      return `<button class="steptab ${on ? 'on' : ''}" role="tab" aria-selected="${on}" data-act="selStep" data-n="${s.n}">
-        <span class="stepdot" style="background:${on ? '#fff' : STEP_COLORS[st]};color:${on ? '#0B2E59' : '#fff'}">${st === 'agreed' ? '✓' : s.n}</span>
-        <span class="st-txt"><span class="st-k">STEP ${s.n}</span><span class="st-t">${s.t}</span><span class="st-s">${st === 'notyet' ? '&nbsp;' : STEP_LABEL[st]}</span></span></button>`; }).join('')}</div>`;
+  const doneN = SETUP_STEPS.filter(s => v.steps[s.n].status !== 'notyet').length;
+  const last = Math.max(0, ...SETUP_STEPS.filter(s => v.steps[s.n].status !== 'notyet').map(s => s.n));
+  return `<div class="sx-sum"><span>${ag} of 6 agreed</span>${cg ? `<span>${cg} changed for your table</span>` : ''}${ch ? `<span>${ch} challenged</span>` : ''}</div>
+    <div class="sx" role="tablist"><div class="sx-line">${[1, 2, 3, 4, 5].map(n => `<i class="${v.steps[n].status !== 'notyet' && v.steps[n + 1].status !== 'notyet' ? 'on' : ''}"></i>`).join('')}</div>
+    ${SETUP_STEPS.map(s => { const st = v.steps[s.n].status; const on = v.selStep === s.n; const done = st !== 'notyet';
+      return `<button class="sx-step ${on ? 'on' : ''} ${done ? 'done ' + st : ''}" role="tab" aria-selected="${on}" data-act="selStep" data-n="${s.n}">
+        <span class="sx-dot">${st === 'agreed' ? '✓' : s.n}</span><span class="sx-t">${s.t}</span><span class="sx-d">${esc(s.d || '')}</span>${done ? `<span class="sx-st">${STEP_LABEL[st]}</span>` : ''}</button>`; }).join('')}</div>`;
 }
 function stepBody(j, v){
   const s = SETUP_STEPS.find(x => x.n === v.selStep);
@@ -103,7 +103,7 @@ function stepNav(v){
   const s = SETUP_STEPS.find(x => x.n === v.selStep); if (!s) return '';
   const prev = SETUP_STEPS.find(x => x.n === s.n - 1), next = SETUP_STEPS.find(x => x.n === s.n + 1);
   return `<div class="row between" style="margin-top:14px">
-      ${prev ? `<button class="btn ghost" data-act="selStep" data-n="${prev.n}">← Step ${prev.n}: ${prev.t}</button>` : '<span></span>'}
+      ${prev ? `<button class="btn ghost" data-act="selStep" data-n="${prev.n}">← ${prev.t}</button>` : '<span></span>'}
       ${next ? `<button class="btn" data-act="selStep" data-n="${next.n}">Next: ${next.t} →</button>` : `<button class="btn" data-act="saveSetup">Save and go to the journey →</button>`}</div>`;
 }
 function gauge(n){ const p = Math.min(n, 3) / 3; const a = Math.PI * (1 - p); const x = 40 + 30 * Math.cos(a), y = 40 - 30 * Math.sin(a);
@@ -114,34 +114,20 @@ function stepPanel(j, v){
   const s = SETUP_STEPS.find(x => x.n === v.selStep);
   if (!s) return `<div class="card empty" style="padding:40px">Pick a step to see what you complete, who decides, and to agree or challenge it.</div>`;
   if (s.n > 1) return qPanel(j, v, s);
-  const st = v.steps[s.n]; const b = brief(j.id); const tier = TIERS.find(t => t.id === b.tier);
-  const head = `<div style="background:#0B2E59;color:#fff;padding:16px 18px;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;gap:12px">
-    <div style="flex:1"><div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#7BD0E2">STEP ${s.n} · ${s.n === 1 ? `JOINT BRIEF · TIER ${tier.id} ${tier.name.toUpperCase()}` : s.t.toUpperCase()} · ${esc(AL(S.aud).toUpperCase())}</div>
-    <div style="font-size:18px;font-weight:700;margin-top:4px">${s.n === 1 ? esc(j.briefTitle || j.name) : esc(s.t)}</div></div>
-    ${s.n === 1 ? `<span style="font-size:12px;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:3px 8px;white-space:nowrap">Workfront · draft v${b.draft}</span>` : stepBadge(st.status)}
-    <button class="lnk" style="color:#fff;font-size:18px" data-act="selStep" data-n="0" aria-label="Close">×</button></div>`;
-  let body = '';
-  if (s.n === 1) {
-    body = `<div style="background:#E3F4EE;color:#0F4A43;padding:10px 18px;font-size:13px;line-height:19px">✦ <b>Briefing agent</b> drafted the sections marked AI draft from the kickoff notes the meeting assistant passed on. A person edits and the audience team approves.</div>
-    <div style="padding:4px 18px">${BRIEF_SECTIONS.map(sec => { const n = tier.need[sec.k]; const ss = b.sec[sec.k]; let txt = sec.k === 'creative' ? b.creative.map(c => c[0]).join(' · ') : sec.k === 'milestones' ? (b.launch ? 'Launch ' + b.launch + '. ' : 'DL sets milestones for each deliverable. ') + 'Reviewers: ' + b.reviewers + '.' : ss.text;
-      const stl = n[0] === 'none' ? '<span class="small muted">Not required</span>' : n[0] === 'inherit' ? '<span class="small muted">From the parent</span>' : ss.status === 'ai' ? '<span class="small" style="color:#1D6B4F;font-weight:600">✦ AI draft</span>' : ss.status === 'done' ? '<span class="small" style="color:#1D6B4F;font-weight:600">Filled</span>' : '<span class="small" style="color:#C77B00;font-weight:600">Open</span>';
-      return `<div style="display:grid;grid-template-columns:150px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid #EEF1F5"><div><div style="font-size:13px;font-weight:600;color:#0B2E59">${sec.t}</div><div class="row" style="gap:6px;margin-top:2px">${sec.o ? `<span class="owner" style="font-size:9px">${sec.o}</span>` : ''}${stl}</div></div>
-        <div style="font-size:13px;line-height:19px;color:#1F2937;${n[0] === 'none' ? 'opacity:.5' : ''}">${esc(txt) || '<span class="muted">Not written yet</span>'}</div></div>`; }).join('')}</div>`;
-  } else body = `<div style="padding:16px 18px">${stepEditor(j, v, s)}</div>`;
-  const todo = `<div style="padding:12px 18px;background:#F4F6F9;border-bottom:1px solid #E5E9EF;display:flex;align-items:center;gap:18px;flex-wrap:wrap"><span class="lbl">You complete</span>${s.complete.map((c, i) => `<label class="check ${st.checks[i] ? 'done' : ''}" style="margin:0"><input type="checkbox" ${st.checks[i] ? 'checked' : ''} data-act-change="stepCheck" data-n="${s.n}" data-i="${i}"><span>${esc(c)}</span></label>`).join('')}</div>`;
-  const rows = `<div style="padding:4px 18px 8px"><div class="lbl" style="margin:10px 0 8px">Who decides each part · ${esc(AL(S.aud))}</div>
-    ${s.rows.map(r => { const e = (S.raci[S.aud] || {})[r]; const w = who(r); const rs = rowStatus(r);
-      return `<div style="border:1px solid #E5E9EF;border-radius:10px;padding:10px 12px;margin-bottom:8px"><div class="row between" style="align-items:flex-start"><div style="font-size:13px;font-weight:600;color:#0B2E59">${esc(rowDef(r).t)}</div>${rs.c === 'st-notyet' ? '' : `<span class="badge ${rs.c}">${rs.t}</span>`}</div>
-        <div class="row between" style="margin-top:6px"><div style="font-size:12px"><span class="wp dec">${esc(w.decides)}</span>${w.does.slice(0, 2).map(d => `<span class="wp does">${esc(d)}</span>`).join('')}</div>
-        <div class="row" style="gap:6px">${e ? `<span class="small" style="font-weight:600;color:${e.state === 'agreed' ? '#1D6B4F' : '#7A4F00'}">${e.state === 'agreed' ? '✓ Agreed' : 'Challenged → ' + esc(e.decides)}</span>` : ''}
-          <button class="btn sm agree ${e && e.state === 'agreed' ? 'on' : ''}" data-act="rowAgree" data-row="${r}" data-step="${s.n}">Agree</button><button class="btn sm chal" data-act="rowChal" data-row="${r}" data-step="${s.n}">Challenge</button></div></div></div>`; }).join('')}</div>`;
-  const w = who(s.primary);
-  const foot = `<div style="padding:12px 18px 18px;border-top:1px solid #E5E9EF"><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px"><span class="lbl" style="margin-right:4px">Who</span>
-      <span class="wp dec"><i>Decides</i> ${esc(w.decides)}</span>${w.does.slice(0, 2).map(d => `<span class="wp does"><i>Does</i> ${esc(d)}</span>`).join('')}<span class="agent l${agentLevel(AGENTS.find(a => a.id === s.agent))}" data-go="ai">${esc(AGENTS.find(a => a.id === s.agent).name)} agent</span>${w.say.slice(0, 2).map(d => `<span class="wp say"><i>Has a say</i> ${esc(d)}</span>`).join('')}</div>
-    <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn agree ${st.status === 'agreed' ? 'on' : ''}" data-act="stepAgree" data-n="${s.n}">${st.status === 'agreed' ? '✓ Agreed' : 'Agree'}</button><button class="btn chal" data-act="rowChal" data-row="${s.primary}" data-step="${s.n}">Challenge</button>
-      ${s.n === 1 ? `<button class="btn ghost" data-go="brief/${j.id}">Edit the brief</button><span style="margin-left:auto" class="row"><a class="lnk green" data-see="SeeBrief">See the three brief weights</a><a class="lnk green" data-go="brief/${j.id}">Full brief</a></span>`
-      : `<button class="btn ghost" data-go="journey/${j.id}">Open the journey</button>${s.see ? `<a class="lnk green" style="margin-left:auto" data-see="${s.see}">See an example</a>` : ''}`}</div></div>`;
-  return `<div class="card" style="padding:0;overflow:hidden;box-shadow:0 8px 30px rgba(11,46,89,.12)">${head}${todo}${body}${s.n === 1 ? '' : rows}${foot}</div>`;
+  const st = v.steps[s.n]; const b = brief(j.id); const tier = TIERS.find(t => t.id === b.tier); const w = who(s.primary);
+  const head = spHead(s, esc(j.briefTitle || j.name), `Joint brief · Tier ${tier.id} ${esc(tier.name)} · Workfront draft v${b.draft}`,
+    `${st.status === 'notyet' ? '<span class="sp-st">Proposed</span>' : `<span class="sp-st ${st.status === 'agreed' ? 'ok' : 'ed'}">${STEP_LABEL[st.status]}</span>`}
+     <button class="btn sm ${st.status === 'agreed' ? 'agree on' : ''}" data-act="stepAgree" data-n="${s.n}">${st.status === 'agreed' ? '✓ Agreed' : 'Agree the brief'}</button><button class="btn sm ghost" data-act="rowChal" data-row="${s.primary}" data-step="${s.n}">Challenge</button>`);
+  const todo = `<div class="sp-todo"><span class="sp-ol">You complete</span>${s.complete.map((c, i) => `<label class="check ${st.checks[i] ? 'done' : ''}" style="margin:0"><input type="checkbox" ${st.checks[i] ? 'checked' : ''} data-act-change="stepCheck" data-n="${s.n}" data-i="${i}"><span>${esc(c)}</span></label>`).join('')}</div>`;
+  const secs = BRIEF_SECTIONS.map(sec => { const n = tier.need[sec.k]; const ss = b.sec[sec.k];
+    const txt = sec.k === 'creative' ? b.creative.map(c => c[0]).join(' · ') : sec.k === 'milestones' ? (b.launch ? 'Launch ' + b.launch + '. ' : 'DL sets milestones for each deliverable. ') + 'Reviewers: ' + b.reviewers + '.' : ss.text;
+    const stl = n[0] === 'none' ? '<span class="sp-st">Not required</span>' : n[0] === 'inherit' ? '<span class="sp-st">From the parent</span>' : ss.status === 'ai' ? '<span class="sp-st ai">✦ AI draft</span>' : ss.status === 'done' ? '<span class="sp-st ok">Filled</span>' : '<span class="sp-st op">Open</span>';
+    return `<div class="sp-bs ${n[0] === 'none' ? 'off' : ''}"><div><div class="sp-bt">${sec.t}</div>${sec.o ? `<div class="sp-bo">${sec.o}</div>` : ''}</div><div class="sp-a" style="margin:0">${esc(txt) || '<span class="muted">Not written yet</span>'}</div><div style="text-align:right">${stl}</div></div>`; }).join('');
+  const ag = AGENTS.find(a => a.id === s.agent);
+  const foot = `<div class="sp-ft"><div class="sp-ai"><b>✦ ${esc(ag.name)} agent</b> drafted the sections marked AI draft from the kickoff notes. A person edits and the audience team approves.</div>
+    <div class="sp-who"><span><i>Decides</i>${esc(w.decides)}</span>${w.does.length ? `<span><i>Does the work</i>${esc(w.does.slice(0, 2).join(', '))}</span>` : ''}${w.say.length ? `<span><i>Consulted</i>${esc(w.say.slice(0, 3).join(', '))}</span>` : ''}</div>
+    <div class="sp-meta"><button class="btn sm ghost" data-go="brief/${j.id}">Edit the brief</button><a class="lnk" style="margin-left:auto" data-see="SeeBrief">See the three brief weights</a><a class="lnk" data-go="brief/${j.id}">Full brief</a></div></div>`;
+  return `<div class="sp">${head}${todo}<div class="sp-cols b"><span>Brief section</span><span>Content</span><span style="text-align:right">Status</span></div>${secs}${foot}</div>`;
 }
 function stepEditor(j, v, s){
   const bind = (p, val, ph) => `<input class="in" data-bind="jv|${j.id}|${p}" data-live="cards" value="${esc(val)}" placeholder="${esc(ph || '')}">`;
@@ -298,33 +284,34 @@ function qStatus(j, v, n){
   st.checks = qs.map(x => x.st === 'agreed' || x.edited);
   return qs;
 }
+function spHead(s, title, intro, right){
+  return `<div class="sp-hd"><div><div class="sp-k">Step ${s.n} of 6 · ${esc(AL(S.aud))} table</div><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ''}</div><div class="sp-hr">${right}</div></div>`;
+}
 function qPanel(j, v, s){
   const meta = STEP_Q_META[s.n]; const qs = qStatus(j, v, s.n); const done = qs.filter(x => x.st === 'agreed').length;
-  const head = `<div style="background:#0B2E59;color:#fff;padding:16px 18px;border-radius:14px 14px 0 0;display:flex;align-items:center;gap:12px">
-    <div style="flex:1"><div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#7BD0E2">STEP ${s.n} · ${esc(AL(S.aud).toUpperCase())} TABLE</div>
-      <div style="font-size:20px;font-weight:700;margin-top:4px">${esc(s.t)}</div><div style="font-size:14px;color:#DCE6F2;margin-top:2px">${esc(meta.intro)}</div></div>
-    <div style="text-align:right"><div style="font-size:22px;font-weight:700">${done} of ${qs.length}</div><div style="font-size:12px;color:#BFD3EA">agreed</div></div>
-    <button class="lnk" style="color:#fff;font-size:18px;margin-left:8px" data-act="selStep" data-n="0" aria-label="Close">×</button></div>
-    <div class="qhint">Each answer is our proposal. Agree it, or edit the answer and who decides.</div>`;
-  const cards = qs.map((x, i) => {
+  const head = spHead(s, esc(s.t), esc(meta.intro), `<div class="sp-prog"><b>${done}</b> of ${qs.length} agreed<span><i style="width:${qs.length ? done / qs.length * 100 : 0}%"></i></span></div>
+    <button class="btn sm ${done === qs.length ? 'ghost' : ''}" data-act="qaAgreeAll" data-n="${s.n}">${done === qs.length ? '✓ All agreed' : 'Agree all ' + qs.length}</button>`);
+  const rows = qs.map((x, i) => {
     const id = s.n + '.' + i;
-    const who = `<div class="qwho"><span class="qlbl">Decides</span><span class="wp dec">${esc(x.dec)}</span><span class="qlbl" style="margin-left:10px">Informs</span>${x.inf.split(/,\s*/).filter(Boolean).map(t => `<span class="wp say">${esc(t)}</span>`).join('')}</div>`;
-    const body = x.editing
-      ? `<div class="field" style="margin-top:10px"><label>Our answer</label><textarea class="ta" style="min-height:84px" data-act-change="qaSet" data-id="${id}" data-f="a">${esc(x.a)}</textarea></div>
-         <div style="display:grid;grid-template-columns:240px 1fr;gap:12px;margin-top:10px"><div class="field"><label>Who decides</label><select class="sel" data-act-change="qaSet" data-id="${id}" data-f="dec">${[...new Set([x.dec, ...DECIDERS])].map(d => `<option ${d === x.dec ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
-         <div class="field"><label>Who informs · separate with commas</label><input class="in" data-act-change="qaSet" data-id="${id}" data-f="inf" value="${esc(x.inf)}"></div></div>
-         <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm" data-act="qaDone" data-id="${id}">Save</button>${x.edited ? `<button class="lnk" data-act="qaReset" data-id="${id}">Back to our proposal</button>` : ''}</div>`
-      : `<div class="qans">${qMark(x.a)}</div>${x.open ? `<div class="qopen"><b>Open:</b> ${qMark(x.open)}</div>` : ''}${who}
-         <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm agree ${x.st === 'agreed' ? 'on' : ''}" data-act="qaAgree" data-id="${id}">${x.st === 'agreed' ? '✓ Agreed' : 'Agree'}</button><button class="btn sm ghost" data-act="qaEdit" data-id="${id}">${ic('edit', 12)} Edit</button></div>`;
-    return `<div class="qcard ${x.st === 'agreed' ? 'ok' : x.edited ? 'ed' : ''}"><div class="row" style="gap:10px;align-items:flex-start"><span class="qnum">${i + 1}</span><div style="flex:1">
-      <div class="row between" style="gap:10px"><div class="qq">${esc(x.q)}</div>${x.edited ? '<span class="badge st-changed">Edited by your table</span>' : x.st === 'agreed' ? '<span class="badge st-agreed">Agreed</span>' : '<span class="badge st-notyet">Our proposal</span>'}</div>
-      ${body}</div></div></div>`;
+    const stt = x.edited ? '<span class="sp-st ed">Edited by your table</span>' : x.st === 'agreed' ? '' : '<span class="sp-st">Proposed</span>';
+    const main = x.editing
+      ? `<textarea class="ta" style="min-height:84px;margin-top:8px" data-act-change="qaSet" data-id="${id}" data-f="a">${esc(x.a)}</textarea>`
+      : `<div class="sp-a">${qMark(x.a)}</div>${x.open ? `<div class="sp-open"><b>Open question:</b> ${qMark(x.open)}</div>` : ''}`;
+    const owner = x.editing
+      ? `<label class="sp-ol">Decides</label><select class="sel" data-act-change="qaSet" data-id="${id}" data-f="dec">${[...new Set([x.dec, ...DECIDERS])].map(d => `<option ${d === x.dec ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
+         <label class="sp-ol" style="margin-top:8px">Informed · separate with commas</label><input class="in" data-act-change="qaSet" data-id="${id}" data-f="inf" value="${esc(x.inf)}">`
+      : `<div class="sp-ol">Decides</div><div class="sp-ov">${esc(x.dec)}</div><div class="sp-ol" style="margin-top:8px">Informed</div><div class="sp-ov light">${esc(x.inf.split(/,\s*/).filter(Boolean).join(', ') || '—')}</div>`;
+    const acts = x.editing
+      ? `<button class="btn sm" data-act="qaDone" data-id="${id}">Save</button>${x.edited ? `<button class="lnk" data-act="qaReset" data-id="${id}">Back to proposal</button>` : ''}`
+      : `<button class="btn sm ${x.st === 'agreed' ? 'agree on' : ''}" data-act="qaAgree" data-id="${id}">${x.st === 'agreed' ? '✓ Agreed' : 'Agree'}</button><button class="btn sm ghost" data-act="qaEdit" data-id="${id}">Edit</button>`;
+    return `<div class="sp-row ${x.st === 'agreed' ? 'ok' : x.edited ? 'ed' : ''}"><div class="sp-n">${String(i + 1).padStart(2, '0')}</div>
+      <div><div class="sp-q">${esc(x.q)}</div>${main}</div>
+      <div class="sp-own">${owner}</div>
+      <div class="sp-act">${stt}<div class="sp-btns">${acts}</div></div></div>`;
   }).join('');
-  const ag = AGENTS.find(a => a.id === s.agent);
-  const foot = `<div class="qfoot"><div class="ainote small" style="margin:0"><b>✦ ${esc(meta.ai[0])}.</b> ${esc(meta.ai[1])}</div>
-    <div class="row small muted" style="gap:16px;margin-top:10px;flex-wrap:wrap"><span>${ic('shield', 12)} ${esc(meta.comp)}</span><span>Proposed owners from ${esc(meta.src)}.</span></div>
-    <div class="row" style="gap:10px;margin-top:14px"><button class="btn agree" data-act="qaAgreeAll" data-n="${s.n}">${done === qs.length ? '✓ All agreed' : 'Agree all ' + qs.length}</button><button class="btn ghost" data-go="journey/${j.id}">Open the journey</button>${s.see ? `<a class="lnk green" style="margin-left:auto" data-see="${s.see}">See an example</a>` : ''}</div></div>`;
-  return `<div class="card" style="padding:0;overflow:hidden;box-shadow:0 8px 30px rgba(11,46,89,.12)">${head}<div style="padding:8px 18px 4px">${cards}</div>${foot}</div>`;
+  const foot = `<div class="sp-ft"><div class="sp-ai"><b>✦ ${esc(meta.ai[0])}</b> ${esc(meta.ai[1])}</div>
+    <div class="sp-meta"><span>${ic('shield', 12)} ${esc(meta.comp)}</span><span>Proposed owners from ${esc(meta.src)}.</span>${s.see ? `<a class="lnk" style="margin-left:auto" data-see="${s.see}">See an example</a>` : ''}</div></div>`;
+  return `<div class="sp">${head}<div class="sp-cols"><span></span><span>Question and our proposed answer</span><span>Owner</span><span></span></div>${rows}${foot}</div>`;
 }
 const qObj = id => { const v = curV(); v.qa = v.qa || {}; return v.qa[id] = v.qa[id] || {}; };
 const qRefresh = () => { save(); refresh('panel', 'cards', 'stepper'); };

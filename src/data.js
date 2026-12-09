@@ -90,12 +90,12 @@ const TIERS = [
 
 /* Set-up steps (same six for every journey) */
 const SETUP_STEPS = [
-  {n:1, t:'Define the Brief', complete:['Goal and KPI','Big idea and key messages','Channels and assets'], rows:['r1-1','r1-3','r1-4'], primary:'r1-1', agent:'briefing', label:'RACI 1 rows 1.1–1.4'},
-  {n:2, t:'Define the Audience', complete:['Who we target','Who is kept out or routed elsewhere','Entry and exit'], rows:['r1-2','r1-8'], primary:'r1-2', agent:'audience1', label:'Rows 1.2, 1.8'},
-  {n:3, t:'Set the Rules', complete:['Priority against other journeys','Contact cap per channel','Suppressions'], rows:['r1-6','r1-7'], primary:'r1-7', agent:'audience2', label:'Rows 1.6–1.7'},
-  {n:4, t:'Content and Approvals', complete:['Assets to write or reuse','Approved modules to use','Disclosures and review'], rows:['r1-9','r1-10','r1-11'], primary:'r1-9', agent:'compliance', check:'Compliance check', label:'Rows 1.9–1.11'},
-  {n:5, t:'Data, Build and Test', complete:['Consent and data needed','Build in AEP and AJO','Test plan and sign-off'], rows:['r1-5','r1-12','r1-13','r1-14'], primary:'r1-13', agent:'check', check:'Consent check', see:'SeeBuild', label:'Rows 1.5, 1.12–1.14'},
-  {n:6, t:'Measures, Sales and Go-Live', complete:['KPIs and targets','Sales alert threshold','Go-live check'], rows:['r1-15','r1-16','r1-17','r1-18'], primary:'r1-16', agent:'signals', see:'SeeScorecard', label:'Rows 1.15–1.18'}
+  {n:1, d:'Goal, big idea and the joint brief', t:'Define the Brief', complete:['Goal and KPI','Big idea and key messages','Channels and assets'], rows:['r1-1','r1-3','r1-4'], primary:'r1-1', agent:'briefing', label:'RACI 1 rows 1.1–1.4'},
+  {n:2, d:'Who it is for, entry and exit', t:'Define the Audience', complete:['Who we target','Who is kept out or routed elsewhere','Entry and exit'], rows:['r1-2','r1-8'], primary:'r1-2', agent:'audience1', label:'Rows 1.2, 1.8'},
+  {n:3, d:'Priority, caps and who is held back', t:'Set the Rules', complete:['Priority against other journeys','Contact cap per channel','Suppressions'], rows:['r1-6','r1-7'], primary:'r1-7', agent:'audience2', label:'Rows 1.6–1.7'},
+  {n:4, d:'What we write and who clears it', t:'Content and Approvals', complete:['Assets to write or reuse','Approved modules to use','Disclosures and review'], rows:['r1-9','r1-10','r1-11'], primary:'r1-9', agent:'compliance', check:'Compliance check', label:'Rows 1.9–1.11'},
+  {n:5, d:'Consent, build and test', t:'Data, Build and Test', complete:['Consent and data needed','Build in AEP and AJO','Test plan and sign-off'], rows:['r1-5','r1-12','r1-13','r1-14'], primary:'r1-13', agent:'check', check:'Consent check', see:'SeeBuild', label:'Rows 1.5, 1.12–1.14'},
+  {n:6, d:'KPIs, Sales hand-off and go-live', t:'Measures, Sales and Go-Live', complete:['KPIs and targets','Sales alert threshold','Go-live check'], rows:['r1-15','r1-16','r1-17','r1-18'], primary:'r1-16', agent:'signals', see:'SeeScorecard', label:'Rows 1.15–1.18'}
 ];
 const BUILD_STAGES = ['Consent','AEP profile','AJO journey','Test','Go-live'];
 const ASSET_STATES = ['To write','In review','Approved module'];
@@ -224,10 +224,10 @@ const JOURNEYS = {
     },
     setup:{goal:'Known contacts who register for CI Pro', out:'In Sales follow-up or opted out', rules:'Ranks below a product launch. One email a week.', content:'Web promo, welcome email, three nurture emails', channels:'Email, web, paid media and social, with Sales connection', measures:'Unknown to known, reach, engagement, meetings booked', sales:'Alerted at a set engagement level', approves:'Audience team'},
     audName:'Market Outlook',
-    target:"US financial advisors who engage with CG's market outlook. That covers unknown web and paid-social visitors (the goal is to make them known) and known advisors already in CRM (the goal is consistent engagement).",
+    target:"US financial advisors who engage with CG's market outlook. That covers unknown web and paid media and social visitors (the goal is to make them known) and known advisors already in CRM (the goal is consistent engagement).",
     segments:['RIAs', 'Wirehouse and broker-dealer advisors', 'Retirement plan advisors'],
     confirm:'Alpha proposes these segments. CG needs to confirm which ones are in scope.',
-    source:'Web and social behavior for unknown visitors, CI Pro registration for newly known advisors, CRM for existing ones.',
+    source:'Web, paid media and social behavior for unknown visitors, CI Pro registration for newly known advisors, CRM for existing ones.',
     enters:'Reads or downloads outlook content', leaves:'Finishes the nurture, opts out, or gets a Sales alert and moves to the sales-led journey',
     keptOut:'Institutional consultants and plan sponsors who register for CI Pro go to the institutional orientation (overlap 1). PCS contacts go to whatever PCS decides. End investors are never targeted.', outShort:'Institutional, PCS and end investors',
     clash:['Live product launch','Sales follow-up','This journey'], cap:1,
@@ -421,9 +421,9 @@ const STEP_Q_META = {
 const STEP_Q = {
   u2k: {
     2: [
-      ['Who is it for?', "US financial advisors who engage with CG's market outlook. That covers unknown web and paid-social visitors, where the goal is to make them known, and known advisors already in CRM, where the goal is consistent engagement. Segments to name in the brief: RIAs, wirehouse and broker-dealer advisors, and retirement plan advisors.", 'Alpha proposes these segments. CG confirms which are in scope.', 'Advisor audience team', 'I&A, Sales'],
+      ['Who is it for?', "US financial advisors who engage with CG's market outlook. That covers unknown web and paid media and social visitors, where the goal is to make them known, and known advisors already in CRM, where the goal is consistent engagement. Segments to name in the brief: RIAs, wirehouse and broker-dealer advisors, and retirement plan advisors.", 'Alpha proposes these segments. CG confirms which are in scope.', 'Advisor audience team', 'I&A, Sales'],
       ['Who is kept out, or sent elsewhere?', 'Institutional consultants and plan sponsors who register for CI Pro go to the institutional orientation (scenario 1). PCS contacts go wherever PCS decides. End investors are never targeted.', '', 'Advisor audience team', 'Institutional audience team, PCS, Compliance and Legal'],
-      ['Where do we find them?', 'Web and social behavior for unknown visitors. CI Pro registration for newly known advisors. CRM for existing ones.', '', 'Advisor audience team', 'TMT / MarTech, EDO'],
+      ['Where do we find them?', 'Web, paid media and social behavior for unknown visitors. CI Pro registration for newly known advisors. CRM for existing ones.', '', 'Advisor audience team', 'TMT / MarTech, EDO'],
       ['When do they enter and leave?', 'Enter: reads or downloads outlook content. Leave: finishes the nurture, opts out, or gets a Sales alert and moves to the sales-led journey.', '', 'Advisor audience team', 'Sales, Marketing Operations']],
     3: [
       ['Which journey wins when someone qualifies for two?', 'A live product launch comes first. After a logged sales touch, the sales-led journey leads. This journey runs whenever neither applies.', '', 'Advisor audience team', 'Marketing Operations, Marketing Enablement'],
@@ -436,7 +436,7 @@ const STEP_Q = {
       ['Who approves, and how fast?', 'New pieces get a full review. Pre-approved modules are reviewed once and reused. Target turnaround [to define].', '', 'Compliance and Legal', 'Marketing Operations, Content teams'],
       ['Do we need versions by segment?', 'One version for RIAs, one for wirehouse and broker-dealer advisors, one for retirement plan advisors [to confirm].', 'Alpha would start with one version and add segments once the data shows a gap.', 'Advisor audience team', 'Content teams, I&A']],
     5: [
-      ['What data and consent do we need?', 'Web and social behavior in AEP for unknown visitors. CI Pro registration linked to the profile. CRM for known advisors. Consent captured once at registration.', '', 'Advisor audience team', 'TMT / MarTech, EDO, I&A'],
+      ['What data and consent do we need?', 'Web, paid media and social behavior in AEP for unknown visitors. CI Pro registration linked to the profile. CRM for known advisors. Consent captured once at registration.', '', 'Advisor audience team', 'TMT / MarTech, EDO, I&A'],
       ['Where is it built, and in which channels?', 'Built in AJO. Email and web first, then paid media and social. Sales connection when someone is ready.', '', 'Advisor audience team', 'TMT / MarTech, Marketing Enablement'],
       ['How fast does a signal reach the journey?', 'Email and web behavior arrives in near real time. Profile attributes update nightly.', '', 'TMT / MarTech', 'EDO, Advisor audience team'],
       ['What must pass before go-live?', 'Consent, suppression, rules and links tested. A holdout group set up for measurement.', '', 'Advisor audience team', 'TMT / MarTech, Compliance and Legal']],
@@ -521,7 +521,7 @@ const SYS = {
 const TECH = {
   u2k: {
     n1: {sys:[['Publish and refresh the outlook content', 'Content teams', 'A/R', 'AEM'], ['Run paid media and social to the outlook', 'Content teams', 'R', 'Paid media and social'], ['Capture anonymous and known behavior', 'TMT / MarTech', 'R', 'AEP']],
-      data:'Anonymous web and paid-social behavior, and known advisors already in CRM.'},
+      data:'Anonymous web and paid media and social behavior, and known advisors already in CRM.'},
     n2: {sys:[['Set the CI Pro registration offer and placement', 'Audience team', 'A/R', 'AEM'], ['Match the anonymous profile to the new known profile', 'TMT / MarTech', 'A/R', 'AEP'], ['Check the profile reaches the journey tool', 'Marketing Operations', 'R', 'AJO']],
       data:'CI Pro registration, joined to the visitor\'s earlier behavior. Consent and preferences captured once at registration.', open:'Party ID is the identity anchor in CG\'s proposed architecture. Profile fields, identity matching and data contracts are still to agree.'},
     n3: {sys:[['Build and run the orientation journey', 'Marketing Operations', 'A/R', 'AJO'], ['Write the orientation content', 'Content teams', 'R', 'AEM'], ['Review new content', 'Compliance and Legal', 'C', 'Workfront']],
