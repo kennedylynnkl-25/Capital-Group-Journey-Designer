@@ -146,56 +146,55 @@ const NODE_META = {
 /* Channels, timing and tactic type for each step. Based on CG's journey frameworks:
    an entry trigger, then Day 0 to Week 4 by channel, with CG's tactic types. */
 const CHANNELS = [
-  {k:'Web', ic:'globe', lane:'Web'},
-  {k:'Search (SEO/SEM)', ic:'search', lane:'Web'},
-  {k:'CI Pro', ic:'user', lane:'Web'},
   {k:'Email', ic:'mail', lane:'Email'},
-  {k:'Paid social', ic:'megaphone', lane:'Paid and Social'},
-  {k:'LinkedIn', ic:'share', lane:'Paid and Social'},
-  {k:'Event or webinar', ic:'calendar', lane:'Events'},
-  {k:'Salesforce alert', ic:'bell', lane:'Sales'},
-  {k:'Sales call or meeting', ic:'phone', lane:'Sales'},
-  {k:'Reporting (CJA)', ic:'gauge', lane:'Measurement'}
+  {k:'Web', ic:'globe', lane:'Web'},
+  {k:'Events', ic:'calendar', lane:'Events'},
+  {k:'Sales connection', ic:'phone', lane:'Sales'},
+  {k:'Paid media', ic:'megaphone', lane:'Paid media'},
+  {k:'Social', ic:'share', lane:'Social'}
 ];
-const LANES = ['Web', 'Email', 'Paid and Social', 'Events', 'Sales', 'Measurement'];
+/* Older channel names map onto the six channels we use. */
+const CH_MAP = {'Search (SEO/SEM)':'Web', 'CI Pro':'Web', 'Paid social':'Paid media', 'LinkedIn':'Social', 'Event or webinar':'Events', 'Salesforce alert':'Sales connection', 'Sales call or meeting':'Sales connection', 'Reporting (CJA)':null};
+const chNorm = list => [...new Set((list || []).map(k => k in CH_MAP ? CH_MAP[k] : k).filter(Boolean))].sort((x, y) => CHANNELS.findIndex(c => c.k === x) - CHANNELS.findIndex(c => c.k === y));
+const LANES = ['Email', 'Web', 'Events', 'Sales', 'Paid media', 'Social'];
 const TIMES = ['Day 0', 'Week 1', 'Week 2', 'Week 3', 'Week 4+', 'Ongoing'];
 const TACTICS = {'Experience':'#3FA7A0', 'Owned (Organic)':'#2B5797', 'Paid':'#6B2453', 'Re-Market':'#4A90D9', 'Re-Target':'#8E8E8E', 'SEO/SEM':'#2E7D6B', 'Sales':'#A3195B', 'Measure':'#5B6472'};
 const STEP_CH_DEFAULT = {
-  n1:{ch:['Web','Paid social'], col:[0,0], when:'Any day: the way in', tac:'Owned (Organic)'},
+  n1:{ch:['Web','Paid media','Social'], col:[0,0], when:'Any day: the way in', tac:'Owned (Organic)'},
   n2:{ch:['Web'], col:[0,0], when:'Day 0', tac:'Owned (Organic)'},
   n3:{ch:['Email'], col:[0,1], when:'Day 0 to Week 1', tac:'Owned (Organic)'},
   n7:{ch:['Email'], col:[1,1], when:'Week 1', tac:'Owned (Organic)'},
   n4:{ch:['Email','Web'], col:[2,3], when:'Weeks 2 and 3', tac:'Re-Market'},
-  n5:{ch:['Salesforce alert'], col:[4,4], when:'When the threshold is reached', tac:'Sales'},
-  n6:{ch:['Reporting (CJA)'], col:[5,5], when:'Monthly, against a holdout', tac:'Measure'}
+  n5:{ch:['Sales connection'], col:[4,4], when:'When the threshold is reached', tac:'Sales'},
+  n6:{ch:[], col:[5,5], when:'Monthly, against a holdout', tac:'Measure'}
 };
 const STEP_CH = {
   u2k:{
-    n1:{ch:['Web','Search (SEO/SEM)','Paid social'], col:[0,0], when:'Any day someone reads the outlook', tac:'Owned (Organic)'},
-    n2:{ch:['Web','CI Pro'], col:[0,0], when:'Day 0: registers for CI Pro', tac:'Owned (Organic)'},
-    n3:{ch:['Email','CI Pro'], col:[0,1], when:'Day 0 welcome, orientation in Week 1', tac:'Owned (Organic)'},
+    n1:{ch:['Web','Paid media','Social'], col:[0,0], when:'Any day someone reads the outlook', tac:'Owned (Organic)'},
+    n2:{ch:['Web'], col:[0,0], when:'Day 0: registers for CI Pro', tac:'Owned (Organic)'},
+    n3:{ch:['Email','Web'], col:[0,1], when:'Day 0 welcome, orientation in Week 1', tac:'Owned (Organic)'},
     n7:{ch:['Email'], col:[1,1], when:'Week 1', tac:'Owned (Organic)'},
-    n4:{ch:['Email','Web','Paid social'], col:[2,4], when:'One email a week, Weeks 2 to 4', tac:'Re-Market'},
-    n5:{ch:['Salesforce alert','Sales call or meeting'], col:[4,4], when:'When engagement reaches the agreed level', tac:'Sales'},
-    n6:{ch:['Reporting (CJA)'], col:[5,5], when:'Monthly, against a holdout', tac:'Measure'}
+    n4:{ch:['Email','Web','Paid media','Social'], col:[2,4], when:'One email a week, Weeks 2 to 4', tac:'Re-Market'},
+    n5:{ch:['Sales connection'], col:[4,4], when:'When engagement reaches the agreed level', tac:'Sales'},
+    n6:{ch:[], col:[5,5], when:'Monthly, against a holdout', tac:'Measure'}
   },
   event:{
-    n1:{ch:['Email','Web','LinkedIn'], col:[0,0], when:'Any day an event opens for registration', tac:'Owned (Organic)'},
-    n2:{ch:['Event or webinar'], col:[0,0], when:'Event day: attendance lands from Cvent', tac:'Experience'},
+    n1:{ch:['Email','Web','Events','Social'], col:[0,0], when:'Any day an event opens for registration', tac:'Owned (Organic)'},
+    n2:{ch:['Events'], col:[0,0], when:'Event day: attendance lands from Cvent', tac:'Experience'},
     n3:{ch:['Email'], col:[1,1], when:'Thank-you within a day, recording in Week 1', tac:'Owned (Organic)'},
     n7:{ch:['Email'], col:[1,1], when:'Week 1', tac:'Owned (Organic)'},
     n4:{ch:['Email','Web'], col:[2,3], when:'Weeks 2 and 3', tac:'Re-Market'},
-    n5:{ch:['Salesforce alert'], col:[1,1], when:'Within two days of the event', tac:'Sales'},
-    n6:{ch:['Reporting (CJA)'], col:[5,5], when:'After each event, and quarterly', tac:'Measure'}
+    n5:{ch:['Sales connection'], col:[1,1], when:'Within two days of the event', tac:'Sales'},
+    n6:{ch:[], col:[5,5], when:'After each event, and quarterly', tac:'Measure'}
   },
   sales:{
-    n1:{ch:['Sales call or meeting'], col:[0,0], when:'Any day a meeting is logged', tac:'Sales'},
-    n2:{ch:['Salesforce alert'], col:[0,0], when:'Day 0: the meeting is logged in Salesforce', tac:'Sales'},
+    n1:{ch:['Sales connection'], col:[0,0], when:'Any day a meeting is logged', tac:'Sales'},
+    n2:{ch:['Sales connection'], col:[0,0], when:'Day 0: the meeting is logged in Salesforce', tac:'Sales'},
     n3:{ch:['Email'], col:[0,1], when:'Recap within two days', tac:'Owned (Organic)'},
     n7:{ch:['Email'], col:[1,1], when:'Week 1', tac:'Owned (Organic)'},
-    n4:{ch:['Email','Web','LinkedIn'], col:[2,4], when:'Weekly until the next step is booked', tac:'Re-Target'},
-    n5:{ch:['Salesforce alert'], col:[5,5], when:'Weekly digest to the Sales contact', tac:'Sales'},
-    n6:{ch:['Reporting (CJA)'], col:[5,5], when:'Monthly: next step booked, won and lost', tac:'Measure'}
+    n4:{ch:['Email','Web','Social'], col:[2,4], when:'Weekly until the next step is booked', tac:'Re-Target'},
+    n5:{ch:['Sales connection'], col:[5,5], when:'Weekly digest to the Sales contact', tac:'Sales'},
+    n6:{ch:[], col:[5,5], when:'Monthly: next step booked, won and lost', tac:'Measure'}
   }
 };
 
@@ -210,7 +209,7 @@ const JOURNEYS = {
     diamonds:['Registers for CI Pro?','Engagement threshold reached?'], reached:'Reached', tacticIf:'if in J3',
     tactic:{t:'Already in sales follow-up?', s:'Pops up as overlap 2'}, overlap:2,
     nodes:{
-      n1:{t:'Engage with market outlook content', d:'Outlook articles on the web and paid social bring readers in. Nobody is known yet.', kind:'Pull', status:'agreed'},
+      n1:{t:'Engage with market outlook content', d:'Outlook articles on the web, paid media and social bring readers in. Nobody is known yet.', kind:'Pull', status:'agreed'},
       n2:{t:'Becomes known', d:"The new profile is matched to the visitor's earlier behavior.", kind:'Pull', status:'changed'},
       n3:{t:'Orientation journey starts', d:'A same-day welcome, then a short orientation to CI Pro.', kind:'Push', status:'notyet'},
       n4:{t:'Outlook nurture', d:'Three nurture emails on what the outlook means for client conversations.', kind:'Push', status:'notyet'},
@@ -223,7 +222,7 @@ const JOURNEYS = {
       Advisor:{setup:'Advisors reading the outlook who are not yet known', n5:'Wholesaler gets an alert', n7:'CI Pro For You tile shows the next piece', n7d:'The CI Pro For You tile shows the next piece the advisor should read.', n2d:"The new CI Pro profile is matched to the advisor's firm and earlier reading.", pop:'Someone who met their Sales contact last week just registered'},
       SRG:{setup:'Outlook readers at enterprise clients: dealers, broker-dealers and platforms', n5:'SRG relationship lead gets a firm summary', n7:'Home office gets a platform-level view', n7d:'The home office sees a platform-level view of engagement across its advisors.', n2d:'The new profile is matched to the enterprise client firm, so SRG sees engagement across the firm.', pop:'Someone who met their Sales contact last week just registered'}
     },
-    setup:{goal:'Known contacts who register for CI Pro', out:'In Sales follow-up or opted out', rules:'Ranks below a product launch. One email a week.', content:'Web promo, welcome email, three nurture emails', channels:'Email and web first', measures:'Unknown to known, reach, engagement, meetings booked', sales:'Alerted at a set engagement level', approves:'Audience team'},
+    setup:{goal:'Known contacts who register for CI Pro', out:'In Sales follow-up or opted out', rules:'Ranks below a product launch. One email a week.', content:'Web promo, welcome email, three nurture emails', channels:'Email, web, paid media and social, with Sales connection', measures:'Unknown to known, reach, engagement, meetings booked', sales:'Alerted at a set engagement level', approves:'Audience team'},
     audName:'Market Outlook',
     target:"US financial advisors who engage with CG's market outlook. That covers unknown web and paid-social visitors (the goal is to make them known) and known advisors already in CRM (the goal is consistent engagement).",
     segments:['RIAs', 'Wirehouse and broker-dealer advisors', 'Retirement plan advisors'],
@@ -233,7 +232,7 @@ const JOURNEYS = {
     keptOut:'Institutional consultants and plan sponsors who register for CI Pro go to the institutional orientation (overlap 1). PCS contacts go to whatever PCS decides. End investors are never targeted.', outShort:'Institutional, PCS and end investors',
     clash:['Live product launch','Sales follow-up','This journey'], cap:1,
     assets:[['Web promo',2],['Welcome email',2],['Nurture 1',1],['Nurture 2',0],['Nurture 3',0]],
-    buildNote:'Email and web first. Paid social later.',
+    buildNote:'Email and web first, then paid media and social.',
     measures:['Unknown to known','Reach','Consistent engagement','Meetings booked'],
     brief:{
       business:'About 90% of site visitors are unknown today. Why now: the LTSP milestone is at least 20% growth in engagement with known audiences by YE 2027 [CG to confirm].',
@@ -268,7 +267,7 @@ const JOURNEYS = {
       Advisor:{setup:'Advisors who register for any CG event or webinar', n5:'Wholesaler gets a summary', n7:"Recap for the advisor's team", n7d:"A recap the advisor can share with their team.", pop:'An advisor in Sales follow-up just registered for a webinar'},
       SRG:{setup:'Enterprise client contacts who register for any CG event', n5:'SRG relationship lead gets a firm summary', n7:'Home office gets a firm attendance recap', n7d:'The home office gets a recap of who from the firm attended.', pop:'Advisors at the same enterprise client also registered'}
     },
-    setup:{goal:'Follow up within a week, then nurture to a meeting', out:'In Sales follow-up or opted out', rules:'Below a product launch. One email a week.', content:'Thank-you, recording, recap, topic nurture', channels:'Email and web. Each event is a campaign burst', measures:'Attended, time to follow-up, meetings', sales:'Alerted at a set engagement level', approves:'Audience team'},
+    setup:{goal:'Follow up within a week, then nurture to a meeting', out:'In Sales follow-up or opted out', rules:'Below a product launch. One email a week.', content:'Thank-you, recording, recap, topic nurture', channels:'Events, email and web, with Sales connection', measures:'Attended, time to follow-up, meetings', sales:'Alerted at a set engagement level', approves:'Audience team'},
     audName:'Global Investment Summit',
     target:'Top plan sponsors and their investment consultants, both clients and prospects, from NACG and EACG coverage. A small named invite list built jointly by the Institutional audience team and Institutional Sales.',
     segments:['Plan sponsors', 'Investment consultants', 'Clients', 'Prospects'],
@@ -313,7 +312,7 @@ const JOURNEYS = {
       Advisor:{setup:'Advisors a wholesaler met and logged', n1:'Meets their wholesaler', n5:'Results go back to the wholesaler', n7:"Advisor's team gets the recap", n7d:"The advisor's team gets the recap too.", n2d:'A logged meeting in Salesforce starts follow-up. The wholesaler picks the topics.', pop:'A second wholesaler just logged a meeting with the same advisor'},
       SRG:{setup:'Enterprise client contacts an SRG lead met', n1:'Meets their SRG relationship lead', n5:'Results go back to the SRG lead', n7:'Home office gets a firm-level recap', n7d:'The home office gets a firm-level recap.', n2d:'A logged meeting in Salesforce starts follow-up. The SRG lead picks the topics.', pop:'A wholesaler just logged a meeting with an advisor at the same firm'}
     },
-    setup:{goal:'A warmer next conversation', out:'Opted out or in an RFP quiet period', rules:'Leads after a sales touch. One email a week.', content:'Recap, follow-up content, topic pieces', channels:'Email. Meetings come from Salesforce', measures:'Time to follow-up, next step booked', sales:'Gets results back', approves:'Audience team'},
+    setup:{goal:'A warmer next conversation', out:'Opted out or in an RFP quiet period', rules:'Leads after a sales touch. One email a week.', content:'Recap, follow-up content, topic pieces', channels:'Sales connection, email and web', measures:'Time to follow-up, next step booked', sales:'Gets results back', approves:'Audience team'},
     audName:'Sales-Led Advisor Journey',
     target:"Known advisors with a wholesaler meeting or call logged in CRM in the last X days, limited to Sales' coverage priorities.",
     segments:['Priority-tier advisors', 'Every logged touch'], segDefault:['Priority-tier advisors'], segOne:true,
@@ -438,7 +437,7 @@ const STEP_Q = {
       ['Do we need versions by segment?', 'One version for RIAs, one for wirehouse and broker-dealer advisors, one for retirement plan advisors [to confirm].', 'Alpha would start with one version and add segments once the data shows a gap.', 'Advisor audience team', 'Content teams, I&A']],
     5: [
       ['What data and consent do we need?', 'Web and social behavior in AEP for unknown visitors. CI Pro registration linked to the profile. CRM for known advisors. Consent captured once at registration.', '', 'Advisor audience team', 'TMT / MarTech, EDO, I&A'],
-      ['Where is it built, and in which channels?', 'Built in AJO. Email and web first. Paid social later.', '', 'Advisor audience team', 'TMT / MarTech, Marketing Enablement'],
+      ['Where is it built, and in which channels?', 'Built in AJO. Email and web first, then paid media and social. Sales connection when someone is ready.', '', 'Advisor audience team', 'TMT / MarTech, Marketing Enablement'],
       ['How fast does a signal reach the journey?', 'Email and web behavior arrives in near real time. Profile attributes update nightly.', '', 'TMT / MarTech', 'EDO, Advisor audience team'],
       ['What must pass before go-live?', 'Consent, suppression, rules and links tested. A holdout group set up for measurement.', '', 'Advisor audience team', 'TMT / MarTech, Compliance and Legal']],
     6: [
@@ -465,7 +464,7 @@ const STEP_Q = {
       ['Do we need versions for sponsors and consultants?', 'Yes. Consultants get a plan-level summary, sponsors get the session recap.', '', 'Institutional audience team', 'Content teams, Institutional Sales']],
     5: [
       ['What data and consent do we need?', 'The named list from Salesforce, Cvent registration and attendance, and fields for sponsor or consultant and client or prospect.', 'EACG is not on Party ID yet [to confirm].', 'Institutional audience team', 'TMT / MarTech, EDO, Institutional Sales'],
-      ['Where is it built, and in which channels?', 'Invites and logistics in Cvent. The post-event track in AJO, by email.', '', 'Institutional audience team', 'TMT / MarTech, Events team'],
+      ['Where is it built, and in which channels?', 'Invites and logistics in Cvent. The post-event track in AJO, by email and web, with Sales connection after.', '', 'Institutional audience team', 'TMT / MarTech, Events team'],
       ['How fast does a signal reach the journey?', 'Attendance from Cvent lands within a day of the event [to confirm].', '', 'TMT / MarTech', 'Events team, EDO'],
       ['What must pass before go-live?', 'The invite list is de-duplicated, the RFP hold flag works, and recordings link correctly.', '', 'Institutional audience team', 'TMT / MarTech, Compliance and Legal']],
     6: [
@@ -492,7 +491,7 @@ const STEP_Q = {
       ['Do we need versions by firm?', 'Wirehouse and broker-dealer advisors may need firm-approved versions [to confirm with Legal and Compliance].', '', 'Advisor audience team', 'Content teams, Compliance and Legal']],
     5: [
       ['What data and consent do we need?', 'The CRM activity log with the meeting topic classified, and consent on the advisor record.', '', 'Advisor audience team', 'TMT / MarTech, EDO, Sales'],
-      ['Where is it built, and in which channels?', 'Built in AJO, by email. Results go back to Salesforce.', '', 'Advisor audience team', 'TMT / MarTech, Marketing Enablement'],
+      ['Where is it built, and in which channels?', 'Sales connection starts it. Follow-up built in AJO, by email and web. Results go back to Salesforce.', '', 'Advisor audience team', 'TMT / MarTech, Marketing Enablement'],
       ['How fast does a signal reach the journey?', 'As fast as the touch is logged. Logging often lags by days, which is the main risk.', 'How quickly Sales logs touches decides how well this works.', 'TMT / MarTech', 'Sales, EDO'],
       ['What must pass before go-live?', 'The topic mapping works, do-not-contact flags hold, and results reach Salesforce.', '', 'Advisor audience team', 'TMT / MarTech, Sales']],
     6: [
@@ -516,12 +515,12 @@ const SYS = {
   'Workfront': {c:'#1D6B4F', d:'Briefs, intake and content review'},
   'Salesforce': {c:'#0E7C9E', d:'Sales activity, alerts and outcomes'},
   'Event platform': {c:'#8A6D1E', d:'Event registration and attendance (Cvent)'},
-  'Paid social': {c:'#5B6472', d:'Paid media to bring people in'}
+  'Paid media and social': {c:'#5B6472', d:'Paid media to bring people in'}
 };
 // [task, team, RACI letter, system]
 const TECH = {
   u2k: {
-    n1: {sys:[['Publish and refresh the outlook content', 'Content teams', 'A/R', 'AEM'], ['Run paid social to the outlook', 'Content teams', 'R', 'Paid social'], ['Capture anonymous and known behavior', 'TMT / MarTech', 'R', 'AEP']],
+    n1: {sys:[['Publish and refresh the outlook content', 'Content teams', 'A/R', 'AEM'], ['Run paid media and social to the outlook', 'Content teams', 'R', 'Paid media and social'], ['Capture anonymous and known behavior', 'TMT / MarTech', 'R', 'AEP']],
       data:'Anonymous web and paid-social behavior, and known advisors already in CRM.'},
     n2: {sys:[['Set the CI Pro registration offer and placement', 'Audience team', 'A/R', 'AEM'], ['Match the anonymous profile to the new known profile', 'TMT / MarTech', 'A/R', 'AEP'], ['Check the profile reaches the journey tool', 'Marketing Operations', 'R', 'AJO']],
       data:'CI Pro registration, joined to the visitor\'s earlier behavior. Consent and preferences captured once at registration.', open:'Party ID is the identity anchor in CG\'s proposed architecture. Profile fields, identity matching and data contracts are still to agree.'},
@@ -574,7 +573,7 @@ const TECH = {
    AI drafts, compares, flags and summarizes; a person checks and decides. Each row: [what AI does, agent id, short label shown on the step]. */
 const AI_ASSIST = {
   u2k: {
-    n1:{does:[['Suggests which outlook topics and paid social audiences to lead with, from past engagement', 'audience1', 'Picks ad audiences']], person:'Audience team confirms or overrides the suggestion', never:'Does not pick the audience or launch paid media on its own'},
+    n1:{does:[['Suggests which outlook topics and paid media and social audiences to lead with, from past engagement', 'audience1', 'Picks ad audiences']], person:'Audience team confirms or overrides the suggestion', never:'Does not pick the audience or launch paid media on its own'},
     n2:{does:[['Matches the new profile to earlier anonymous behavior and explains the match', 'audience2', 'Matches new profiles'], ['Flags anyone already in another journey this week', 'audience2', 'Flags double contact']], person:'Audience team verifies the evidence before the person enters', never:'No autonomous classification or send'},
     n3:{does:[['Drafts the welcome and orientation variants from approved core content and the brief', 'content', 'Drafts welcome emails'], ['Compares drafts with approved claim and disclosure references and explains review flags', 'compliance', 'Checks claims']], person:'Content edits; Brand checks presentation; Compliance makes the review decision', never:'Does not invent product facts, approve or publish'},
     n4:{does:[['Drafts the three nurture emails from the approved outlook narrative', 'content', 'Drafts nurture emails'], ['Tags each piece to the shared taxonomy so the next piece can be picked', 'tagging', 'Tags content']], person:'Content edits and approves the tags', never:'Missing references are flagged, not filled in'},
@@ -605,7 +604,7 @@ const AI_ASSIST = {
 /* Handoffs between teams at each step: [from, to, what passes, when / where], plus a real-life example. Illustrative. */
 const HANDOFFS = {
   u2k: {
-    n1:{h:[['Content teams', 'Audience team', 'Approved outlook articles and paid social creative', 'Before launch, in Workfront'], ['Audience team', 'TMT / MarTech', 'Paid social audiences and tracking tags', 'Launch week']], ex:'The Q1 outlook goes live on the web. Content hands the final pieces over in Workfront; the Audience team sets the paid social audiences, and MarTech checks the tags fire before spend starts.'},
+    n1:{h:[['Content teams', 'Audience team', 'Approved outlook articles and paid media and social creative', 'Before launch, in Workfront'], ['Audience team', 'TMT / MarTech', 'Paid media and social audiences, and tracking tags', 'Launch week']], ex:'The Q1 outlook goes live on the web. Content hands the final pieces over in Workfront; the Audience team sets the paid media and social audiences, and MarTech checks the tags fire before spend starts.'},
     n2:{h:[['TMT / MarTech', 'Audience team', 'New profiles matched to earlier visits', 'Daily, in AEP'], ['Audience team', 'Marketing Operations', 'Who enters the journey and who is held out', 'Same day']], ex:'A reader who read three outlook pieces registers for CI Pro. AEP joins the new profile to those visits; the Audience team confirms they qualify, and Marketing Operations lets them into the journey.'},
     n3:{h:[['Content teams', 'Compliance and Legal', 'Welcome and orientation drafts', 'Two weeks before go-live'], ['Compliance and Legal', 'Marketing Operations', 'Cleared emails, ready to build', 'After review, in AJO']], ex:'Content drafts the welcome email. Compliance clears it with the right disclosures, and Marketing Operations builds it in AJO so it sends the same day someone registers.'},
     n4:{h:[['Content teams', 'Marketing Operations', 'Three tagged nurture emails', 'Before the first send'], ['Marketing Operations', 'I&A', 'Send and engagement data', 'Weekly, into CJA']], ex:'The nurture goes out over three weeks. Marketing Operations sends what Content tagged; I&A watches which pieces get read so the next outlook can reuse what worked.'},

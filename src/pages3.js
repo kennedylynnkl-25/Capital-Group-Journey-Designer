@@ -349,7 +349,7 @@ const CREATE_STEPS = [
   {n:2, t:'Who Is In and Who Is Out', row:'r1-2', fields:[['enters', 'Enters when', ['They read content', 'They register', 'They attend an event', 'They meet Sales', 'A model picks them']], ['leaves', 'Leaves when', ['They book a meeting', 'They opt out', 'A time limit passes', 'They enter another journey'], 'multi']]},
   {n:3, t:'The Rules', row:'r1-7', fields:[['priority', 'Priority', ['Below product launches', 'Above product launches', 'Same as other nurtures']], ['exclusions', 'Exclusions', 'text', 'For example: in Sales follow-up, opted out']]},
   {n:4, t:'Content and Approvals', row:'r1-9', fields:[['content', 'Content', 'text', 'For example: welcome email, two nurture emails'], ['approval', 'Approval path', ['Approved modules only', 'New content: full review']]]},
-  {n:5, t:'Data, Build and Test', row:'r1-13', fields:[['data', 'Data and consent', ['Ready', 'Partly ready', 'New data needed']], ['channels', 'Channels', ['Email and web', 'Email, web and Salesforce', 'Add paid media and social']]]},
+  {n:5, t:'Data, Build and Test', row:'r1-13', fields:[['data', 'Data and consent', ['Ready', 'Partly ready', 'New data needed']], ['channels', 'Channels', ['Email and web', 'Email, web and Sales connection', 'Add events, paid media and social']]]},
   {n:6, t:'Measures, Sales and Go-Live', row:'r1-16', fields:[['measures', 'Measures', ['Reach', 'Consistent engagement', 'Unknown to known', 'Meetings booked'], 'multi'], ['salesWhen', 'When Sales gets the lead', 'text', 'For example: after three engaged touches']]}
 ];
 function draft(){ return S.draftCreate = S.draftCreate || {name:'', kind:'Pull', leaves:[], measures:[], dec:{}}; }

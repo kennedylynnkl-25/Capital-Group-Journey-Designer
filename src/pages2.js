@@ -298,7 +298,7 @@ ACT.fClear = () => { const d = S.forumDraft; delete S.forum[d.key]; S.forumDraft
 function stepCh(jid, nid){
   const base = (STEP_CH[jid] || {})[nid] || STEP_CH_DEFAULT[nid]; const o = (jv(jid).nodes[nid] || {});
   const col = o.col || base.col;
-  return {ch: o.ch || base.ch, col, tac: o.tac || base.tac, when: o.col ? (col[0] === col[1] ? TIMES[col[0]] : TIMES[col[0]] + ' to ' + TIMES[col[1]]) : base.when, changed: !!(o.ch || o.col || o.tac)};
+  return {ch: chNorm(o.ch || base.ch), col, tac: o.tac || base.tac, when: o.col ? (col[0] === col[1] ? TIMES[col[0]] : TIMES[col[0]] + ' to ' + TIMES[col[1]]) : base.when, changed: !!(o.ch || o.col || o.tac)};
 }
 const chDef = k => CHANNELS.find(c => c.k === k) || {k, ic:'spark', lane:'Web'};
 function chIcons(jid, nid){
@@ -444,7 +444,7 @@ ACT.rxReset = () => { const v = curV(); const row = NODE_META[v.selNode].raci; d
 const PERSONA = {Advisor:{role:'Financial advisor', ic:'user'}, Institutional:{role:'Plan sponsor or consultant', ic:'users'}, SRG:{role:'Enterprise client contact', ic:'users'}};
 function setupCard(j, v, a, st){
   const per = PERSONA[S.aud] || {role:AL(S.aud), ic:'user'};
-  const chs = [...new Set(FLOW.order.flatMap(n => stepCh(j.id, n).ch))].filter(k => !/^(Reporting|Salesforce alert)/.test(k));
+  const chs = CHANNELS.map(c => c.k).filter(k => FLOW.order.some(n => stepCh(j.id, n).ch.includes(k)));
   const meas = j.measures.filter((m, i) => v.measures[i]); const g = JGOAL[j.from || j.id] || {};
   return `<div class="sc">
     <div class="sc-lbl">What we set up</div>
