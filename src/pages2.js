@@ -31,7 +31,7 @@ PAGES.journey = {
   },
   after(){ placeTimeline(); if (OV_PENDING) { const id = OV_PENDING; OV_PENDING = null; OV_SHOWN.add(S.aud + ':' + id); openModal('Overlap', {id}); } }
 };
-/* Branches, feedback loops and campaign bursts: proposals the audience team keeps or drops */
+/* Branches, feedback loops and campaign bursts: proposals the audience pod keeps or drops */
 const brState = (jid, id) => { S.br = S.br || {}; const a = S.br[S.aud] = S.br[S.aud] || {}; return a[jid + ':' + id] = a[jid + ':' + id] || {}; };
 function branchLayer(j){
   const list = BRANCHES[j.id] || []; if (!list.length) return '';
@@ -306,16 +306,16 @@ PAGES.compare = {
     S.forumDraft = draft;
     return `<div class="hdr"><span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span>
       <span style="background:#C77B00;color:#fff;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px">Facilitator view</span><span style="color:#DCE6F2;font-size:14px">All sessions · ${allJourneys().length} journeys</span>
-      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audience teams reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
-      <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Each column is one journey and the audience team that owns it. Where teams split is the decision-rights conversation. The forum rules on or parks each split.</div>
-      <div class="sub" style="margin-top:6px">Live from every audience team's saved answers. Rows the teams agree on drop out of the conversation. Splits go to the leadership forum. Click a row to rule on it.</div>
+      <div class="hright">${SYNC.pill()}<a class="hbtn" href="#/decided">${ic('bookmark')} ${S.dec.length} decisions saved</a><span style="color:#DCE6F2;font-size:14px">${reporting} of 3 audience pods reporting</span><a class="hbtn" href="#/home">Back to the tables</a></div></div>
+      <div class="wrap"><h1 class="title" style="margin:0">Compare Answers</h1><div class="sub" style="margin-top:6px;font-size:16px">Each column is one journey and the audience pod that owns it. Where teams split is the decision-rights conversation. The forum rules on or parks each split.</div>
+      <div class="sub" style="margin-top:6px">Live from every audience pod's saved answers. Rows the teams agree on drop out of the conversation. Splits go to the leadership forum. Click a row to rule on it.</div>
       <table class="tbl" style="margin-top:18px"><thead><tr><th style="width:26%">Decision</th><th>Proposed</th>${AUDS.map(a => `<th>${esc(J(jOfAud(a)).name)}<div class="small" style="font-weight:500;color:rgba(255,255,255,.78)">${esc(teamName(a))}</div></th>`).join('')}<th>Status</th></tr></thead><tbody>
         ${rows.length ? rows.map(r => `<tr class="click ${sel && sel.key === r.key ? 'selrow' : ''}" data-act="selCmp" data-k="${r.key}"><td style="font-weight:600;color:#0B2E59">${esc(r.t)}</td><td>${esc(r.prop)}</td>${r.cells.map(c => `<td class="${c.hl ? 'hl' : ''}" style="${c.m ? 'color:#9AA3B2' : ''}">${esc(c.t)}</td>`).join('')}<td><span style="font-weight:600" class="${r.st.c}" >${esc(r.st.t)}</span></td></tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing saved yet. As tables agree, challenge and answer overlaps, the rows appear here.</td></tr>`}</tbody></table>
       <div style="display:grid;grid-template-columns:1fr 458px;gap:16px;margin-top:20px;align-items:start">
         ${sel ? `<div class="card" style="border:2px solid #A3195B"><div class="h3">Forum ruling · ${esc(sel.t)}</div>
           <div class="chips" style="margin:12px 0">${[['rule', 'Rule now'], ['park', 'Park for Day 2 leadership'], ['data', 'Needs data first']].map(([m, l]) => `<span class="chip ${draft.mode === m ? 'on' : ''}" data-act="fMode" data-m="${m}">${l}</span>`).join('')}</div>
-          ${draft.mode === 'rule' && sel.kind === 'raci' ? `<div class="lbl" style="margin-bottom:6px">Decides, for every audience team</div><div class="chips" style="margin-bottom:12px">${TEAMS.map(t => `<span class="chip sm round ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
-          ${draft.mode === 'rule' && sel.kind === 'ov' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience team</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${draft.mode === 'rule' && sel.kind === 'raci' ? `<div class="lbl" style="margin-bottom:6px">Decides, for every audience pod</div><div class="chips" style="margin-bottom:12px">${TEAMS.map(t => `<span class="chip sm round ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
+          ${draft.mode === 'rule' && sel.kind === 'ov' ? `<div class="lbl" style="margin-bottom:6px">Ruling, for every audience pod</div><div class="chips" style="margin-bottom:12px">${[...new Set(sel.cells.map(c => c.t).filter(x => x !== '—'))].map(t => `<span class="chip sm ${draft.decides === t ? 'on' : ''}" data-act="fDec" data-v="${esc(t)}">${esc(t)}</span>`).join('')}</div>` : ''}
           <textarea class="ta" style="min-height:60px;background:#F4F6F9" placeholder='Ruling, one line: "Sales follow-up leads after a sales touch. The welcome still sends." Rule: journey priority. Held by: [one team].' data-act-change="fText">${esc(draft.text)}</textarea>
           <div class="row" style="margin-top:12px"><button class="btn lg" data-act="fSave" ${draft.mode === 'rule' && sel.kind === 'raci' && !draft.decides ? 'disabled' : ''}>Save ruling</button>${S.forum[sel.key] && S.forum[sel.key].mode !== 'sent' ? `<button class="btn ghost lg" data-act="fClear">Reopen</button>` : ''}<span class="small muted">${draft.mode === 'park' ? 'Parked rulings go to the Day 2 leadership readout.' : draft.mode === 'rule' && sel.kind === 'raci' ? 'The ruling rewrites the RACI row for every audience.' : ''}</span></div></div>` : '<div></div>'}
         <div class="card"><div class="h3">Why Teams Challenged</div><div style="margin-top:10px;font-size:14px;line-height:24px">${REASONS.map(r => `<div class="row between"><span>${r}</span><b>${reasons[r]}</b></div>`).join('')}</div>
@@ -554,7 +554,7 @@ function handoffPanel(j, nid){
       <div class="ho-ex"><b>${vw === 'today' ? 'Today' : 'On day one'}:</b> ${esc(h.ex)}</div></div>`; }
   const h = ((HANDOFFS[j.from || j.id] || {})[nid]); if (!h) return '';
   const out = HO_TARGET_OUT[nid] || 0;
-  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-agreed" style="text-transform:none;letter-spacing:0" title="${out ? out + ' handoff still leaves the audience team here' : 'No handoff leaves the audience team here'}">Target</span></div>
+  return `<div class="ho"><div class="lbl row between" style="margin-bottom:8px"><span>How teams work together</span><span class="badge st-agreed" style="text-transform:none;letter-spacing:0" title="${out ? out + ' handoff still leaves the audience pod here' : 'No handoff leaves the audience pod here'}">Target</span></div>
     ${h.h.map(([f, t, what, when]) => `<div class="ho-row"><div class="ho-teams"><span>${esc(f)}</span>${ic('arrow', 12)}<span>${esc(t)}</span></div><div class="ho-what">${esc(what)}</div><div class="ho-when">${esc(when)}</div></div>`).join('')}
     <div class="ho-ex"><b>In practice:</b> ${esc(h.ex)}</div></div>`;
 }

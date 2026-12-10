@@ -77,7 +77,7 @@ PAGES.setup = {
     return header('setup') + `<div class="wrap" style="padding-top:26px">
       <div class="eyebrow">SET IT UP · ${esc(j.name)}</div>
       <h1 class="title">Set Up</h1>
-      <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps. Agree our proposed answers, or edit them for your audience team.</div>
+      <div class="sub" style="margin:6px 0 20px;font-size:16px">Six steps. Agree our proposed answers, or edit them for your audience pod.</div>
       ${region('stepper', () => stepper(j, v))}
       ${region('stepbody', () => stepBody(j, v))}
       <div class="row between" style="margin-top:26px;border-top:1px solid #D9DEE5;padding-top:18px">
@@ -127,7 +127,7 @@ function stepPanel(j, v){
   const secs = BRIEF_PARTS.map(pt => `<div class="sp-bp">${pt.n} · ${esc(pt.t)}</div>` + BRIEF_SECTIONS.filter(x => x.p === pt.n).map(x => { const xs = secStatus(b, x.k);
     return `<div class="sp-bs ${xs === 'none' ? 'off' : ''}"><div><div class="sp-bt">${x.t}</div><div class="sp-bo">${esc(x.o)}</div></div><div class="sp-a clamp" style="margin:0">${xs === 'none' ? '<span class="muted">Not needed in a light brief</span>' : esc(b.sec[x.k].text) || `<span class="muted">${esc(x.q)}</span>`}</div><div style="text-align:right">${stl(xs)}</div></div>`; }).join('')).join('');
   const ag = AGENTS.find(a => a.id === s.agent);
-  const foot = `<div class="sp-ft"><div class="sp-ai"><b>✦ ${esc(ag.name)} agent</b> drafted the fields marked AI draft from the kickoff notes. A person edits and the audience team approves.</div>
+  const foot = `<div class="sp-ft"><div class="sp-ai"><b>✦ ${esc(ag.name)} agent</b> drafted the fields marked AI draft from the kickoff notes. A person edits and the audience pod approves.</div>
     <div class="sp-who"><span><i>Decides</i>${esc(w.decides)}</span>${w.does.length ? `<span><i>Does the work</i>${esc(w.does.slice(0, 2).join(', '))}</span>` : ''}${w.say.length ? `<span><i>Consulted</i>${esc(w.say.slice(0, 3).join(', '))}</span>` : ''}</div>
     <div class="sp-meta"><button class="btn sm ghost" data-go="brief/${j.id}">Edit the brief</button><a class="lnk" style="margin-left:auto" data-act="openKinds">How the brief changes by kind of journey</a><a class="lnk" data-go="brief/${j.id}">Full brief</a></div></div>`;
   return `<div class="sp">${head}${todo}<div class="sp-cols b"><span>Brief field</span><span>Content</span><span style="text-align:right">Status</span></div>${secs}${foot}</div>`;
@@ -137,7 +137,7 @@ function stepEditor(j, v, s){
   if (s.n === 2) { const area = (p, val, h) => `<textarea class="ta" style="min-height:${h || 64}px" data-bind="jv|${j.id}|${p}" data-live="cards">${esc(val || '')}</textarea>`;
     const segs = j.segments || []; const on = v.segs || [];
     return `<div class="grid" style="gap:14px">
-      ${j.audName ? `<div class="small muted">Starting example: <b style="color:#0B2E59">${esc(j.audName)}</b>. Edit any of it for your audience team.</div>` : ''}
+      ${j.audName ? `<div class="small muted">Starting example: <b style="color:#0B2E59">${esc(j.audName)}</b>. Edit any of it for your audience pod.</div>` : ''}
       <div class="field"><label>Who we target</label>${area('target', v.target, 76)}</div>
       ${segs.length ? `<div class="field"><label>${j.segOne ? 'Who qualifies · pick one' : 'Segments to name in the brief · click to keep in or take out'}</label><div class="chips">${segs.map(x => `<span class="chip ${on.includes(x) ? 'on' : ''}" data-act="audSeg" data-v="${esc(x)}">${on.includes(x) ? '✓ ' : ''}${esc(x)}</span>`).join('')}</div>
         ${j.confirm ? `<div class="note" style="margin-top:8px;font-size:13px"><b>To confirm:</b> ${esc(j.confirm)}</div>` : ''}</div>` : ''}
@@ -247,7 +247,7 @@ PAGES.brief = {
           <div class="card" style="padding:16px">${region('bnav', () => briefNav(j, b))}</div>
           <div class="card grid" style="padding:16px;gap:10px"><div class="lbl">Details</div>
             <div class="field"><label>Workfront project</label><input class="in" data-bind="brief|${j.id}|wf" data-live="bmeta" placeholder="Paste the link" value="${esc(b.wf)}"></div></div>
-          <div class="ainote">✦ The briefing agent can fill most fields from the kickoff notes. The audience team approves the brief.</div>
+          <div class="ainote">✦ The briefing agent can fill most fields from the kickoff notes. The audience pod approves the brief.</div>
         </div>
         <div class="grid" style="gap:22px">${BRIEF_PARTS.map(pt => `<div class="bpart" id="part-${pt.n}"><div class="bpart-h"><span>${pt.n}</span>${esc(pt.t)}</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${BRIEF_SECTIONS.filter(x => x.p === pt.n).map(x => briefSection(j, b, x)).join('')}</div></div>`).join('')}
@@ -286,7 +286,7 @@ ACT.briefRewrite = t => { const b = curB(); b.sec[t.dataset.k].text = ''; b.sec[
 ACT.briefMark = t => { const s = curB().sec[t.dataset.k]; s.status = s.status === 'done' ? 'fill' : 'done'; save(); rerender(); };
 function briefSaveNow(){ const b = curB(); b.draft++; b.savedAt = now(); b.snap = clone(Object.assign({}, b, {snap:null})); const pr = briefProgress(b);
   record({screen:'Brief', what:'Joint brief · ' + J(S.cur).name, choice:`Saved draft ${b.draft} · ${briefKind(b).name} (${briefKind(b).size.toLowerCase()}) · ${pr.done} of ${pr.need} fields done · ${b.status}`, type:'Brief saved'}); }
-ACT.briefSave = () => { briefSaveNow(); toast('Brief saved for your audience team'); rerender(); };
+ACT.briefSave = () => { briefSaveNow(); toast('Brief saved for your audience pod'); rerender(); };
 ACT.briefSaveBack = () => { briefSaveNow(); toast('Brief saved'); go('setup/' + S.cur); };
 ACT.briefDiscard = () => { const b = curB(); if (!b.snap) return; if (!briefDirty(b)) { toast('Nothing to discard'); return; } const snap = clone(b.snap); Object.keys(b).forEach(k => { if (k !== 'snap') delete b[k]; }); Object.assign(b, snap, {snap: clone(snap)}); save(); rerender(); toast('Changes discarded'); };
 ACT.briefChal = () => openChallenge({row:'r1-3', back:'the brief', screen:'Brief', what:'Joint brief · ' + J(S.cur).name});

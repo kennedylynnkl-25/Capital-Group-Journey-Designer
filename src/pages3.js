@@ -1,4 +1,4 @@
-/* MAP Journey Designer · What we decided, Readout, AI, Run and tune, Create, modals */
+/* MAP Journey Designer · What we decided, Readout, AI, Marketing Hub, Create, modals */
 'use strict';
 
 /* =================== WHAT WE DECIDED =================== */
@@ -66,7 +66,7 @@ const HEARD = [
   {key:'challenge', t:'Where Tables Pushed Back', d:'Answers and owners a table changed, and why.', c:'#C77B00', m: d => /^(RACI challenge|Set-up edit)$/.test(d.type)},
   {key:'forum', t:'Forum Rulings', d:'What the facilitator settled for every table.', c:'#0A63B0', m: d => /^Forum/.test(d.type || '')},
   {key:'overlap', t:'Where Journeys Overlap', d:'Who leads when one person is in two journeys.', c:'#7A3FA0', m: d => d.type === 'Overlap'},
-  {key:'journey', t:'Journeys, Versions and Briefs', d:'What each audience team saved for its journey.', c:'#0B2E59', m: d => /^(Journey version|Audience version|Brief saved|Set-up saved|Journey created)$/.test(d.type)},
+  {key:'journey', t:'Journeys, Versions and Briefs', d:'What each audience pod saved for its journey.', c:'#0B2E59', m: d => /^(Journey version|Audience version|Brief saved|Set-up saved|Journey created)$/.test(d.type)},
   {key:'tools', t:'AI and the Marketing Hub', d:'Agent levels and the hub features teams want.', c:'#0E7C86', m: d => /^(AI decision|Hub features)$/.test(d.type)}
 ];
 function heardGroups(){
@@ -100,8 +100,8 @@ MODALS.Versions = {
   w: 1240,
   render(){
     const f = F(); const jsel = f.j === 'All' ? J(S.cur) : allJourneys().find(x => x.name === f.j) || J(S.cur);
-    return `<div style="padding:28px 30px"><div class="eyebrow">Journey versions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">What Each Audience Team Changed</div>
-      <div class="small muted" style="font-size:14px">Purple: changed by the audience team. Green: added.</div>
+    return `<div style="padding:28px 30px"><div class="eyebrow">Journey versions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">What Each Audience Pod Changed</div>
+      <div class="small muted" style="font-size:14px">Purple: changed by the audience pod. Green: added.</div>
       <div class="row" style="gap:6px;margin-top:14px">${allJourneys().map(x => `<span class="chip sm round ${jsel.id === x.id ? 'on' : ''}" data-act="filt" data-k="j" data-v="${esc(x.name)}">${esc(x.name)}</span>`).join('')}</div>
       ${audVersions(jsel)}
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="closeModal">Done</button></div></div>`;
@@ -169,7 +169,7 @@ function fromTo(j){
   const ovs = Object.values(S.ov[a] || {}).filter(x => x && x.status && x.status !== 'open').length;
   const capsT = CAPS.filter(c => capOn(c, 'today')).length, capsG = CAPS.length;
   const teamsToday = new Set(FLOW.order.flatMap(n => HO_TODAY[n].h.flatMap(x => [x[0], x[1]]))).size;
-  const rows = [['Handoffs between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience team'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
+  const rows = [['Handoffs between teams', hoCount('today'), hoCount('target')], ['Teams the work passes through', teamsToday, 'Mostly inside the audience pod'], ['What the team does on its own', capsT + ' of ' + capsG, capsG + ' of ' + capsG]];
   return `<div class="card ft"><div class="lbl">${OUTCOME[j.id] ? 'Outcome ' + OUTCOME[j.id].n + ' · ' : ''}${esc(teamName(a))}</div>
     <div class="h3" style="font-size:16px;margin:4px 0 2px">${esc(j.name)}</div><div class="small muted">${esc(OUTCOME[j.id] ? OUTCOME[j.id].t : j.setup.goal || '')}</div>
     <table class="ft-t"><thead><tr><th></th><th>From (today)</th><th>To (target)</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</tbody></table>
@@ -200,8 +200,8 @@ PAGES.readout = {
       <div class="wrap" id="readout"><div class="eyebrow">For Tuesday's leadership session</div>
       <h1 class="title">Day 2 Readout</h1><div class="sub" style="margin-top:6px;font-size:16px">The working teams settled ${d.agreed.length + d.ruled.length ? 'most of the model' : 'what they could'}, and ${d.lead.length} decision${d.lead.length === 1 ? '' : 's'} need${d.lead.length === 1 ? 's' : ''} leadership.</div>
       <div class="sub">Every row links back to the step, overlap or RACI row it came from. Owners are proposed at team level.</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px">${[[k.agreedAll, 'RACI rows agreed by every audience team'], [d.lead.length, 'Decisions for leadership'], [versions.reduce((x, y) => x + y, 0), 'Journeys saved by their audience team'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:#0B2E59">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
-      <h2 class="h3" style="font-size:18px;margin:26px 0 10px">By Audience Team</h2>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px">${[[k.agreedAll, 'RACI rows agreed by every audience pod'], [d.lead.length, 'Decisions for leadership'], [versions.reduce((x, y) => x + y, 0), 'Journeys saved by their audience pod'], [S.parking.length, 'Parking lot items']].map(([n, l]) => `<div class="card"><div style="font-size:32px;font-weight:700;color:#0B2E59">${n}</div><div class="small muted" style="font-size:13px">${l}</div></div>`).join('')}</div>
+      <h2 class="h3" style="font-size:18px;margin:26px 0 10px">By Audience Pod</h2>
       <div style="display:grid;grid-template-columns:repeat(${Math.min(allJourneys().length, 3)},1fr);gap:14px">${allJourneys().map(fromTo).join('')}</div>
       <h2 class="h3" style="font-size:18px;margin:26px 0 0">Decisions for Leadership</h2>
       <table class="tbl" style="margin-top:12px"><thead><tr><th>#</th><th>Decision needed</th><th>What the tables said</th><th>Alpha starting view, for discussion</th><th>Owner (proposed)</th><th>By when</th></tr></thead><tbody>
@@ -247,8 +247,7 @@ PAGES.ai = {
 ACT.agentLevel = t => { const g = AGENTS.find(x => x.id === t.dataset.id); const l = +t.dataset.l; S.agents = S.agents || {}; if (agentLevel(g) === l) return; S.agents[g.id] = l;
   record({screen:'AI agents', j:'All journeys', what:g.name + ' agent (' + (g.stage ? 'stage ' + g.stage : 'set-up') + ')', choice:'Level set to ' + LEVELS[l].toLowerCase() + ' (proposed: ' + LEVELS[g.level].toLowerCase() + ')', type:'AI decision'}); toast('Agent level saved as a decision'); rerender(); };
 
-/* =================== RUN AND TUNE =================== */
-/* =================== RUN AND TUNE: the Marketing Hub, to explore =================== */
+/* =================== MARKETING HUB, to explore =================== */
 const HUB_FEATURES = [
   {id:'command', t:'Command view', d:'Four numbers to know and the decisions this quarter, on one screen.', go:'index.html', m:/^index/},
   {id:'ask', t:'Ask the hub', d:'Questions in plain language, answered from the same numbers as every screen.', go:'ask.html', m:/^ask/},
@@ -292,12 +291,12 @@ ACT.openKpi = () => openModal('Kpi', {});
 const hubMine = () => { S.hub = S.hub || {}; return S.hub[S.aud] = S.hub[S.aud] || {picks:[], note:''}; };
 
 PAGES.run = {
-  w: 1440, title: 'Run and tune',
+  w: 1440, title: 'Marketing Hub',
   render(){
     const mine = hubMine();
     return header('run') + `<div class="wrap" style="padding-top:24px">
       <div class="row between" style="align-items:flex-start;gap:24px">
-        <div><div class="eyebrow">RUN AND TUNE · ILLUSTRATIVE EXAMPLE</div>
+        <div><div class="eyebrow">ILLUSTRATIVE EXAMPLE</div>
           <h1 class="title">Marketing Hub</h1>
           <div class="sub" style="margin-top:6px;font-size:16px;max-width:900px">Three months after go-live, this is where teams see what is working and what needs a decision. Click around freely: nothing here changes your journey. Then pick the features your table would use most.</div></div>
         <div class="row" style="gap:10px;flex:none;padding-top:18px"><button class="btn ghost lg" data-act="hubSave">${mine.savedAt ? '✓ Saved' : 'Save'}</button><button class="btn lg" data-act="hubNext">Next: What we decided →</button></div>
@@ -316,7 +315,7 @@ PAGES.run = {
         </div>
         <div style="position:sticky;top:12px">
           <div class="card" style="padding:18px">
-            <div class="eyebrow" style="font-size:11px">YOUR AUDIENCE TEAM · ${esc(AL(S.aud).toUpperCase())}</div>
+            <div class="eyebrow" style="font-size:11px">YOUR AUDIENCE POD · ${esc(AL(S.aud).toUpperCase())}</div>
             <div class="h3" style="font-size:18px;margin:4px 0 2px">Pick Your Top Features</div>
             <div class="small muted" style="font-size:13px">Pick up to three. "Show me" opens it in the hub.</div>
             ${region('hubpicks', hubPicks)}
@@ -377,7 +376,7 @@ ACT.hubSave = () => {
   const mine = hubMine(); if (!mine.picks.length && !(mine.note || '').trim()) { toast('Pick at least one feature first'); return; }
   const names = mine.picks.map(id => HUB_FEATURES.find(f => f.id === id).t);
   S.dec = S.dec.filter(d => !(d.type === 'Hub features' && d.aud === S.aud));
-  record({screen:'Run and tune', j:'Marketing Hub', what:'Marketing Hub features our team would use most', choice:(names.join(', ') || 'No features picked') + ((mine.note || '').trim() ? ' · ' + mine.note.trim() : ''), type:'Hub features'});
+  record({screen:'Marketing Hub', j:'Marketing Hub', what:'Marketing Hub features our team would use most', choice:(names.join(', ') || 'No features picked') + ((mine.note || '').trim() ? ' · ' + mine.note.trim() : ''), type:'Hub features'});
   mine.savedAt = now(); save(); refresh('hubpicks'); const b = $('[data-act="hubSave"]'); if (b) b.textContent = '✓ Saved'; toast('Saved');
 };
 ACT.hubNext = () => go('decided');
@@ -400,7 +399,7 @@ PAGES.create = {
       <div class="eyebrow">Set it up · your own journey</div><h1 class="title">New Journey</h1>
       <div class="card" style="margin-top:18px"><div class="h3">Does One of These Already Do It?</div><div class="small muted" style="margin-top:2px">Most new journeys are the same pattern for another audience. Start from one, then change what differs. Fewer one-off journeys are easier to run and measure.</div>
         <div class="pat-row">${Object.values(JOURNEYS).map(j => `<button class="pat ${d.from === j.id ? 'on' : ''}" data-act="cPattern" data-j="${j.id}"><span class="lbl">Outcome ${OUTCOME[j.id].n} pattern</span><b>${esc(j.name)}</b><span>${esc(OUTCOME[j.id].t)}</span></button>`).join('')}<button class="pat ${d.from ? '' : 'on'}" data-act="cPattern" data-j=""><span class="lbl">Something new</span><b>Start blank</b><span>Only if none of the three fits</span></button></div>
-        <div class="field" style="margin-top:14px"><label>Which audience team owns it?</label><div class="chips">${AUDS.map(a => `<span class="chip ${(d.team || S.aud) === a ? 'on' : ''}" data-act="cPick" data-k="team" data-v="${a}">${esc(teamName(a))}</span>`).join('')}</div></div></div>
+        <div class="field" style="margin-top:14px"><label>Which audience pod owns it?</label><div class="chips">${AUDS.map(a => `<span class="chip ${(d.team || S.aud) === a ? 'on' : ''}" data-act="cPick" data-k="team" data-v="${a}">${esc(teamName(a))}</span>`).join('')}</div></div></div>
       <div class="card row" style="margin-top:14px;gap:16px;flex-wrap:wrap"><div class="field" style="flex:1;min-width:300px"><label>Journey name</label><input class="in" data-bind="create||name" data-live="cfoot" placeholder="For example: New plan sponsor onboarding" value="${esc(d.name)}"></div>
         <div class="field"><label>Kind of journey</label><div class="chips">${['Pull', 'Push', 'Individualized (later)'].map(k => `<span class="chip ${d.kind === k ? 'on' : ''}" data-act="cPick" data-k="kind" data-v="${k}">${k}</span>`).join('')}</div></div></div>
       ${CREATE_STEPS.map(s => { const dec = d.dec[s.n] || who(s.row, null).decides; return `<div class="card" style="margin-top:14px"><div class="row" style="gap:10px"><span class="num">${s.n}</span><span class="h3">${s.t}</span>${s.n === 1 ? '<span class="small muted" style="margin-left:auto">Write and save the full brief on CG\'s template after you create it</span>' : ''}</div>
@@ -426,7 +425,7 @@ ACT.cCreate = () => {
       n3:{t:'First touch', d: (d.content || 'Welcome content') + '.', kind:'Push', status:'notyet'}, n4:{t:'Nurture', d:'Follow-up content until the person is ready.', kind:'Push', status:'notyet'},
       n5:{t:'Sales gets the lead', d: d.salesWhen ? 'Sales gets the lead ' + d.salesWhen.toLowerCase() + '.' : 'Sales gets the lead at an agreed level.', kind:'Push', status:'notyet'}, n6:{t:'Measure and learn', d:'Results against a holdout feed the next brief.', kind:'Push', status:'notyet'},
       n7:{t:'Audience step', d:'Add a step only this audience needs.', kind:'Push', status:'notyet'} },
-    aud:{}, team: d.team || S.aud, setup:{goal: d.bigIdea || '', out: d.exclusions || '', rules: d.priority || '', content: d.content || '', channels: d.channels || '', measures:(d.measures || []).join(', '), sales: d.salesWhen || '', approves:'Audience team'},
+    aud:{}, team: d.team || S.aud, setup:{goal: d.bigIdea || '', out: d.exclusions || '', rules: d.priority || '', content: d.content || '', channels: d.channels || '', measures:(d.measures || []).join(', '), sales: d.salesWhen || '', approves:'Audience pod'},
     enters: d.enters || '', leaves: (d.leaves || []).join(', '), keptOut: d.exclusions || '', clash: d.priority === 'Above product launches' ? ['This journey', 'Live product launch', 'Sales follow-up'] : ['Live product launch', 'Sales follow-up', 'This journey'], cap:1,
     assets: (d.content || 'Welcome email, Nurture email').split(/,|·/).map(x => [x.trim(), 0]).filter(x => x[0]), buildNote: (d.channels || 'Email and web') + '. Data and consent: ' + (d.data || 'to confirm').toLowerCase() + '.',
     measures: (d.measures && d.measures.length ? d.measures : ['Reach', 'Meetings booked']),
@@ -465,7 +464,7 @@ MODALS.Parking = {
     const d = S.parkDraft = S.parkDraft || {t:'', at:'Day 2'}; const fj = S.parkFilter || 'All';
     const list = S.parking.filter(p => fj === 'All' || p.at === fj);
     return `<div style="padding:28px 30px"><div class="eyebrow">${ic('pin', 13)} Parking lot / open questions</div><div style="font-size:26px;font-weight:700;color:#0B2E59;margin:6px 0 4px">Parking Lot / Open Questions</div><div class="small muted" style="font-size:14px;margin-bottom:6px">Park a point or log a question so the table can keep moving.</div>
-      <div class="small muted" style="font-size:13px">Each item is tagged with your audience team (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and lands in What We Decided.</div>
+      <div class="small muted" style="font-size:13px">Each item is tagged with your audience pod (${esc(AL(S.aud))}) and journey (${esc(J(S.cur).name)}), and lands in What We Decided.</div>
       <div class="card" style="margin-top:16px;padding:14px;background:#F4F6F9"><div class="row" style="gap:6px;margin-bottom:10px">${['Question', 'Point to park'].map(x => `<span class="chip sm ${(d.kind || 'Question') === x ? 'on' : ''}" data-act="parkKind" data-v="${x}">${x === 'Question' ? 'An open question' : 'A point to park'}</span>`).join('')}</div>
         <div class="field"><label>${(d.kind || 'Question') === 'Question' ? 'The question' : 'The point'}</label><input class="in" id="parkIn" placeholder="For example: who owns quiet hours for institutional contacts?" value="${esc(d.t)}"></div>
         <div class="row between" style="margin-top:10px"><div class="row" style="gap:8px"><span class="small muted">Raise it at</span>${['Day 2', 'Later', 'Follow-up'].map(x => `<span class="chip sm ${d.at === x ? 'on' : ''}" data-act="parkAt" data-v="${x}">${x === 'Day 2' ? 'Day 2 leadership' : x}</span>`).join('')}</div><button class="btn" data-act="parkAdd">Add it</button></div></div>

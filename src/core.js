@@ -3,7 +3,7 @@
 
 const KEY = 'mapjd-app-v4';
 let S;
-try { S = JSON.parse((localStorage.getItem(KEY) || "null").replace(/MAP Ops|Marketing Operations/g, "Marketing Ops").replace(/Compliance and Legal/g, "Compliance & Legal")); } catch (e) { S = null; }
+try { S = JSON.parse((localStorage.getItem(KEY) || "null").replace(/MAP Ops|Marketing Operations/g, "Marketing Ops").replace(/Compliance and Legal/g, "Compliance & Legal").replace(/([Aa])udience team/g, "$1udience pod")); } catch (e) { S = null; }
 if (!S || S.v !== 4) S = seedState();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof SYNC !== 'undefined') SYNC.changed(); };
 
@@ -32,7 +32,7 @@ const ICON = {
   megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>', share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>', phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
-  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', check:'<path d="M20 6 9 17l-5-5"/>'
+  trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>', check:'<path d="M20 6 9 17l-5-5"/>', menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'
 };
 const ic = (n, s = 14) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n] || ''}</svg>`;
 
@@ -236,8 +236,9 @@ function header(active, opts){
   return `<div class="hdr" style="${opts.w ? 'width:' + opts.w + 'px' : ''}">
     <span class="brand" data-go="home"><span class="logo"><img data-logo alt="Capital Group logo"></span><b>MAP Journey Designer</b></span>
     <nav class="nav">
-      <span class="grp"><span>DESIGN</span><a href="#/pick" class="${active === 'pick' ? 'on' : ''}">1 Pick</a><a href="#/setup/${j.id}" class="${active === 'setup' ? 'on' : ''}">2 Set it up</a><a href="#/journey/${j.id}" class="${active === 'journey' ? 'on' : ''}">3 Flow</a><a href="#/output/${j.id}" class="${active === 'output' ? 'on' : ''}">4 Our journey</a></span>
-      <a href="#/run" class="${active === 'run' ? 'on' : ''}">Run and tune<span class="ex">EXAMPLE</span></a>
+      <a href="#/home" class="${active === 'home' ? 'on' : ''}">Home</a>
+      <a href="#/journey/${j.id}" class="${active === 'journey' ? 'on' : ''}">Journey</a>
+      <a href="#/run" class="${active === 'run' ? 'on' : ''}">Marketing Hub<span class="ex">EXAMPLE</span></a>
       <a href="#/decided" class="${active === 'decided' ? 'on' : ''}">What we decided</a>
     </nav>
     <div class="hright">
@@ -245,7 +246,7 @@ function header(active, opts){
       <button class="hbtn" data-modal="Parking">${ic('pin')}Parking lot / Questions</button>
       ${active === 'ai' ? `<a class="hbtn ai" href="#/ai">✦ AI agents</a>` : `<a class="hbtn" href="#/decided">${ic('bookmark')}<span data-count>0 saved</span></a>`}
       ${typeof SYNC !== 'undefined' ? SYNC.pill() : ''}
-      <span class="audpill team"><button data-act="openTeam" title="See who is on this audience team">${ic('users', 13)}${esc((AUD_SHORT[S.aud] || AL(S.aud)) + ' audience team')}</button></span>
+      <span class="audpill team"><button data-act="openTeam" title="See who is on this audience pod">${ic('users', 13)}${esc((AUD_SHORT[S.aud] || AL(S.aud)) + ' audience pod')}</button></span>
     </div></div>`;
 }
 function closeMenus(){ $$('.audmenu').forEach(m => m.remove()); }
